@@ -12,7 +12,7 @@ window.APP=(()=>{
   if(!game)return A;
 
   // 둘의 이름을 모든 게임에 똑같이
-  const own={alkkagi:'alkkagi1',omok:'omok1',mini:'mini1',color:'paint1',dino:'dino1',peng:'peng1'}[game];
+  const own={alkkagi:'alkkagi1',omok:'omok1',mini:'mini1',color:'paint1',dino:'dino1',peng:'peng1',hockey:'hockey1',land:'land1'}[game];
   const names=load().names;
   if(own)try{const v=JSON.parse(localStorage.getItem(own))||{};v.names=game==='omok'&&v.names&&[...v.names].sort().join()===[...names].sort().join()?v.names:[...names];localStorage.setItem(own,JSON.stringify(v))}catch{}
   const mark=f=>{const s=load(),r=s.g[game]||(s.g[game]={p:0,w:[0,0],best:0});r.p++;(s.days[day()]||(s.days[day()]={}))[game]=1;f(s,r);save(s)};
@@ -24,9 +24,10 @@ window.APP=(()=>{
     mark((s,r)=>{if(i<2){s.wins[i]++;r.w[i]++}});if(i===2)return;
     setTimeout(()=>{clear();wb=document.createElement('button');wb.className='wb';wb.id='wb';wb.textContent='소원 카드 뽑기';wb.onclick=()=>{if(window.NET?.on&&NET.from!==i)return;clear();wish(i)};const b=$('#end')||$('#box');if(b)b.append(wb);else{wb.classList.add('fl');document.body.append(wb)}},game==='mini'?300:60);
   };
+  A.clear=clear;const kit='kit' in html.dataset;
   A.coop=n=>mark((s,r)=>{r.best=Math.max(r.best,n)});
-  addEventListener('pointerdown',e=>{if(wb&&e.target.closest?.('#go,#next,#new,[data-g],#mv,#mc'))clear()},true);
-  addEventListener('keydown',e=>{if($('#wish')){e.stopImmediatePropagation();if(e.target.tagName!=='BUTTON')e.preventDefault()}else if(e.code==='Space')clear()},true);
+  addEventListener('pointerdown',e=>{if(!kit&&wb&&e.target.closest?.('#go,#next,#new,[data-g],#mv,#mc'))clear()},true);
+  addEventListener('keydown',e=>{if($('#wish')){e.stopImmediatePropagation();if(e.target.tagName!=='BUTTON')e.preventDefault()}else if(!kit&&e.code==='Space')clear()},true);
   function wish(i){
     const s=load(),deck=s.deck.length?s.deck:DECK,o=document.createElement('div');let t,left=1;o.id='wish';
     o.innerHTML='<div role="dialog" aria-label="소원 카드"><h2></h2><div class="cd"></div><p>소원함에 넣어두고 쓰고 싶을 때 쓰세요.</p><div class="rw"><button class="wb w">한 번 더 뽑기</button><button class="wb">소원함에 넣기</button></div></div>';
@@ -43,8 +44,8 @@ window.APP=(()=>{
   const ib=(k,l,f)=>{const b=document.createElement('button');b.className='ib';b.type='button';b.setAttribute('aria-label',l);b.innerHTML='<svg viewBox="0 0 24 24">'+I[k]+'</svg>';b.onclick=()=>{b.blur();f()};return b};
   const key=(c,d)=>document.body.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,key:c,bubbles:true,cancelable:true}));
   const home=()=>{if(parent!==window)parent.postMessage({app:'home'},'*');else location.href='../index.html'};
-  const PAD={dino:['lr','점프'],duo:['lr','점프'],chick:['lr'],boat:['row'],peng:['st','돌진'],cook:['st','집기']}[game];
-  const HOW={dino:['화살표로 이동','점프로 바위 넘기'],duo:['화살표로 이동','점프 단추로 뛰기'],chick:['화살표로 이동','담요를 맞잡아요'],boat:['젓기 단추를 톡톡','뒤로도 저을 수 있어요'],peng:['동그란 스틱으로 이동','돌진 단추로 밀기'],cook:['동그란 스틱으로 이동','집기 단추로 집고 놓기']}[game];
+  const PAD={dino:['lr','점프'],duo:['lr','점프'],chick:['lr'],boat:['row'],peng:['st','돌진'],cook:['st','집기'],hockey:['st','치기'],land:['st','돌진']}[game];
+  const HOW={dino:['화살표로 이동','점프로 바위 넘기'],duo:['화살표로 이동','점프 단추로 뛰기'],chick:['화살표로 이동','담요를 맞잡아요'],boat:['젓기 단추를 톡톡','뒤로도 저을 수 있어요'],peng:['동그란 스틱으로 이동','돌진 단추로 밀기'],cook:['동그란 스틱으로 이동','집기 단추로 집고 놓기'],hockey:['동그란 스틱으로 이동','치기 단추로 세게 치기'],land:['동그란 스틱으로 이동','돌진 단추로 부딪치기']}[game];
   function pads(){
     if(!PAD||$('#pads'))return;
     const box=document.createElement('div');box.id='pads';

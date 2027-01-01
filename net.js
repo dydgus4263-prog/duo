@@ -8,7 +8,9 @@ window.NET={on:false};
   const html=document.documentElement,game=html.dataset.game,seat=H.seat,$=q=>document.querySelector(q);
   const realNow=performance.now.bind(performance),realRaf=window.requestAnimationFrame.bind(window),realTimer=window.setTimeout.bind(window),realEvery=window.setInterval.bind(window);
   const FT=1000/60;
-  const NET=window.NET={on:true,seat,from:seat,sum:null};
+  const NET=window.NET={on:true,seat,from:seat,sum:null,acts:{}};
+  // kit.js로 만든 게임은 화면 입력을 가로채지 않고 NET.send로 행동만 보낸다
+  const RAW='kit' in html.dataset;
   html.classList.add('online','me'+seat);
 
   /* ---------- 어느 기기에서나 같은 값이 나오는 수학 함수 ---------- */
@@ -55,9 +57,10 @@ window.NET={on:false};
   /* ---------- 입력 ---------- */
   const mine=[],theirs=new Map(),got={n:0};let D=6,upto=-1,peer={f:-1,upto:-1,at:0},acked=0;
   const queue=c=>{const at=Math.max(f+D,upto+1);mine.push([at,f,c]);send()};
+  NET.send=(name,data)=>queue(['x',name,data]);
   const DIR={KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'a',Enter:'a',KeyF:'a',ShiftRight:'a'};
   const OWN=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:'KeyF'},{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'Enter'}][seat];
-  const PADGAME=['dino','peng','duo','cook','chick','boat'].includes(game),BOARD=['omok','alkkagi'].includes(game);
+  const PADGAME=['dino','peng','duo','cook','chick','boat','hockey','land'].includes(game),BOARD=['omok','alkkagi'].includes(game);
   const shown=q=>{const e=$(q);return!!e&&!e.closest('[hidden]')};
   const down=new Map();
   let replaying=false;
@@ -72,6 +75,7 @@ window.NET={on:false};
   const clear=()=>{for(const c of down.values())queue(['k',c,0]);down.clear()};
   function onKey(e){
     if(replaying)return;
+    if(RAW){if(e.isTrusted&&e.type==='keydown')wakeAudio();return}
     if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
     e.stopImmediatePropagation();
     if(e.type==='keydown'){
@@ -93,6 +97,7 @@ window.NET={on:false};
   function onPointer(e){
     if(replaying||!e.isTrusted)return;
     if(e.type==='pointerdown')wakeAudio();
+    if(RAW)return;
     const t=e.target;if(t.closest?.('#pads,.ib,#netw'))return;
     const cv=cvOf(e);
     if(cv&&game==='alkkagi'){
@@ -112,6 +117,7 @@ window.NET={on:false};
   addEventListener('click',e=>{
     if(replaying)return;
     const t=e.target,b=t.closest?.('button');
+    if(RAW&&!b?.classList.contains('wb'))return;
     if(b&&b.closest('.ib,#netw'))return;
     if(b&&b.id==='snd')return;
     const cv=cvOf(e);
@@ -123,10 +129,10 @@ window.NET={on:false};
     queue(['b',pathOf(b)]);
   },true);
   addEventListener('change',e=>{
-    if(replaying||e.target.id==='snd')return;e.stopImmediatePropagation();
+    if(RAW||replaying||e.target.id==='snd')return;e.stopImmediatePropagation();
     const t=e.target;if(t.id)queue(['v',t.id,t.type==='checkbox'?t.checked:t.value]);
   },true);
-  for(const t of ['input','focus'])addEventListener(t,e=>{if(!replaying&&e.target.tagName==='INPUT')e.stopImmediatePropagation()},true);
+  for(const t of ['input','focus'])addEventListener(t,e=>{if(!RAW&&!replaying&&e.target.tagName==='INPUT')e.stopImmediatePropagation()},true);
   addEventListener('blur',e=>{if(e.target===window||e.target===document){e.stopImmediatePropagation();clear()}},true);
   document.addEventListener('visibilitychange',()=>{if(hiddenNow()){clear();if(PADGAME)queue(['k','Escape',1]);send(true)}else{last=realNow();send(true)}});
 
@@ -135,6 +141,7 @@ window.NET={on:false};
     try{
       const [t,a,b,y]=c;
       if(t==='k')document.body.dispatchEvent(new KeyboardEvent(b?'keydown':'keyup',{code:a,key:a,bubbles:true,cancelable:true}));
+      else if(t==='x'){if(Object.hasOwn(NET.acts,a))NET.acts[a](b,who)}
       else if(t==='p'){const cv=$('#c');cv.dispatchEvent(Object.assign(new Event(a,{bubbles:true,cancelable:true}),{clientX:b,clientY:y,button:0,pointerId:1000+who,pointerType:'touch'}))}
       else if(t==='b'){let e=null;try{e=$(a)}catch{}if(e&&!e.disabled&&!e.closest('[hidden]')){e.dispatchEvent(new Event('pointerdown',{bubbles:true}));if(e.isConnected)e.dispatchEvent(new Event('click',{bubbles:true}))}}
       else if(t==='v'){const e=document.getElementById(a);if(e){if(e.type==='checkbox')e.checked=!!b;else e.value=b;e.dispatchEvent(new Event('change',{bubbles:true}))}}
@@ -199,9 +206,9 @@ window.NET={on:false};
     const cv=$('#c');
     if(cv&&BOARD){cv.getBoundingClientRect=()=>replaying?{left:0,top:0,width:1,height:1}:rect.call(cv);cv.setPointerCapture=()=>{}}
     for(const i of ['n0','n1']){const e=document.getElementById(i);if(e){e.readOnly=true;e.tabIndex=-1}}
-    const k=document.querySelectorAll('#keys div')[seat],how={dino:['방향키로 이동','스페이스바나 ↑로 점프'],duo:['방향키로 이동','스페이스바나 ↑로 점프'],chick:['방향키로 이동'],boat:['↑ 젓기, ↓ 뒤로'],peng:['방향키로 이동','스페이스바로 돌진'],cook:['방향키로 이동','스페이스바로 집기, 놓기']}[game];
+    const k=document.querySelectorAll('#keys div')[seat],how={dino:['방향키로 이동','스페이스바나 ↑로 점프'],duo:['방향키로 이동','스페이스바나 ↑로 점프'],chick:['방향키로 이동'],boat:['↑ 젓기, ↓ 뒤로'],peng:['방향키로 이동','스페이스바로 돌진'],cook:['방향키로 이동','스페이스바로 집기, 놓기'],hockey:['방향키로 이동','스페이스바로 세게 치기'],land:['방향키로 이동','스페이스바로 돌진']}[game];
     if(k&&how&&!html.classList.contains('touch')){const b=document.createElement('b');b.textContent=how[0];k.replaceChildren(b,how[1]||'')}
-    if(k){const s=document.createElement('p');s.className='who';s.textContent='나는 '+({dino:['왼쪽 초록 공룡','오른쪽 파란 공룡'],peng:['왼쪽 빨간 펭귄','오른쪽 파란 펭귄']}[game]||['토끼','곰'])[seat]+'이에요'.replace('이에요',seat===0&&!['dino','peng'].includes(game)?'예요':'이에요');k.parentNode.before(s)}
+    if(k){const s=document.createElement('p');s.className='who';s.textContent='나는 '+({dino:['왼쪽 초록 공룡','오른쪽 파란 공룡'],peng:['왼쪽 빨간 펭귄','오른쪽 파란 펭귄'],hockey:['왼쪽 빨간 채','오른쪽 파란 채']}[game]||['토끼','곰'])[seat]+'이에요'.replace('이에요',seat===0&&!['dino','peng','hockey'].includes(game)?'예요':'이에요');k.parentNode.before(s)}
   });
   addEventListener('load',()=>{
     last=stall=realNow();H.ready(NET);send(true);

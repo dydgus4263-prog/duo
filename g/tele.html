@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="tele" data-kit>
+<head>
+<meta charset="utf-8">
+<title>텔레파시</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../app.css?v=2"><link rel="stylesheet" href="../online.css?v=2"><link rel="stylesheet" href="../kit.css?v=2">
+<script src="../net.js?v=2"></script>
+<script src="../app.js?v=2"></script>
+<style>
+:root{--bg:#ffc4d3}
+#q{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,2.5cqh,20px);padding:clamp(10px,3cqh,28px) clamp(12px,3cqw,40px);max-width:1000px;margin:auto}
+#hd{margin:0;text-align:center;font-size:clamp(20px,5cqh,34px);line-height:1.2}
+#op{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2cqw,24px)}
+#op button{position:relative;border:5px solid var(--ink);border-radius:30px;background:#fff;font-size:clamp(25px,9cqmin,58px);line-height:1.15;padding:12px;transition:transform .12s}
+#op button:first-child{background:#ffd931}#op button:last-child{background:#8fd0f5}
+#op button.me{transform:scale(.95);box-shadow:inset 0 0 0 7px #fff}#op button.no{opacity:.45}
+#op i{position:absolute;bottom:14px;font-style:normal;font-size:17px;color:#fff;border:3px solid var(--ink);border-radius:99px;padding:3px 12px;background:var(--p0);left:14px;max-width:45%;overflow:hidden;white-space:nowrap}#op i.b{left:auto;right:14px;background:var(--p1)}
+#sy{margin:0;text-align:center;min-height:1.4em;font-size:clamp(18px,4.5cqh,26px)}
+@media(orientation:portrait){#op{grid-template:1fr 1fr/1fr}}
+#li{display:grid;gap:4px;text-align:left;font-size:16px;max-height:34cqh;overflow:auto}#li div{display:flex;gap:8px;justify-content:space-between;border-bottom:2px solid #24161a22;padding:3px 0}#li div.x{color:#9c2846}
+</style>
+</head>
+<body>
+<header><h1>텔레파시</h1><span id="st"></span><button id="snd">소리 켬</button></header>
+<main>
+<div id="q"><h2 id="hd" role="status"></h2><div id="op"><button></button><button></button></div><p id="sy"></p></div>
+<div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
+</main>
+<script src="../kit.js?v=2"></script>
+<script>
+{
+const {$,act,acts,beep,box,names,on,seat}=KIT,N=10;
+// 정답이 없는 둘 중 하나 고르기. 상대가 뭘 고를지 떠올리며 같은 답을 노린다.
+const Q=`산|바다;짜장면|짬뽕;여름|겨울;강아지|고양이;아침형|저녁형;찍먹|부먹;영화관|집에서 영화;떡볶이|치킨;커피|차;비행기 여행|기차 여행;놀이공원|동물원;전화|문자;단팥 붕어빵|슈크림 붕어빵;물냉면|비빔냉면;콘 아이스크림|컵 아이스크림;계획 여행|즉흥 여행;소파|침대;공포 영화|로맨스 영화;초콜릿|젤리;눈 오는 날|비 오는 날;고기|해산물;노래방|보드게임 카페;꽃 선물|케이크 선물;먼저 사과하기|먼저 안아주기;하루 종일 데이트|하루 종일 낮잠;피자|햄버거;자전거|산책;캠핑|호텔;과거로 가기|미래로 가기;투명 인간|하늘 날기;딸기|수박;라면 꼬들|라면 푹;빵|떡;크리스마스|생일;사진 찍기|사진 찍히기;한강 라면|편의점 도시락;단 것|짠 것;양념치킨|후라이드;민트초코 좋아|민트초코 싫어;벚꽃|단풍;요리하기|설거지하기;운전하기|조수석에서 노래 틀기;바닷가 일출|산 위의 별;손잡기|팔짱 끼기;커플티|커플 반지;평생 여름|평생 겨울;강아지 인형|곰 인형;순대|튀김;팥빙수|아이스크림;긴 머리|짧은 머리;빨강|파랑;게임 이기기|게임 져 주기;서프라이즈|미리 말해 주기;전망 좋은 식당|숨은 맛집;주말 아침 브런치|주말 밤 야식;탕수육|군만두;온천|수영장;편지|영상 통화;오래 걷기|오래 앉아 수다;김치찌개|된장찌개`.split(';').map(x=>x.split('|'));
+const B=[...$('op').children];
+const S={ph:'menu',ix:[],i:0,pk:[null,null],sc:0,log:[],t:0};
+acts.go=()=>{
+  if(S.ph!=='menu'&&S.ph!=='end')return;
+  S.ix=KIT.shuffle(Q.map((_,i)=>i)).slice(0,N);S.i=0;S.pk=[null,null];S.sc=0;S.log=[];S.ph='ask';beep(500,900,.15);ui();
+};
+acts.pick=(v,who)=>{
+  if(S.ph!=='ask'||(v!==0&&v!==1))return;
+  if(!on)who=S.pk[0]===null?0:1;
+  if(S.pk[who]!==null)return;
+  S.pk[who]=v;beep(600,700,.08);
+  if(S.pk[0]!==null&&S.pk[1]!==null){const ok=S.pk[0]===S.pk[1];if(ok)S.sc++;S.log.push([S.ix[S.i],...S.pk]);S.ph='show';S.t=ok?16:22;setTimeout(()=>ok?beep(700,1500,.3):beep(300,140,.35),10)}
+  ui();
+};
+// 결과를 잠깐 보여 준 뒤 다음 문제로
+setInterval(()=>{if(S.ph==='show'&&--S.t<=0){S.pk=[null,null];if(++S.i>=N){S.ph='end';APP.coop(S.sc)}else S.ph='ask';ui()}},100);
+B.forEach((b,i)=>b.onclick=()=>{b.blur();if(S.ph==='ask')act('pick',i)});
+addEventListener('keydown',e=>{const i={ArrowLeft:0,ArrowRight:1,ArrowUp:0,ArrowDown:1,Digit1:0,Digit2:1}[e.code];if(i!==undefined&&S.ph==='ask'&&!e.repeat){e.preventDefault();act('pick',i)}});
+function ui(){
+  const n=names(),q=Q[S.ix[Math.min(S.i,N-1)]]||Q[0],show=S.ph==='show',cur=S.pk[0]===null?0:1;
+  $('st').textContent=S.ph==='menu'?'':`${Math.min(S.i+1,N)}/${N}, ${S.sc}점`;
+  B.forEach((b,i)=>{
+    b.textContent=q[i];const mine=on&&S.pk[seat]===i;
+    b.classList.toggle('me',!show&&mine);b.classList.toggle('no',show&&!S.pk.includes(i));
+    if(show)for(const c of [0,1])if(S.pk[c]===i){const t=document.createElement('i');t.textContent=n[c];if(c)t.className='b';b.append(t)}
+  });
+  $('hd').textContent=show?(S.pk[0]===S.pk[1]?'통했다!':'이번엔 엇갈렸어요'):on?(S.pk[seat]===null?n[1-seat]+'님도 고를 것 같은 답은?':n[1-seat]+'님이 고르는 중이에요'):`${n[cur]}님이 고를 차례! ${n[1-cur]}님은 눈 감기`;
+  $('sy').textContent=show||S.ph!=='ask'?'':on&&S.pk[1-seat]!==null?n[1-seat]+'님은 벌써 골랐어요':'';
+  if(S.ph==='menu')box('텔레파시',`말하지 말고 둘 중 하나를 고르세요. 둘이 같은 답이면 1점, 문제는 ${N}개!`,'시작');
+  else if(S.ph==='end')box(`${S.sc}점!`,S.sc>=9?'마음을 읽는 사이네요.':S.sc>=6?'꽤 잘 통하는데요?':S.sc>=3?'알아 가는 재미가 있는 사이!':'정반대라서 끌리는 사이!','한 번 더');
+  else $('box').hidden=true;
+  $('li')?.remove();
+  if(S.ph==='end'){const l=document.createElement('div');l.id='li';for(const [i,a,b] of S.log){const d=document.createElement('div');if(a!==b)d.className='x';const x=document.createElement('span'),y=document.createElement('span');x.textContent=Q[i][a];y.textContent=a===b?'통했어요':Q[i][b];d.append(x,y);l.append(d)}$('go').before(l)}
+}
+KIT.start(S,ui);
+}
+</script>
+</body>
+</html>

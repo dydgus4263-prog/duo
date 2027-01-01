@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>둘이 한판</title>
-<meta name="description" content="둘이 노는 게임 열 가지. 한 기기에서도, 멀리 있어도 링크 하나로 같이 해요. 로그인은 없어요.">
+<meta name="description" content="둘이 노는 여러 가지 게임. 한 기기에서도, 멀리 있어도 링크 하나로 같이 해요. 로그인은 없어요.">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffd931">
 <meta property="og:title" content="둘이 한판 하자!">
@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://dydgus4263-prog.github.io/duo/og.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 <style>
 :root{--ink:#24161a;--y:#ffd931;--p:#d2355a;--b:#2f63d6;--pk:#ffc4d3}
 *{box-sizing:border-box;min-width:0}
@@ -61,7 +61,7 @@ h1{font-size:clamp(44px,7.4vw,84px);line-height:1}
 <path d="M158 330q10 30 50 22" fill="none" stroke="#fff" stroke-width="27"/><path d="M362 330q-10 30-50 22" fill="none" stroke="#a86b3c" stroke-width="27"/>
 <rect x="196" y="306" width="128" height="74" rx="15" fill="#24161a"/><rect x="206" y="314" width="108" height="58" rx="8" fill="#7cd6f0"/><path d="M206 356q30-22 56-6t52-8v22q0 8-8 8h-92q-8 0-8-8Z" fill="#6fbb63"/><circle cx="238" cy="343" r="10" fill="#ff6d92"/><circle cx="282" cy="340" r="10" fill="#4f86e8"/><path d="M260 332c-12-8-9-16-4-16 3 0 4 3 4 3s1-3 4-3c5 0 8 8-4 16Z" fill="#fff"/></g>
 </svg>
-<div class="ht"><h1>둘이 한판</h1><p>둘이 노는 게임 열 가지. 옆에 있으면 기기 하나로, 멀리 있으면 링크 하나로. 이기면 소원 카드 한 장!</p>
+<div class="ht"><h1>둘이 한판</h1><p>둘이 노는 게임 <span id="gn"></span>가지. 옆에 있으면 기기 하나로, 멀리 있으면 링크 하나로. 이기면 소원 카드 한 장!</p>
 <div class="vs"><input id="a0" maxlength="8" aria-label="왼쪽 사람 이름"><b id="sc" aria-label="지금까지 이긴 횟수">0 : 0</b><input id="a1" maxlength="8" aria-label="오른쪽 사람 이름"></div>
 <p id="strk"></p>
 <button class="cta far" id="far">멀리서 같이 하기</button>
@@ -104,9 +104,9 @@ body.p{overflow:hidden}body.p #play{display:block}
 <details><summary>개인정보와 기록</summary><p>혼자 기기에서 놀 때의 이름, 승수, 소원 카드는 이 기기 안에만 저장돼요. 멀리서 같이 하는 방에서는 두 기기를 맞추려고 이름, 기록, 소원 카드와 게임 조작이 Firebase(구글)를 거쳐 상대에게 가고, 방의 마지막 내용이 거기에 남아요. 빠르게 잇기 위해 서로의 인터넷 주소(IP)도 오가요. 방 링크를 아는 사람은 들어올 수 있으니 둘만 아는 곳에 보내세요. 광고나 추적은 없어요.</p><div class="row"><button class="cta" id="rs">기록 모두 지우기</button><span id="rm" role="status"></span></div></details>
 </div></div>
 <div id="play"></div><div id="ts" role="status" hidden></div>
-<script src="config.js?v=1"></script>
-<script src="online.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="online.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -121,13 +121,15 @@ const G=[
  ['alkkagi','vs','알까기','흔들리는 조준, 튕기는 바둑돌'],
  ['mini','vs','번개 미니게임','몇 초면 끝나는 세 가지 승부'],
  ['omok','vs','오목','다섯 개를 먼저 이으면 승리']];
-const V='1',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
+const NEW=['tele'];G.unshift(['tele','co','텔레파시','말하지 말고 같은 답 고르기','점']);
+const V='2',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const tile=(g,d)=>{const [id,k,t,x,u]=g,r=s.g[id],ok=d&&(s.days[APP.day()]||{})[id];
   const rec=!r?'':u&&r.best?`최고 ${r.best}${u}`:r.w[0]+r.w[1]?`${esc(s.names[0])} ${r.w[0]} : ${r.w[1]} ${esc(s.names[1])}`:'';
-  return `<button class="g" data-id="${id}"><img src="img/${id}.jpg" alt="" ${d?'':'loading="lazy"'}><em>${id==='color'?'대결, 협동':k==='vs'?'대결':'협동'}</em>${ok?'<i class="ok">했어요</i>':''}<strong>${t}</strong><span>${x}</span>${!d&&rec?`<span class="rc">${rec}</span>`:''}</button>`};
+  return `<button class="g" data-id="${id}"><img src="img/${id}.jpg" alt="" ${d?'':'loading="lazy"'}><em>${id==='color'?'대결, 협동':k==='vs'?'대결':'협동'}${NEW.includes(id)?', 새 게임':''}</em>${ok?'<i class="ok">했어요</i>':''}<strong>${t}</strong><span>${x}</span>${!d&&rec?`<span class="rc">${rec}</span>`:''}</button>`};
 // 날짜로 고르는 오늘의 세 판: 협동 둘, 대결 하나
 function today(){const d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5+.5),c=G.filter(g=>g[1]==='co'),v=G.filter(g=>g[1]==='vs');return[c[n%c.length],v[n%v.length],c[(n+1+n%(c.length-1))%c.length]]}
+$('gn').textContent=G.length;
 function streak(){let n=0;const d=new Date();if(!s.days[APP.day(d)])d.setDate(d.getDate()-1);while(s.days[APP.day(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function draw(){
   s=APP.load();
@@ -161,7 +163,7 @@ for(const i of [0,1]){$('a'+i).oninput=e=>{const z=APP.load();z.names[i]=e.targe
 $('deck').oninput=e=>{const z=APP.load();z.deck=e.target.value.split('\n').map(t=>t.trim().slice(0,40)).filter(Boolean);APP.save(z)};
 $('dr').onclick=()=>{const z=APP.load();z.deck=[...APP.DECK];APP.save(z);draw()};
 $('rs').onclick=()=>{if(!sure){sure=1;$('rs').textContent='정말 지울까요? 한 번 더';setTimeout(()=>{sure=0;$('rs').textContent='기록 모두 지우기'},4000);return}
-  try{for(const k of O.room?[]:Object.keys(localStorage))if(k.startsWith('duo:'))localStorage.removeItem(k);for(const k of ['couple1','alkkagi1','omok1','mini1','paint1','dino1','peng1','boat1','chick1','duo1','cook1'])APP.box().removeItem(k)}catch{}sure=0;$('rs').textContent='기록 모두 지우기';$('rm').textContent='모두 지웠어요.';draw()};
+  try{for(const k of O.room?[]:Object.keys(localStorage))if(k.startsWith('duo:'))localStorage.removeItem(k);for(const k of ['couple1','alkkagi1','omok1','mini1','paint1','dino1','peng1','boat1','chick1','duo1','cook1','hockey1','land1'])APP.box().removeItem(k)}catch{}sure=0;$('rs').textContent='기록 모두 지우기';$('rm').textContent='모두 지웠어요.';draw()};
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.app==='home'&&$('play').dataset.id){if(O.session)O.home();else location.hash=''}});
 // ---------- 온라인 방 ----------
 let tt=0;const toast=t=>{$('ts').textContent=t;$('ts').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('ts').hidden=true,5000)};

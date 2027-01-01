@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <title>그림 맞히기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=6"><link rel="stylesheet" href="../online.css?v=6"><link rel="stylesheet" href="../kit.css?v=6">
-<script src="../net.js?v=6"></script>
-<script src="../app.js?v=6"></script>
+<link rel="stylesheet" href="../app.css?v=7"><link rel="stylesheet" href="../online.css?v=7"><link rel="stylesheet" href="../kit.css?v=7">
+<script src="../net.js?v=7"></script>
+<script src="../app.js?v=7"></script>
 <style>
 :root{--bg:#bfe3f5}
 #wrap{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding:10px}
 #top{display:flex;gap:10px;align-items:center;justify-content:center;min-height:50px;font-size:clamp(19px,5cqmin,28px);text-align:center;line-height:1.15}
-#top form{display:flex;gap:8px;width:min(100%,520px)}#gs{flex:1;height:50px;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;background:#fff}
+#wd{white-space:pre-line}@media(orientation:portrait){#top.q{flex-wrap:wrap;gap:4px 10px}#top.q #wd{width:100%;white-space:normal}}#top form{display:flex;gap:8px;width:min(100%,520px)}#gs{flex:1;height:50px;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;background:#fff}
 #wrap button{height:50px;border:4px solid var(--ink);border-radius:14px;background:#fff;padding:0 14px;font-size:17px;white-space:nowrap}#top form button{background:var(--y)}
 #cw{container-type:size;display:grid;place-items:center;position:relative}
 canvas{width:min(100cqw,133.33cqh);aspect-ratio:4/3;background:#fff;border:4px solid var(--ink);border-radius:20px;touch-action:none;display:block}
@@ -19,29 +19,42 @@ canvas.d{cursor:crosshair}
 #ms{position:absolute;left:0;right:0;bottom:12px;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;border-radius:99px;padding:5px 16px;font-size:18px;pointer-events:none}
 #tl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #wrap #tl .k{width:44px;height:44px;border-radius:50%;padding:0;align-self:center}#wrap #tl .on{outline:4px solid #fff;outline-offset:-8px;transform:scale(1.14)}#tl .z i{display:block;margin:auto;border-radius:50%;background:var(--ink)}#wrap #tl .z{width:44px;padding:0;height:44px;align-self:center}#wrap #tl .z.on{outline:0;background:var(--y)}
-@media(orientation:landscape) and (max-height:560px){#wrap{grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}#top{grid-column:1/-1;min-height:40px}#wrap #top button,#gs{height:40px}#tl{width:208px;align-content:center;gap:6px}#wrap #tl button{height:40px;padding:0 9px;font-size:15px}#wrap #tl .k,#wrap #tl .z{width:40px}}
+#md{display:grid;grid-template-columns:1fr 1fr;gap:8px}#md button,#wr button{min-height:50px;border:4px solid var(--ink);border-radius:14px;background:#fff;padding:0 10px;font-size:17px}#md [aria-pressed=true]{background:var(--ink);color:#fff}
+#md[hidden],#wr[hidden],#wr [hidden]{display:none}
+#wr{position:absolute;z-index:2;left:0;right:0;top:12px;margin:auto;width:min(94%,460px);max-height:calc(100% - 24px);overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:16px;text-align:center}
+#wr h2{margin:0 0 4px;font-weight:400;font-size:26px}#wr p{margin:0 0 12px;font-size:17px;line-height:1.35}#wi{display:grid;gap:8px}#wi div{display:grid;gap:8px}
+#wi input{width:100%;min-width:0;height:50px;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;background:#fff}#wi button{background:var(--y)}#wr #we{margin:0;color:#b3203a}#we:empty{display:none}
+@media(orientation:landscape) and (max-height:560px){#wr{width:min(96%,680px);padding:10px 14px}#wi div{grid-template-columns:repeat(3,minmax(0,1fr))}#wr p{margin-bottom:8px}#wrap{grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}#top{grid-column:1/-1;min-height:40px}#wrap #top button,#gs{height:40px}#tl{width:208px;align-content:center;gap:6px}#wrap #tl button{height:40px;padding:0 9px;font-size:15px}#wrap #tl .k,#wrap #tl .z{width:40px}}
 </style>
 </head>
 <body>
 <header><h1>그림 맞히기</h1><span id="st"></span><button id="snd">소리 켬</button></header>
 <main>
-<div id="wrap"><div id="top"><span id="wd"></span><button id="pk" hidden>단어 보기</button><form id="fm" hidden autocomplete="off"><input id="gs" maxlength="12" aria-label="정답 쓰기" enterkeyhint="send"><button>맞히기</button></form></div>
+<div id="wrap"><div id="top"><span id="wd"></span><button id="pk" hidden>단어 보기</button><form id="fm" hidden autocomplete="off"><input id="gs" maxlength="20" aria-label="정답 쓰기" enterkeyhint="send"><button>맞히기</button></form></div>
 <div id="cw"><canvas id="c" width="1600" height="1200" aria-label="그림판"></canvas><div id="ms" role="status" hidden></div></div>
 <div id="tl"></div></div>
+<section id="wr" hidden><h2 id="wt"></h2><p id="wp" role="status"></p><form id="wi" autocomplete="off"><div><input maxlength="12" aria-label="첫 번째 제시어" enterkeyhint="next"><input maxlength="12" aria-label="두 번째 제시어" enterkeyhint="next"><input maxlength="12" aria-label="세 번째 제시어" enterkeyhint="done"></div><p id="we" role="alert"></p><button>등록하기</button></form><button id="wa" hidden>다시 쓰기</button></section>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=6"></script>
+<script src="../kit.js?v=7"></script>
 <script>
 {
 const {$,act,acts,beep,box,names,on,seat}=KIT,N=6,SEC=80,cv=$('c'),g=cv.getContext('2d');
 const WORDS='사과 바나나 수박 딸기 포도 당근 피자 햄버거 라면 김밥 아이스크림 케이크 붕어빵 달걀 커피 고양이 강아지 토끼 곰 코끼리 기린 펭귄 거북이 물고기 나비 뱀 오리 고래 문어 달팽이 집 학교 병원 나무 꽃 선인장 해 달 별 구름 비 눈사람 무지개 번개 산 바다 섬 불 자동차 버스 기차 비행기 배 자전거 로켓 신호등 우산 안경 모자 신발 양말 장갑 가방 시계 반지 왕관 의자 침대 전화기 텔레비전 컴퓨터 냉장고 가위 연필 책 열쇠 칫솔 거울 풍선 선물 기타 피아노 축구공 낚시 수영 줄넘기 로봇 유령 공룡 인어 산타 하트 눈물 결혼식 생일 놀이공원 캠핑 소풍 운동회 지하철 엘리베이터 미끄럼틀 그네 회전목마 도넛 팝콘 촛불 해바라기 잠자리 무당벌레 악어 다람쥐 부엉이 상어'.split(' ');
 const COL=['#24161a','#e23b4e','#ff9a1f','#ffd931','#33a35c','#2f63d6','#a86b3c','#ff8fb0','#ffffff'],SZ=[7,18,46];
-const S={ph:'menu',r:0,dr:0,w:0,used:[],t:0,sc:0,st:[],ms:'',log:[]};
+const S={ph:'menu',r:0,dr:0,w:0,used:[],t:0,sc:0,st:[],ms:'',log:[],m:0,own:[[],[]]};
 let col=0,sz=0,down=null,buf=[],sent=0,peek=false;
 const draws=()=>!on||S.dr===seat,guesses=()=>on&&S.dr!==seat;
-function word(){const p=WORDS.map((_,i)=>i).filter(i=>!S.used.includes(i));S.w=p[Math.random()*p.length|0];S.used.push(S.w);if(S.used.length>WORDS.length-10)S.used=S.used.slice(-20);S.st=[]}
+// 지금 그릴 단어. m이 1이면 그리는 사람이 직접 등록한 것
+const cur=()=>S.m?S.own[S.dr][S.r>>1]||'':WORDS[S.w]||'';
+function word(){S.st=[];if(S.m)return;const p=WORDS.map((_,i)=>i).filter(i=>!S.used.includes(i));S.w=p[Math.random()*p.length|0];S.used.push(S.w);if(S.used.length>WORDS.length-10)S.used=S.used.slice(-20)}
 function turn(){word();S.t=SEC*10;S.ms='';S.ph='draw';peek=false;down=null}
-acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.r=0;S.sc=0;S.log=[];S.dr=S.ph==='end'?1-S.dr:S.dr;turn()}else if(S.ph==='show'){S.r++;S.dr=1-S.dr;turn()}else return;beep(500,900,.15);ui();paint()};
+acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.r=0;S.sc=0;S.log=[];S.dr=S.ph==='end'?1-S.dr:S.dr;S.own=[[],[]];if(S.m){S.ph='write';S.st=[]}else turn()}else if(S.ph==='show'){S.r++;S.dr=1-S.dr;turn()}else return;beep(500,900,.15);ui();paint()};
+acts.mode=m=>{if(S.ph==='menu'||S.ph==='end'){S.m=m?1:0;ui()}};
+const clean=t=>t.normalize('NFC').replace(/\s+/g,' ').trim().slice(0,12);
+acts.own=(d,who)=>{if(S.ph!=='write'||!Array.isArray(d)||d.length!==N/2||d.some(t=>typeof t!=='string'||!norm(t)))return;
+  const c=on?who:S.own[0].length?1:0;if(S.own[c].length)return;S.own[c]=d.map(clean);beep(600,1000,.15);if(S.own[0].length&&S.own[1].length){turn();paint()}ui()};
+acts.redo=(d,who)=>{if(S.ph==='write'&&on&&S.own[who].length){S.own[who]=[];ui()}};
 function finish(ok){S.log.push([S.w,ok]);if(ok)S.sc++;ok?beep(700,1500,.3):beep(300,120,.4);S.ms='';if(S.r>=N-1){S.ph='end';APP.coop(S.sc)}else S.ph='show';ui()}
 acts.ink=(d,who)=>{
   if(S.ph!=='draw'||(on&&who!==S.dr)||!d||!COL[d.c]||!SZ[d.z]||!Array.isArray(d.p)||d.p.length>400||d.p.some(v=>!Number.isInteger(v)||v<-50||v>1650))return;
@@ -51,10 +64,10 @@ acts.ink=(d,who)=>{
 };
 acts.undo=(d,who)=>{if(S.ph==='draw'&&(!on||who===S.dr)){S.st.pop();paint()}};
 acts.wipe=(d,who)=>{if(S.ph==='draw'&&(!on||who===S.dr)){S.st=[];paint()}};
-acts.skip=(d,who)=>{if(S.ph==='draw'&&(!on||who===S.dr)&&S.t>100){word();S.t-=100;S.ms='다른 단어로 바꿨어요. 10초 줄었어요.';ui();paint()}};
-acts.ok=()=>{if(!on&&S.ph==='draw')finish(true)};
-const norm=t=>t.replace(/\s/g,'');
-acts.guess=(t,who)=>{if(S.ph!=='draw'||!on||who===S.dr||typeof t!=='string')return;t=norm(t).slice(0,12);if(!t)return;if(t===WORDS[S.w])finish(true);else{S.ms=names()[who]+': '+t;beep(300,220,.12);ui()}};
+acts.skip=(d,who)=>{if(S.ph==='draw'&&!S.m&&(!on||who===S.dr)&&S.t>100){word();S.t-=100;S.ms='다른 단어로 바꿨어요. 10초 줄었어요.';ui();paint()}};
+acts.ok=(d,who)=>{if(S.ph==='draw'&&(!on||(S.m&&who===S.dr)))finish(true)};
+const norm=t=>t.normalize('NFC').replace(/[\s.,!?~]/g,'').toLowerCase()||t.trim();
+acts.guess=(t,who)=>{if(S.ph!=='draw'||!on||who===S.dr||typeof t!=='string')return;t=norm(t).slice(0,20);if(!t)return;if(t===norm(cur()))finish(true);else{S.ms=names()[who]+': '+t;beep(300,220,.12);ui()}};
 setInterval(()=>{if(S.ph!=='draw')return;S.t--;if(S.t<=0)finish(false);else if(S.t%10===0){clock();if(S.t<=50)beep(800,800,.06,'square',.06)}},100);
 // ---------- 그리기 ----------
 function seg(s,from=0){g.strokeStyle=g.fillStyle=COL[s.c];g.lineWidth=SZ[s.z]*2;g.lineCap=g.lineJoin='round';const p=s.p;if(p.length-from<=2){g.beginPath();g.arc(p[from],p[from+1],SZ[s.z],0,7);g.fill();return}g.beginPath();g.moveTo(p[from],p[from+1]);for(let i=from+2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
@@ -69,25 +82,35 @@ cv.onpointerup=cv.onpointercancel=e=>{if(down&&e.pointerId===down.id){flush();do
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=()=>{f();b.blur()};$('tl').append(b);return b};
 const cb=COL.map((c,i)=>{const b=btn('',()=>{col=i;tools()},'k');b.style.background=c;b.setAttribute('aria-label',['검정','빨강','주황','노랑','초록','파랑','갈색','분홍','하양(지우개)'][i]);return b});
 const zb=SZ.map((z,i)=>{const b=btn('',()=>{sz=i;tools()},'z'),d=document.createElement('i');d.style.width=d.style.height=[7,14,24][i]+'px';b.append(d);b.setAttribute('aria-label',['가는 붓','중간 붓','굵은 붓'][i]);return b});
-btn('되돌리기',()=>act('undo'));btn('모두 지우기',()=>act('wipe'));btn('다른 단어',()=>act('skip'));const okb=btn('맞혔어요!',()=>act('ok'));okb.style.background='#ffd931';okb.hidden=on;
+btn('되돌리기',()=>act('undo'));btn('모두 지우기',()=>act('wipe'));const skb=btn('다른 단어',()=>act('skip'));const okb=btn('맞혔어요!',()=>act('ok'));okb.style.background='#ffd931';
 const tools=()=>{cb.forEach((b,i)=>b.classList.toggle('on',i===col));zb.forEach((b,i)=>b.classList.toggle('on',i===sz))};
 $('pk').onclick=()=>{peek=!peek;ui()};
 $('fm').onsubmit=e=>{e.preventDefault();const v=$('gs').value;if(norm(v))act('guess',v);$('gs').value=''};
+const mb=['정해진 단어','직접 정한 단어'].map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{act('mode',i);b.blur()};return b}),md=document.createElement('div');md.id='md';md.append(...mb);$('go').before(md);
+const wi=[...$('wi').querySelectorAll('input')];wi.forEach((e,i)=>{e.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing&&wi[i+1]){k.preventDefault();wi[i+1].focus()}}});
+$('wi').onsubmit=e=>{e.preventDefault();const v=wi.map(x=>clean(x.value)),bad=v.findIndex(x=>!norm(x));
+  if(bad>=0){$('we').textContent='세 칸을 모두 써 주세요.';wi[bad].focus();return}if(new Set(v.map(norm)).size<3){$('we').textContent='서로 다른 단어로 써 주세요.';return}
+  $('we').textContent='';act('own',v);document.activeElement?.blur?.();if(!on)wi.forEach(x=>x.value='')};
+$('wa').onclick=()=>act('redo');
 const clock=()=>{$('st').textContent=S.ph==='draw'?`${S.r+1}/${N}, ${Math.ceil(S.t/10)}초`:''};
 let was='';
 function ui(){
-  const n=names(),w=WORDS[S.w],play=S.ph==='draw',d=play&&draws();clock();tools();
-  cv.classList.toggle('d',d);$('tl').hidden=on&&S.dr!==seat;$('fm').hidden=!(play&&guesses());$('pk').hidden=on||!play;
-  const q='○'.repeat([...w].length);$('pk').textContent=peek?'단어 가리기':'단어 보기';
+  const n=names(),w=cur(),play=S.ph==='draw',d=play&&draws();clock();tools();skb.hidden=!!S.m;okb.hidden=on&&!S.m;
+  const wr=S.ph==='write',c=on?seat:S.own[0].length?1:0,mine=S.own[c].length>0;md.hidden=S.ph!=='menu'&&S.ph!=='end';mb.forEach((b,i)=>b.setAttribute('aria-pressed',i===S.m));
+  $('wr').hidden=!wr;$('wi').hidden=mine;$('wa').hidden=!mine;if(!wr&&!md.hidden)wi.forEach(x=>x.value='');
+  if(wr){$('wt').textContent=mine?'등록했어요':on?'내가 그릴 단어 3개':`${n[c]}님이 그릴 단어 3개`;
+    $('wp').textContent=mine?`${n[1-c]}님이 쓰고 있어요. 다 쓰면 바로 시작해요.`:on?(S.own[1-c].length?`${n[1-c]}님은 다 썼어요. `:'')+'내 화면에만 보여요. 상대가 맞힐 수 있는 걸로 써 주세요.':`${n[1-c]}님은 잠깐 눈을 돌려 주세요.`}
+  cv.classList.toggle('d',d);$('tl').hidden=on&&S.dr!==seat;$('fm').hidden=!(play&&guesses());$('pk').hidden=on||!play;$('top').classList.toggle('q',play&&guesses());
+  const q=[...w].map(x=>x===' '?' ':'○').join('')+`\n${[...w.replace(/ /g,'')].length}글자`;$('pk').textContent=peek?'단어 가리기':'단어 보기';
   $('wd').textContent=!play?'':on?(d?'그릴 단어: '+w:q):(peek?w:`${n[S.dr]}님만 보고 그리세요`);
-  const key=S.r+S.ph;if(key!==was){was=key;if(play&&guesses())$('gs').value='';$('gs').placeholder=`${[...w].length}글자`}
+  const key=S.r+S.ph;if(key!==was){was=key;if(play&&guesses())$('gs').value='';$('gs').placeholder=`${[...w.replace(/ /g,'')].length}글자`}
   $('ms').hidden=!S.ms;$('ms').textContent=S.ms;
   const l=S.log[S.log.length-1];
-  if(S.ph==='menu')box('그림 맞히기',`한 명은 그리고 한 명은 맞혀요. 번갈아 ${N}번, 한 번에 ${SEC}초! 글자를 쓰면 안 돼요. 먼저 ${n[S.dr]}님이 그려요.`,'시작');
+  if(S.ph==='menu')box('그림 맞히기',`한 명은 그리고 한 명은 맞혀요. 번갈아 ${N}번, 한 번에 ${SEC}초! 글자를 쓰면 안 돼요. ${S.m?'그릴 단어는 각자 3개씩 몰래 정해요. ':''}먼저 ${n[S.dr]}님이 그려요.`,'시작');
   else if(S.ph==='show')box(l[1]?'맞혔어요!':'시간 끝!',`정답은 ${w}. 다음은 ${n[1-S.dr]}님이 그릴 차례예요.`,'다음 그림');
   else if(S.ph==='end')box(`${N}개 중 ${S.sc}개!`,(l[1]?'':`마지막 정답은 ${w}. `)+(S.sc>=5?'둘 다 화가네요!':S.sc>=3?'이 정도면 잘 통해요.':'그림은 마음으로 보는 거죠.'),'한 번 더');
   else $('box').hidden=true;
-  $('box').style.top=S.ph==='show'||S.ph==='end'?'72%':'50%';
+  $('box').style.top=S.ph==='show'?'72%':S.ph==='end'?'62%':'50%';
   if(S.ph==='show'||S.ph==='end')document.activeElement?.blur?.();
 }
 paint();KIT.start(S,ui);paint();

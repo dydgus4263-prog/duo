@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="pairs" data-kit>
+<head>
+<meta charset="utf-8">
+<title>짝 맞추기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../app.css?v=3"><link rel="stylesheet" href="../online.css?v=3"><link rel="stylesheet" href="../kit.css?v=3">
+<script src="../net.js?v=3"></script>
+<script src="../app.js?v=3"></script>
+<style>
+:root{--bg:#9fdcc6}
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
+#pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;width:100%;margin:auto}
+#pl div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:4px solid var(--ink);border-radius:16px;color:#fff;padding:4px 14px;font-size:clamp(17px,4cqh,24px);opacity:.5;white-space:nowrap;overflow:hidden}
+#pl div:first-child{background:var(--p0)}#pl div:last-child{background:var(--p1)}#pl div.on{opacity:1;box-shadow:0 0 0 4px var(--y)}#pl b{font-weight:400;font-size:1.25em}
+#bd{--c:6;--r:4;display:grid;grid-template-columns:repeat(var(--c),1fr);gap:clamp(5px,1.4cqmin,12px);width:min(100%,calc((100cqh - 90px)*var(--c)/var(--r)*.92));margin:auto}
+@media(orientation:portrait){#bd{--c:4;--r:6}}
+#bd button{aspect-ratio:1;border:0;padding:0;background:none;perspective:500px}
+#bd span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .3s}
+#bd .up span{transform:rotateY(180deg)}
+#bd i{position:absolute;inset:0;border:4px solid var(--ink);border-radius:18%;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-style:normal;display:grid;place-items:center;background:#ffd931}
+#bd i:first-child::after{content:"";width:38%;aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+#bd i:last-child{background:#fff;transform:rotateY(180deg);font-size:clamp(24px,8.5cqmin,54px);line-height:1}
+#bd .w0 i:last-child{background:#ffb3c7}#bd .w1 i:last-child{background:#a9ccff}
+</style>
+</head>
+<body>
+<header><h1>짝 맞추기</h1><span id="st"></span><button id="snd">소리 켬</button></header>
+<main>
+<div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="bd"></div></div>
+<div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
+</main>
+<script src="../kit.js?v=3"></script>
+<script>
+{
+const {$,act,acts,beep,box,names,on,seat}=KIT,N=12;
+const PIC=['🍓','🍕','🐰','🐻','🌈','🎁','🍦','🚗','🎈','🌻','🐧','🦖','🍩','⚽','🎸','🍉','🐥','🌙','☂️','🐳','🍔','🎀','🚀','🦋'];
+const S={ph:'menu',cd:[],own:[],up:[],turn:0,first:0,sc:[0,0],t:0};
+const deal=()=>{const p=KIT.shuffle(PIC.map((_,i)=>i)).slice(0,N);S.cd=KIT.shuffle([...p,...p]);S.own=S.cd.map(()=>null);S.up=[]};
+acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();deal();S.turn=S.first;S.sc=[0,0];S.t=0;S.ph='play';beep(500,900,.15);ui()};
+acts.flip=(i,who)=>{
+  if(S.ph!=='play'||S.t||S.up.length>1||!Number.isInteger(i)||i<0||i>=N*2||S.own[i]!==null||S.up.includes(i)||(on&&who!==S.turn))return;
+  S.up.push(i);beep(500,620,.07);
+  if(S.up.length===2){
+    const [a,b]=S.up;
+    if(S.cd[a]===S.cd[b]){
+      S.own[a]=S.own[b]=S.turn;S.sc[S.turn]++;S.up=[];beep(700,1500,.25);
+      if(S.sc[0]+S.sc[1]===N){S.ph='end';APP.result(S.sc[0]===S.sc[1]?2:S.sc[0]>S.sc[1]?0:1)}
+    }else S.t=11;
+  }
+  ui();
+};
+setInterval(()=>{if(S.ph==='play'&&S.t&&--S.t===0){S.up=[];S.turn=1-S.turn;ui()}},100);
+for(let i=0;i<N*2;i++){const b=document.createElement('button');b.innerHTML='<span><i></i><i></i></span>';b.onclick=()=>{b.blur();if(!on||S.turn===seat)act('flip',i)};$('bd').append(b)}
+function ui(){
+  const n=names();
+  [...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',S.ph==='play'&&S.turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=S.sc[c]});
+  $('st').textContent=S.ph!=='play'?'':on?(S.turn===seat?'내 차례':'상대 차례'):n[S.turn]+' 차례';
+  [...$('bd').children].forEach((b,i)=>{const up=S.up.includes(i)||S.own[i]!==null;b.className=(up?'up':'')+(S.own[i]!==null?' w'+S.own[i]:'');if(up)b.querySelector('i:last-child').textContent=PIC[S.cd[i]];b.setAttribute('aria-label',up?PIC[S.cd[i]]:`${i+1}번째 카드`)});
+  if(S.ph==='menu')box('짝 맞추기','번갈아 카드를 두 장씩 뒤집어요. 짝을 찾으면 한 번 더! 더 많이 찾은 사람이 이겨요.','시작');
+  else if(S.ph==='end')box(S.sc[0]===S.sc[1]?'비겼어요!':n[S.sc[0]>S.sc[1]?0:1]+' 승리!',`${n[0]} ${S.sc[0]}쌍, ${n[1]} ${S.sc[1]}쌍`,'다음 판');
+  else $('box').hidden=true;
+}
+if(!on||!window.claude?.hot?.data?.ph)deal();
+KIT.start(S,ui);
+}
+</script>
+</body>
+</html>

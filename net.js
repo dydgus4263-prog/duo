@@ -208,7 +208,7 @@ window.NET={on:false};
     for(const i of ['n0','n1']){const e=document.getElementById(i);if(e){e.readOnly=true;e.tabIndex=-1}}
     const k=document.querySelectorAll('#keys div')[seat],how={dino:['방향키로 이동','스페이스바나 ↑로 점프'],duo:['방향키로 이동','스페이스바나 ↑로 점프'],chick:['방향키로 이동'],boat:['↑ 젓기, ↓ 뒤로'],peng:['방향키로 이동','스페이스바로 돌진'],cook:['방향키로 이동','스페이스바로 집기, 놓기'],hockey:['방향키로 이동','스페이스바로 세게 치기'],land:['방향키로 이동','스페이스바로 돌진']}[game];
     if(k&&how&&!html.classList.contains('touch')){const b=document.createElement('b');b.textContent=how[0];k.replaceChildren(b,how[1]||'')}
-    if(k){const s=document.createElement('p');s.className='who';s.textContent='나는 '+({dino:['왼쪽 초록 공룡','오른쪽 파란 공룡'],peng:['왼쪽 빨간 펭귄','오른쪽 파란 펭귄'],hockey:['왼쪽 빨간 채','오른쪽 파란 채']}[game]||['토끼','곰'])[seat]+'이에요'.replace('이에요',seat===0&&!['dino','peng','hockey'].includes(game)?'예요':'이에요');k.parentNode.before(s)}
+    if(k){const s=document.createElement('p');s.className='who';const w=({dino:['왼쪽 초록 공룡','오른쪽 파란 공룡'],peng:['왼쪽 빨간 펭귄','오른쪽 파란 펭귄'],hockey:['왼쪽 빨간 채','오른쪽 파란 채']}[game]||['토끼','곰'])[seat];s.textContent='나는 '+w+((w.charCodeAt(w.length-1)-44032)%28?'이에요':'예요');k.parentNode.before(s)}
   });
   addEventListener('load',()=>{
     last=stall=realNow();H.ready(NET);send(true);

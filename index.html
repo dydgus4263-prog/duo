@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://dydgus4263-prog.github.io/duo/og.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <style>
 :root{--ink:#24161a;--y:#ffd931;--p:#d2355a;--b:#2f63d6;--pk:#ffc4d3}
 *{box-sizing:border-box;min-width:0}
@@ -104,9 +104,9 @@ body.p{overflow:hidden}body.p #play{display:block}
 <details><summary>개인정보와 기록</summary><p>혼자 기기에서 놀 때의 이름, 승수, 소원 카드는 이 기기 안에만 저장돼요. 멀리서 같이 하는 방에서는 두 기기를 맞추려고 이름, 기록, 소원 카드와 게임 조작이 Firebase(구글)를 거쳐 상대에게 가고, 방의 마지막 내용이 거기에 남아요. 빠르게 잇기 위해 서로의 인터넷 주소(IP)도 오가요. 방 링크를 아는 사람은 들어올 수 있으니 둘만 아는 곳에 보내세요. 광고나 추적은 없어요.</p><div class="row"><button class="cta" id="rs">기록 모두 지우기</button><span id="rm" role="status"></span></div></details>
 </div></div>
 <div id="play"></div><div id="ts" role="status" hidden></div>
-<script src="config.js?v=4"></script>
-<script src="online.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="online.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -121,8 +121,8 @@ const G=[
  ['alkkagi','vs','알까기','흔들리는 조준, 튕기는 바둑돌'],
  ['mini','vs','번개 미니게임','몇 초면 끝나는 세 가지 승부'],
  ['omok','vs','오목','다섯 개를 먼저 이으면 승리']];
-const NEW=['tele','pairs','draw'];G.unshift(['draw','co','그림 맞히기','한 명은 그리고 한 명은 맞히기','개'],['pairs','vs','짝 맞추기','카드를 뒤집어 같은 그림 찾기'],['tele','co','텔레파시','말하지 말고 같은 답 고르기','점']);
-const V='4',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
+const NEW=['tele','pairs','draw','hockey'];G.unshift(['hockey','vs','에어하키','퍽을 쳐서 상대 골문에 넣기'],['draw','co','그림 맞히기','한 명은 그리고 한 명은 맞히기','개'],['pairs','vs','짝 맞추기','카드를 뒤집어 같은 그림 찾기'],['tele','co','텔레파시','말하지 말고 같은 답 고르기','점']);
+const V='5',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const tile=(g,d)=>{const [id,k,t,x,u]=g,r=s.g[id],ok=d&&(s.days[APP.day()]||{})[id];
   const rec=!r?'':u&&r.best?`최고 ${r.best}${u}`:r.w[0]+r.w[1]?`${esc(s.names[0])} ${r.w[0]} : ${r.w[1]} ${esc(s.names[1])}`:'';

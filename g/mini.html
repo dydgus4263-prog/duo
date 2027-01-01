@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="mini">
+<head>
+<meta charset="utf-8">
+<title>둘이 미니게임</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--a:#ffb3c7;--b:#8fd0f5;--ink:#2a1830;--y:#ffe14d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr);color-scheme:light;background:var(--ink);color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px clamp(16px,2.5vw,36px)}
+h1{font-size:32px;line-height:1.05;font-weight:400;margin:0 auto 0 0}
+header button{height:44px;padding:0 16px;border:2px solid #fff;border-radius:99px;background:none;cursor:pointer}
+header button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--ink)}
+main{position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.s{border:0;padding:clamp(16px,4vh,40px) 16px;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#s0{background:var(--a)}#s1{background:var(--b)}
+.s input{width:min(100%,240px);height:48px;text-align:center;font-size:30px;background:none;border:0;border-bottom:3px solid var(--ink);border-radius:0}
+.pt{display:flex;gap:10px}.pt i{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink)}.pt i.f{background:var(--y)}
+.res{align-self:end;font-size:clamp(20px,3vw,34px);text-align:center;margin:0}
+.key{width:clamp(90px,14vw,150px);aspect-ratio:1;border:4px solid var(--ink);border-radius:26px;background:#fff;font-size:clamp(48px,8vw,84px);line-height:1;box-shadow:0 12px 0 var(--ink);margin-bottom:14px;cursor:pointer;touch-action:manipulation}
+.key.d{transform:translateY(9px);box-shadow:0 3px 0 var(--ink)}
+#mid{position:absolute;left:0;right:0;top:27%;height:34%;display:grid;place-items:center;pointer-events:none}
+#sig{width:min(76vw,560px);min-height:120px;display:grid;place-content:center;text-align:center;padding:18px 24px;border-radius:28px;background:var(--ink);color:#fff;font-size:clamp(26px,4.4vw,50px);line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
+#sig small{font-size:18px;line-height:1.4;margin-top:8px}
+#sig.go{background:var(--y);color:var(--ink)}
+#rope{width:100%;height:24px;position:relative;background:repeating-linear-gradient(115deg,#b77a3c 0 14px,#8f5a26 14px 20px);display:none}
+#rope b{position:absolute;left:50%;top:-24px;width:18px;height:72px;margin-left:-9px;background:#e0263c;border-radius:6px}
+#rope::before,#rope::after{content:"";position:absolute;top:-34px;bottom:-34px;width:4px;background:var(--ink)}
+#rope::before{left:20%}#rope::after{right:20%}
+.tug #rope{display:block}.tug #sig{min-height:0;font-size:26px;padding:10px 22px}
+#go{position:absolute;left:0;right:0;bottom:clamp(20px,6vh,56px);margin:auto;width:max-content;height:60px;padding:0 24px;border:4px solid var(--ink);border-radius:18px;background:var(--y);cursor:pointer;font-size:22px}
+#go[hidden]{display:none}
+@media(max-width:600px){#go{bottom:170px}h1{width:100%;font-size:28px}header button{padding:0 11px;font-size:16px}}
+</style>
+<link rel="stylesheet" href="../app.css?v=1"><link rel="stylesheet" href="../online.css?v=1">
+<script src="../net.js?v=1"></script>
+<script src="../app.js?v=1"></script>
+</head>
+<body>
+<header><h1>둘이 미니게임</h1><span id="tabs" style="display:contents"><button data-g="react">먼저 누르기</button><button data-g="tug">줄다리기</button><button data-g="ten">10초 맞추기</button></span></header>
+<main id="m">
+<section class="s" id="s0"><input id="n0" maxlength="8" aria-label="왼쪽 이름" value="왼쪽"><div class="pt"></div><p class="res"></p><button class="key" id="k0" tabindex="-1">A</button></section>
+<section class="s" id="s1"><input id="n1" maxlength="8" aria-label="오른쪽 이름" value="오른쪽"><div class="pt"></div><p class="res"></p><button class="key" id="k1" tabindex="-1">L</button></section>
+<div id="mid"><p id="sig" role="status"></p><div id="rope"><b></b></div></div>
+<button id="go">시작 (스페이스바)</button>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='mini1',GOAL=3;
+const INFO={react:['노란불이 켜지면 바로!','먼저 누르면 1점. 미리 누르면 상대가 1점.'],tug:['마구 연타!','리본을 내 쪽 선까지 끌어오면 1점.'],ten:['속으로 10초 세기','10초라고 생각될 때 한 번. 더 가까운 쪽이 1점.']};
+let S={names:['왼쪽','오른쪽'],pt:[0,0],g:'react'},ph='idle',t0=0,tm=[],pos=0,hit=[null,null],match=false,rest=0;
+const nm=c=>S.names[c]||['왼쪽','오른쪽'][c];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const later=(f,ms)=>tm.push(setTimeout(f,ms)),clear=()=>{tm.forEach(clearTimeout);tm=[]};
+function sig(a,b,go){const e=$('sig');e.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}e.classList.toggle('go',!!go)}
+function res(a,b){$('s0').querySelector('.res').textContent=a||'';$('s1').querySelector('.res').textContent=b||''}
+function ui(){
+  for(const c of [0,1]){$('s'+c).querySelector('.pt').innerHTML=Array.from({length:GOAL},(_,i)=>`<i class="${i<S.pt[c]?'f':''}"></i>`).join('');if(document.activeElement!==$('n'+c))$('n'+c).value=S.names[c]}
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.g===S.g);
+  $('m').classList.toggle('tug',S.g==='tug');$('go').hidden=ph!=='idle';save();
+}
+function rope(){$('rope').firstElementChild.style.left=50+pos*30+'%'}
+function idle(){clear();ph='idle';pos=0;rope();res();sig(...INFO[S.g]);$('go').textContent='시작 (스페이스바)';ui()}
+function begin(){
+  if(ph!=='idle'||performance.now()<rest)return;
+  document.activeElement?.blur();
+  if(match){S.pt=[0,0];match=false}
+  clear();hit=[null,null];pos=0;rope();res();
+  if(S.g==='react'){ph='wait';sig('기다려…');later(()=>{ph='go';t0=performance.now();sig('지금!','',1)},1500+Math.random()*3500)}
+  else{ph='count';sig('3');later(()=>sig('2'),700);later(()=>sig('1'),1400);later(()=>{
+    ph='go';t0=performance.now();
+    if(S.g==='tug')sig('당겨!','',1);
+    else{sig('시작! 속으로 세요','',1);later(()=>{sig('…')},1200);later(tenEnd,20000)}
+  },2100)}
+  ui();
+}
+function award(c,txt){
+  clear();ph='idle';rest=performance.now()+900;if(c!==null)S.pt[c]++;
+  match=c!==null&&S.pt[c]>=GOAL;if(match)APP.result(c);
+  sig(c===null?'비겼어요':match?nm(c)+' 최종 우승!':nm(c)+' 1점!',txt);
+  $('go').textContent=match?'다시 붙기 (스페이스바)':'다음 판 (스페이스바)';ui();
+}
+function tenEnd(){
+  const d=hit.map(h=>h===null?Infinity:Math.abs(h-10)),f=h=>h===null?'안 누름':h.toFixed(2)+'초';
+  res(f(hit[0]),f(hit[1]));award(d[0]===d[1]?null:d[0]<d[1]?0:1,'10초에 더 가까운 쪽이 이겨요.');
+}
+function press(c){
+  const now=performance.now();
+  if(S.g==='react'){
+    if(ph==='wait')award(1-c,nm(c)+' 너무 빨랐어요!');
+    else if(ph==='go'&&now<t0)award(1-c,nm(c)+' 너무 빨랐어요!');
+    else if(ph==='go'){const s=((now-t0)/1000).toFixed(3)+'초';res(c?'':s,c?s:'');award(c)}
+  }else if(ph!=='go')return;
+  else if(S.g==='tug'){pos+=c?.055:-.055;rope();if(Math.abs(pos)>=.999)award(c)}
+  else if(hit[c]===null){hit[c]=(now-t0)/1000;res(hit[0]===null?'':'눌렀음',hit[1]===null?'':'눌렀음');if(hit[0]!==null&&hit[1]!==null)tenEnd()}
+}
+const K={KeyA:0,KeyL:1};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'){if(e.key==='Enter')e.target.blur();return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code in K){e.preventDefault();if(e.repeat)return;$('k'+K[e.code]).classList.add('d');press(K[e.code])}
+  else if(e.code==='Space'&&!e.target.closest?.('header')){e.preventDefault();if(!e.repeat)begin()}
+});
+addEventListener('keyup',e=>{if(e.code in K)$('k'+K[e.code]).classList.remove('d')});
+for(const c of [0,1]){
+  const b=$('k'+c);b.onpointerdown=e=>{e.preventDefault();b.classList.add('d');press(c)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>b.classList.remove('d');
+  $('n'+c).oninput=e=>{S.names[c]=e.target.value;save()};
+}
+$('go').onclick=begin;
+$('tabs').onclick=e=>{const g=e.target.dataset.g;if(!g)return;S.g=g;S.pt=[0,0];match=false;e.target.blur();idle()};
+function start(d){NET.sum=()=>[ph,pos,hit,S.pt];try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}if(d&&d.pt)Object.assign(S,d);if(!INFO[S.g])S.g='react';if(Math.max(...S.pt)>=GOAL)S.pt=[0,0];idle()}
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

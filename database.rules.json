@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "rooms": {
+      "$r": {
+        ".read": "$r.matches(/^[a-z0-9]{16}$/)",
+        "p": {
+          "$c": {
+            ".write": "$r.matches(/^[a-z0-9]{16}$/) && $c.matches(/^[01]$/) && newData.exists() && (!data.exists() || data.child('id').val() === newData.child('id').val() || data.child('on').val() < now - 45000)",
+            ".validate": "newData.hasChildren(['id', 'name', 'form', 'on'])",
+            "id": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 8" },
+            "form": { ".validate": "newData.isString() && newData.val().length <= 5" },
+            "on": { ".validate": "newData.val() === now" },
+            "$x": { ".validate": false }
+          }
+        },
+        "s": {
+          ".write": "$r.matches(/^[a-z0-9]{16}$/) && newData.exists() && (data.exists() ? newData.child('n').val() === data.child('n').val() + 1 : newData.child('n').val() === 1)",
+          ".validate": "newData.hasChildren(['n', 'j'])",
+          "n": { ".validate": "newData.isNumber()" },
+          "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
+          "$x": { ".validate": false }
+        },
+        "a": {
+          ".write": "$r.matches(/^[a-z0-9]{16}$/) && data.parent().child('s').exists()",
+          ".validate": "newData.isString() && newData.val().length < 60"
+        },
+        "$x": { ".validate": false }
+      }
+    }
+  }
+}

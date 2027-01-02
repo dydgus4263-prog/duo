@@ -14,9 +14,10 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #6f9ff0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 </head>
 <body>
 <style>
@@ -86,11 +87,7 @@ function banned(x,y){
   B[y][x]=0;const r=!five(x,y,0)&&D.filter(d=>open3(x,y,d,0)).length>1;B[y][x]=null;return r;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify({names:S.names,wins:S.wins,ban:S.ban,lim:S.lim,seat:S.seat}))}catch{}}
-function click(){
-  try{ac=ac||new AudioContext();ac.resume();const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();
-  o.type='triangle';o.frequency.setValueAtTime(1300,t);o.frequency.exponentialRampToValueAtTime(300,t+.05);
-  a.gain.setValueAtTime(.35,t);a.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+.1)}catch{}
-}
+const click=()=>SND.fx('wood');
 function place(x,y){
   if(S.over!==null||at(x,y)!==null)return;
   if(banned(x,y)){$('msg').textContent='거긴 쌍삼이라 흑은 둘 수 없어요.';return}

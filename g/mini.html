@@ -37,9 +37,10 @@ main{position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidde
 #go[hidden]{display:none}
 @media(max-width:600px){#go{bottom:170px}h1{width:100%;font-size:28px}header button{padding:0 11px;font-size:16px}}
 </style>
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 </head>
 <body>
 <header><h1>둘이 미니게임</h1><span id="tabs" style="display:contents"><button data-g="react">먼저 누르기</button><button data-g="tug">줄다리기</button><button data-g="ten">10초 맞추기</button></span></header>
@@ -71,17 +72,17 @@ function begin(){
   document.activeElement?.blur();
   if(match){S.pt=[0,0];match=false}
   clear();hit=[null,null];pos=0;rope();res();
-  if(S.g==='react'){ph='wait';sig('기다려…');later(()=>{ph='go';t0=performance.now();sig('지금!','',1)},1500+Math.random()*3500)}
-  else{ph='count';sig('3');later(()=>sig('2'),700);later(()=>sig('1'),1400);later(()=>{
+  if(S.g==='react'){ph='wait';sig('기다려…');later(()=>{ph='go';t0=performance.now();sig('지금!','',1);SND.fx('go')},1500+Math.random()*3500)}
+  else{ph='count';const n=t=>{sig(t);SND.fx('count')};n('3');later(()=>n('2'),700);later(()=>n('1'),1400);later(()=>{
     ph='go';t0=performance.now();
-    if(S.g==='tug')sig('당겨!','',1);
+    SND.fx('go');if(S.g==='tug')sig('당겨!','',1);
     else{sig('시작! 속으로 세요','',1);later(()=>{sig('…')},1200);later(tenEnd,20000)}
   },2100)}
   ui();
 }
 function award(c,txt){
   clear();ph='idle';rest=performance.now()+900;if(c!==null)S.pt[c]++;
-  match=c!==null&&S.pt[c]>=GOAL;if(match)APP.result(c);
+  match=c!==null&&S.pt[c]>=GOAL;if(match)APP.result(c);else SND.fx(c===null?'draw':'point');
   sig(c===null?'비겼어요':match?nm(c)+' 최종 우승!':nm(c)+' 1점!',txt);
   $('go').textContent=match?'다시 붙기 (스페이스바)':'다음 판 (스페이스바)';ui();
 }
@@ -96,8 +97,8 @@ function press(c){
     else if(ph==='go'&&now<t0)award(1-c,nm(c)+' 너무 빨랐어요!');
     else if(ph==='go'){const s=((now-t0)/1000).toFixed(3)+'초';res(c?'':s,c?s:'');award(c)}
   }else if(ph!=='go')return;
-  else if(S.g==='tug'){pos+=c?.055:-.055;rope();if(Math.abs(pos)>=.999)award(c)}
-  else if(hit[c]===null){hit[c]=(now-t0)/1000;res(hit[0]===null?'':'눌렀음',hit[1]===null?'':'눌렀음');if(hit[0]!==null&&hit[1]!==null)tenEnd()}
+  else if(S.g==='tug'){pos+=c?.055:-.055;SND.fx('swing',.7);SND.tense(Math.abs(pos)*1.2);rope();if(Math.abs(pos)>=.999)award(c)}
+  else if(hit[c]===null){hit[c]=(now-t0)/1000;SND.fx('click');res(hit[0]===null?'':'눌렀음',hit[1]===null?'':'눌렀음');if(hit[0]!==null&&hit[1]!==null)tenEnd()}
 }
 const K={KeyA:0,KeyL:1};
 addEventListener('keydown',e=>{

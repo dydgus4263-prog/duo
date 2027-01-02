@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>승부차기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16"><link rel="stylesheet" href="../kit.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 <style>
 :root{--bg:#c8ecb8}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
@@ -28,27 +29,27 @@
 <div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="ar"><p id="ms" role="status"></p><div id="sc"><canvas id="c" width="1000" height="640" aria-label="골대"></canvas><div id="zn"></div></div></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=16"></script>
+<script src="../kit.js?v=17"></script>
 <script>
 {
-const {$,act,acts,beep,box,names,on,seat}=KIT;
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT;
 const bar=(sub,turn,play)=>{const n=names();[...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',play&&turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=sub[c]});$('st').textContent=!play?'':on?(turn===seat?'내 차례':'상대 차례'):n[turn]+' 차례'};
 
 const ZN=['왼쪽 위','가운데 위','오른쪽 위','왼쪽 아래','가운데 아래','오른쪽 아래'],cv=$('c'),g=cv.getContext('2d');
 const S={ph:'menu',turn:0,first:0,log:[[],[]],k:null,d:null,res:'',t:0,win:0};
-acts.go=()=>{if(S.ph!=='menu'&&S.ph!=='end')return;if(S.ph==='end')S.first=1-S.first;APP.clear();S.log=[[],[]];S.turn=S.first;S.k=S.d=null;S.res='';S.ph='pick';beep(900,900,.2,'square',.1);ui()};
+acts.go=()=>{if(S.ph!=='menu'&&S.ph!=='end')return;if(S.ph==='end')S.first=1-S.first;APP.clear();S.log=[[],[]];S.turn=S.first;S.k=S.d=null;S.res='';S.ph='pick';fx('whistle');ui()};
 // 차는 사람은 k, 막는 사람은 d. 둘 다 고르면 공이 날아간다
 acts.pick=(z,who)=>{
   if(S.ph!=='pick'||!Number.isInteger(z)||z<0||z>5)return;
-  const kick=on?who===S.turn:S.k===null;if(kick){if(S.k!==null)return;S.k=z}else{if(S.d!==null)return;S.d=z}beep(500,700,.08);
-  if(S.k!==null&&S.d!==null){const over=S.k<3&&Math.random()<.14,tip=S.k%3===S.d%3&&Math.random()<.45;S.res=S.k===S.d?'save':over?'over':tip?'save':'goal';S.ph='fly';S.t=27;beep(180,90,.12,'square',.16)}
+  const kick=on?who===S.turn:S.k===null;if(kick){if(S.k!==null)return;S.k=z}else{if(S.d!==null)return;S.d=z}fx('click');
+  if(S.k!==null&&S.d!==null){const over=S.k<3&&Math.random()<.14,tip=S.k%3===S.d%3&&Math.random()<.45;S.res=S.k===S.d?'save':over?'over':tip?'save':'goal';S.ph='fly';S.t=27;fx('ball')}
   ui()};
 function done(){
   const o=1-S.turn;S.log[S.turn].push(S.res==='goal'?1:0);const s=S.log.map(l=>l.reduce((a,b)=>a+b,0)),n=S.log.map(l=>l.length);
   const sure=Math.max(...n)<=5?[0,1].find(c=>s[c]>s[1-c]+5-n[1-c]):n[0]===n[1]&&s[0]!==s[1]?(s[0]>s[1]?0:1):undefined;
-  if(sure!==undefined){S.ph='end';S.win=sure;APP.result(sure);beep(600,1500,.4)}else{S.turn=o;S.k=S.d=null;S.ph='pick'}
+  if(sure!==undefined){S.ph='end';S.win=sure;APP.result(sure);fx('win')}else{S.turn=o;S.k=S.d=null;S.ph='pick'}
   ui()}
-setInterval(()=>{if(S.ph!=='fly')return;S.t--;if(S.t===18)S.res==='goal'?beep(500,1300,.35):beep(320,120,.35);if(S.t<=0)done()},100);
+setInterval(()=>{if(S.ph!=='fly')return;S.t--;if(S.t===18)S.res==='goal'?fx('cheer'):fx('ooh');if(S.t<=0)done()},100);
 ZN.forEach((t,i)=>{const e=document.createElement('button');e.setAttribute('aria-label',t);e.onclick=()=>{e.blur();act('pick',i)};$('zn').append(e)});
 const zx=z=>270+z%3*230,zy=z=>z<3?200:345;let fly=-1;
 function draw(){

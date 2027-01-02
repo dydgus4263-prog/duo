@@ -20,7 +20,7 @@ window.APP=(()=>{
   const clear=()=>{wb?.remove();wb=null};
   // who: 0 왼쪽, 1 오른쪽, 2 무승부. 오목은 흑백을 바꾸므로 이름으로 찾는다
   A.result=(w,name)=>{
-    clear();const i=w===2?2:name!==undefined&&load().names.indexOf(name)>=0?load().names.indexOf(name):w;
+    window.SND?.fx(w===2?'draw':'win');clear();const i=w===2?2:name!==undefined&&load().names.indexOf(name)>=0?load().names.indexOf(name):w;
     mark((s,r)=>{if(i<2){s.wins[i]++;r.w[i]++}});if(i===2)return;
     setTimeout(()=>{clear();wb=document.createElement('button');wb.className='wb';wb.id='wb';wb.textContent='소원 카드 뽑기';wb.onclick=()=>{if(window.NET?.on&&NET.from!==i)return;clear();wish(i)};const b=$('#end')||$('#box');if(b)b.append(wb);else{wb.classList.add('fl');document.body.append(wb)}},game==='mini'?300:60);
   };

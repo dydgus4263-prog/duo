@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="croc" data-kit>
+<head>
+<meta charset="utf-8">
+<title>악어 이빨</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
+<style>
+:root{--bg:#ffe3a6}
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
+#pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;width:100%;margin:auto}
+#pl div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:4px solid var(--ink);border-radius:16px;color:#fff;padding:4px 14px;font-size:clamp(17px,4cqh,24px);opacity:.5;white-space:nowrap;overflow:hidden}
+#pl div:first-child{background:var(--p0)}#pl div:last-child{background:var(--p1)}#pl div.on{opacity:1;box-shadow:0 0 0 4px var(--y)}#pl b{font-weight:400;font-size:1.25em}#pl span{overflow:hidden;text-overflow:ellipsis}
+
+#ar{display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;justify-items:center}
+#ms{margin:0;text-align:center;font-size:clamp(18px,4.8cqmin,26px);line-height:1.25;min-height:1.3em}
+#cr{width:100%;height:100%;max-width:900px;overflow:visible;touch-action:manipulation;user-select:none}
+#cr .t{cursor:pointer;outline:none}#cr .t path{transition:transform .12s}#cr .t:focus-visible path{stroke:#2f63d6;stroke-width:9}#cr .t:hover path{fill:#fff6b8}#cr.no .t{cursor:default}#cr.no .t:hover path{fill:#fffdf3}
+#cr .t.dn{pointer-events:none}#cr .t.dn path{transform:translateY(30px) scaleY(.42);fill:#d9d2bd!important}#cr .t.bad path{fill:#ff5f7a!important}
+#hd{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}#cr.bite #hd{transition:transform .09s cubic-bezier(.6,0,1,1);transform:translateY(158px)}
+#cr.bite{animation:bt .5s}#cr.tw #hd{animation:tw .34s}#pu{transition:transform .25s}
+@keyframes bt{0%,18%{transform:none}25%{transform:translate(-16px,22px)}40%{transform:translate(13px,-12px)}60%{transform:translate(-8px,7px)}80%{transform:translate(4px,-2px)}}
+@keyframes tw{30%{transform:translateY(52px) rotate(-1.5deg)}55%{transform:translateY(20px) rotate(1deg)}}
+#cn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#cn button{min-height:44px;padding:0 15px;border:3px solid var(--ink);border-radius:13px;background:#fff}#cn .on{background:var(--y)}
+</style>
+</head>
+<body>
+<header><h1>악어 이빨</h1><span id="st"></span><button id="snd">소리 켬</button></header>
+<main>
+<div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="ar"><p id="ms" role="status"></p><svg id="cr" viewBox="0 0 900 690"><defs><clipPath id="mc"><ellipse cx="450" cy="352" rx="352" ry="268"/></clipPath></defs>
+<ellipse cx="450" cy="655" rx="360" ry="24" fill="#0002"/>
+<path d="M70 330C70 560 230 668 450 668S830 560 830 330Z" fill="#4f9d4b" stroke="#24161a" stroke-width="9"/>
+<path d="M118 330C118 530 256 622 450 622S782 530 782 330Z" fill="#f08aa0" stroke="#24161a" stroke-width="6"/>
+<path d="M186 320C186 470 300 540 450 540S714 470 714 320Z" fill="#7d1f35"/>
+<path d="M300 400C300 330 370 318 450 346C530 318 600 330 600 400C600 490 530 522 450 522S300 490 300 400Z" fill="#ff7d93" stroke="#24161a" stroke-width="5"/><path d="M450 352V480" stroke="#d9546e" stroke-width="7" stroke-linecap="round"/>
+<g id="th"></g>
+<g id="hd"><path d="M78 300C60 190 120 150 190 140C300 96 600 96 710 140C780 150 840 190 822 300C820 372 700 330 450 330S80 372 78 300Z" fill="#63b65c" stroke="#24161a" stroke-width="9"/>
+<path d="M110 306C220 268 680 268 790 306" fill="none" stroke="#4f9d4b" stroke-width="12" stroke-linecap="round"/>
+<g id="ut"></g>
+<g fill="#4f9d4b"><circle cx="180" cy="232" r="13"/><circle cx="720" cy="232" r="13"/><circle cx="222" cy="206" r="9"/><circle cx="678" cy="206" r="9"/></g>
+<ellipse cx="398" cy="218" rx="17" ry="12" fill="#24161a"/><ellipse cx="502" cy="218" rx="17" ry="12" fill="#24161a"/>
+<g stroke="#24161a" stroke-width="8"><circle cx="270" cy="100" r="74" fill="#63b65c"/><circle cx="630" cy="100" r="74" fill="#63b65c"/><circle cx="270" cy="98" r="52" fill="#fff"/><circle cx="630" cy="98" r="52" fill="#fff"/></g>
+<g id="pu"><circle cx="270" cy="102" r="25" fill="#24161a"/><circle cx="630" cy="102" r="25" fill="#24161a"/><circle cx="262" cy="93" r="8" fill="#fff"/><circle cx="622" cy="93" r="8" fill="#fff"/></g>
+<g id="lid" fill="#4f9d4b" stroke="#24161a" stroke-width="7"><path d="M196 92A74 74 0 0 1 344 92Q270 62 196 92Z"/><path d="M556 92A74 74 0 0 1 704 92Q630 62 556 92Z"/></g></g>
+</svg></div></div>
+<div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
+</main>
+<script src="../kit.js?v=17"></script>
+<script>
+{
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT;
+const bar=(sub,turn,play)=>{const n=names();[...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',play&&turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=sub[c]});$('st').textContent=!play?'':on?(turn===seat?'내 차례':'상대 차례'):n[turn]+' 차례'};
+
+const SZ=[['작은 입',9],['보통 입',13],['큰 입',17]];
+const S={ph:'menu',n:13,trap:-1,dn:[],turn:0,first:0,win:[0,0],last:-1,t:0,tw:0,lose:0};
+acts.size=i=>{if((S.ph==='menu'||S.ph==='end')&&SZ[i]){S.n=SZ[i][1];if(S.ph==='end'){S.ph='menu';APP.clear()}S.dn=[];S.last=-1;fx('click');ui()}};
+acts.go=()=>{if(S.ph!=='menu'&&S.ph!=='end')return;if(S.ph==='end')S.first=S.lose;APP.clear();S.trap=Math.random()*S.n|0;S.dn=[];S.last=-1;S.turn=S.first;S.tw=0;S.ph='play';fx('growl');ui()};
+// 누르면 바로 알려 주지 않고 잠깐 뜸을 들인다. 안 걸려도 가끔 움찔한다
+acts.put=(i,who)=>{
+  if(S.ph!=='play'||!Number.isInteger(i)||i<0||i>=S.n||S.dn.includes(i)||(on&&who!==S.turn))return;
+  S.dn.push(i);S.last=i;S.ph='wait';const left=S.n-S.dn.length;S.t=i===S.trap?4+(Math.random()*9|0):Math.random()<.3?9:3+(left<5?3:0);S.tw=i!==S.trap&&S.t===9?1:0;fx('tooth');if(S.t>6)fx('creak');ui()};
+setInterval(()=>{if(S.ph==='bite'&&--S.t<=0){S.ph='end';APP.result(1-S.lose);ui()}if(S.ph!=='wait'||--S.t>0){if(S.ph==='wait'&&S.tw===1&&S.t===4){S.tw=2;fx('growl');ui()}return}
+  if(S.last===S.trap){S.ph='bite';S.t=16;S.lose=S.turn;S.win[1-S.turn]++;fx('chomp')}else{S.tw=0;S.turn=1-S.turn;S.ph='play'}ui()},100);
+// 이빨은 아래턱을 따라 반달 모양으로 난다
+const X=(a,r)=>450+300*r*Math.cos(a),Y=(a,r)=>332+252*r*Math.sin(a),NS='http://www.w3.org/2000/svg';let made=0;
+function teeth(){if(made===S.n)return;made=S.n;$('th').innerHTML='';const w=Math.min(74,810/S.n),q=[];
+  for(let i=0;i<S.n;i++){const u=(i+.5)/S.n,a=Math.PI*(1-u)-.13*Math.sin(2*Math.PI*u);q.push([i,X(a,1),Y(a,1)])}
+  for(const [i,x,y] of q.sort((a,b)=>a[2]-b[2]||a[0]-b[0])){const e=document.createElementNS(NS,'g');e.setAttribute('class','t');e.dataset.i=i;e.setAttribute('transform',`translate(${x} ${y})`);e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label',i+1+'번째 이빨');
+    e.innerHTML=`<rect x="${-w*.62}" y="-58" width="${w*1.24}" height="108" fill="transparent"/><path d="M${-w/2} 32C${-w*.56} -8 ${-w*.3} -52 0 -52S${w*.56} -8 ${w/2} 32Q0 46 ${-w/2} 32Z" fill="#fffdf3" stroke="#24161a" stroke-width="6" stroke-linejoin="round"/>`;
+    const f=()=>{if(S.ph==='play'&&(!on||S.turn===seat)&&!S.dn.includes(i))act('put',i,S.turn)};e.onclick=f;e.onkeydown=v=>{if(v.code==='Enter'||v.code==='Space'){v.preventDefault();v.stopPropagation();f()}};$('th').append(e)}}
+$('ut').innerHTML=Array.from({length:9},(_,i)=>{const x=170+i*70,y=306+Math.abs(i-4)*4;return`<path d="M${x-24} ${y}L${x} ${y+44}L${x+24} ${y}Z" fill="#fffdf3" stroke="#24161a" stroke-width="6" stroke-linejoin="round"/>`}).join('');
+const cn=document.createElement('div');cn.id='cn';SZ.forEach(([t],i)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>act('size',i);cn.append(e)});$('go').before(cn);
+function ui(){
+  const n=names(),pl=S.ph==='play',wt=S.ph==='wait',end=S.ph==='end'||S.ph==='bite',left=S.n-S.dn.length;
+  teeth();bar(S.win.map(x=>x+'승'),S.turn,pl||wt);SND.tense(pl||wt?Math.max(0,1-left/7):0);SND.calm(pl||wt?false:null);
+  $('cr').setAttribute('class',(end?'bite ':'')+(S.tw===2?'tw ':'')+(pl&&(!on||S.turn===seat)?'':'no'));
+  for(const e of $('th').children){const i=+e.dataset.i;e.classList.toggle('dn',S.dn.includes(i));e.classList.toggle('bad',end&&i===S.trap)}
+  const l=S.last<0?null:$('th').querySelector(`[data-i="${S.last}"]`).transform.baseVal[0].matrix;$('pu').style.transform=l&&!end?`translate(${(l.e-450)/300*20}px,${8+(l.f-332)/252*12}px)`:'';$('lid').style.transform=end?'translateY(16px)':'';
+  $('ms').textContent=end?`앙! ${n[S.lose]}님이 물렸어요!`:wt?(S.t>6||S.tw?'악어가 움찔움찔…':'두근두근…'):pl?(on&&S.turn!==seat?`${n[S.turn]}님이 고르는 중이에요.`:`${n[S.turn]}님, 이빨을 하나 누르세요.`)+` (${left}개 남음)`:'';
+  [...cn.children].forEach((e,i)=>e.classList.toggle('on',SZ[i][1]===S.n));
+  $('box').style.top=end?'auto':'50%';$('box').style.bottom=end?'8px':'auto';$('box').style.transform=end?'none':'';
+  if(S.ph==='menu')box('악어 이빨','번갈아 이빨을 하나씩 눌러요. 딱 하나, 아픈 이빨을 누르면 악어가 앙! 하고 물어요. 물린 사람이 져요.','시작');
+  else if(S.ph==='end')box(n[1-S.lose]+' 승리!',`${n[S.lose]}님은 물렸어요. 다음 판은 ${n[S.lose]}님부터예요.`,'다음 판');
+  else $('box').hidden=true}
+KIT.start(S,ui);
+}
+</script>
+</body>
+</html>

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>짝 맞추기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16"><link rel="stylesheet" href="../kit.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 <style>
 :root{--bg:#9fdcc6}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
@@ -30,21 +31,21 @@
 <div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="bd"></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=16"></script>
+<script src="../kit.js?v=17"></script>
 <script>
 {
-const {$,act,acts,beep,box,names,on,seat}=KIT,N=12;
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT,N=12;
 const PIC=['🍓','🍕','🐰','🐻','🌈','🎁','🍦','🚗','🎈','🌻','🐧','🦖','🍩','⚽','🎸','🍉','🐥','🌙','☂️','🐳','🍔','🎀','🚀','🦋'];
 const S={ph:'menu',cd:[],own:[],up:[],turn:0,first:0,sc:[0,0],t:0};
 const deal=()=>{const p=KIT.shuffle(PIC.map((_,i)=>i)).slice(0,N);S.cd=KIT.shuffle([...p,...p]);S.own=S.cd.map(()=>null);S.up=[]};
-acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();deal();S.turn=S.first;S.sc=[0,0];S.t=0;S.ph='play';beep(500,900,.15);ui()};
+acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();deal();S.turn=S.first;S.sc=[0,0];S.t=0;S.ph='play';fx('go');ui()};
 acts.flip=(i,who)=>{
   if(S.ph!=='play'||S.t||S.up.length>1||!Number.isInteger(i)||i<0||i>=N*2||S.own[i]!==null||S.up.includes(i)||(on&&who!==S.turn))return;
-  S.up.push(i);beep(500,620,.07);
+  S.up.push(i);fx('card');
   if(S.up.length===2){
     const [a,b]=S.up;
     if(S.cd[a]===S.cd[b]){
-      S.own[a]=S.own[b]=S.turn;S.sc[S.turn]++;S.up=[];beep(700,1500,.25);
+      S.own[a]=S.own[b]=S.turn;S.sc[S.turn]++;S.up=[];fx('right');
       if(S.sc[0]+S.sc[1]===N){S.ph='end';APP.result(S.sc[0]===S.sc[1]?2:S.sc[0]>S.sc[1]?0:1)}
     }else S.t=11;
   }

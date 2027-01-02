@@ -33,9 +33,10 @@ h1{margin:0;font-weight:400;font-size:clamp(28px,6cqh,46px);line-height:1.05}
 #go{height:54px;border:4px solid var(--ink);border-radius:16px;background:#ffd931;color:#24161a;cursor:pointer;font-size:22px}
 @media(max-width:700px){.h span{font-size:15px;padding:2px 8px}.h b{font-size:18px}#lf svg{width:20px}#snd{font-size:14px;padding:0 8px}body{align-items:start}#box{top:100%;transform:none;margin-top:14px}}
 </style>
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 </head>
 <body>
 <div id="stage">
@@ -54,11 +55,7 @@ let S={best:0,st:0,stars:{},snd:true},ph='menu',ct=0,rest=0,isNew=false,last=0,a
 const held=new Set(),tap=new Set();
 const MAP=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:['Space','KeyF']},{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:['Enter','ShiftRight']}];
 const input=c=>{const m=MAP[c],h=x=>held.has(x)?1:0;return{x:h(m.r)-h(m.l),y:h(m.d)-h(m.u),up:tap.has(m.u),act:m.a.some(x=>tap.has(x))}};
-function beep(a,b,d=.12,type='triangle',v=.2){
-  if(!S.snd||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),e=ac.createGain();
-  o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
-  e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(e).connect(ac.destination);o.start(t);o.stop(t+d);
-}
+const beep=(...a)=>SND.beep(...a),fx=(n,v)=>SND.fx(n,v);
 function burst(x,y,n,cols,sp=300,up=0){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,r:rnd(3,9),t:1,c:cols[i%cols.length]})}}
 function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
 function oval(x,y,a,b,c,rot=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,rot,0,TAU);g.fill()}
@@ -143,12 +140,12 @@ const G={
   reset(){L=load(S.st);P=[born(L,0),born(L,1)];on=[false,false,false];done=false;falls=0;clock=0},
   got(){return L.star.filter(s=>s.t).length},over(){return done},
   step(dt){
-    clock+=dt;const was=on;on=pressed(L,P);if(on.some((v,i)=>v&&!was[i]))beep(500,800,.1,'square',.08);
+    clock+=dt;const was=on;on=pressed(L,P);if(on.some((v,i)=>v&&!was[i]))fx('click');
     const ord=P[0].y>P[1].y?[0,1]:[1,0];
-    for(const c of ord){const p=P[c];if(move(L,p,P[1-c],ph==='play'?input(c):{x:0},on,dt))beep(320,620,.1);
-      if(p.sp){p.sp=false;L.boing=[Math.floor(p.x/40),T];beep(240,1100,.28,'sine',.28)}
-      if(dead(L,p)){falls++;shake=.6;beep(300,70,.3,'sawtooth',.15);burst(p.x,p.y-18,16,[CC[c],'#fff'],300);P[c]=born(L,c)}
-      for(const s of L.star)if(!s.t&&s.c===c&&Math.hypot(s.x-p.x,s.y-(p.y-18))<34){s.t=true;beep(800,1500,.2);burst(s.x,s.y,10,[CC[c],'#ffd931'],220)}}
+    for(const c of ord){const p=P[c];if(move(L,p,P[1-c],ph==='play'?input(c):{x:0},on,dt))fx('jump');
+      if(p.sp){p.sp=false;L.boing=[Math.floor(p.x/40),T];fx('spring')}
+      if(dead(L,p)){falls++;shake=.6;fx('hurt');burst(p.x,p.y-18,16,[CC[c],'#fff'],300);P[c]=born(L,c)}
+      for(const s of L.star)if(!s.t&&s.c===c&&Math.hypot(s.x-p.x,s.y-(p.y-18))<34){s.t=true;fx('pick');burst(s.x,s.y,10,[CC[c],'#ffd931'],220)}}
     if(ph==='play'&&inEx(0)&&inEx(1))done=true;
   },
   draw(){
@@ -183,19 +180,19 @@ function ui(){hud();
 function box(t,d,b,keys){$('tt').textContent=t;$('ds').textContent=d;$('go').textContent=b;$('keys').hidden=!keys;$('keys').style.display=keys?'':'none';list();$('box').hidden=false}
 function go(){
   if(performance.now()<rest)return;
-  try{ac=ac||new AudioContext();ac.resume()}catch{}
+  SND.wake()
   document.activeElement?.blur();held.clear();tap.clear();
   if(ph==='pause'){ph='count';ct=1.5;$('box').hidden=true;return}
   if(ph!=='menu'&&ph!=='over')return;
   parts=[];G.reset();ph='count';ct=1.6;$('box').hidden=true;ui();
 }
 function pause(){if(ph==='play'||ph==='count'){ph='pause';box('잠깐 멈춤','이어서 하거나, 단계를 골라 다시 시작해요. 막히면 둥근 화살표 단추로 이 단계를 처음부터.','계속하기 (스페이스바)',true)}held.clear()}
-function finish(){APP.coop(S.st+1);ph='done';ct=.8;S.stars[S.st]=Math.max(S.stars[S.st]||0,G.got());S.best=Math.max(S.best,Math.min(N-1,S.st+1));beep(600,1400,.4,'square',.1);for(const p of P)burst(p.x,p.y-30,16,['#ffd931','#ee5b84','#3a78e0'],320);ui()}
+function finish(){APP.coop(S.st+1);ph='done';ct=.8;S.stars[S.st]=Math.max(S.stars[S.st]||0,G.got());S.best=Math.max(S.best,Math.min(N-1,S.st+1));fx('right');for(const p of P)burst(p.x,p.y-30,16,['#ffd931','#ee5b84','#3a78e0'],320);ui()}
 function tick(dt){
   T+=dt;shake=Math.max(0,shake-dt*2.5);
   for(const p of parts){p.t-=dt*1.6;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt}
   parts=parts.filter(p=>p.t>0);
-  if(ph==='count'){const a=Math.ceil(ct/.8);ct-=dt;if(ct<=0){ph='play';beep(900,900,.25,'square',.1)}else if(Math.ceil(ct/.8)!==a)beep(500,500,.1,'square',.08)}
+  if(ph==='count'){const a=Math.ceil(ct/.8);ct-=dt;if(ct<=0){ph='play';fx('go')}else if(Math.ceil(ct/.8)!==a)fx('count')}
   else if(ph==='play'){G.step(dt);hud();if(G.over())finish()}
   else if(ph==='done'){G.step(dt);ct-=dt;if(ct<=0){ph='over';rest=performance.now()+500;const e=S.st===N-1,a=S.st,n=G.got();if(!e)S.st++;save();box(e?'모두 탈출 성공!':(a+1)+'단계 클리어!','별 '+n+'/'+L.star.length+'개, '+Math.floor(clock)+'초, 넘어진 횟수 '+falls+'번',e?'한 번 더 (스페이스바)':'다음 단계 (스페이스바)',false)}}
   tap.clear();

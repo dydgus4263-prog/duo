@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>물감 섞기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16"><link rel="stylesheet" href="../kit.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 <style>
 :root{--bg:#fff}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
@@ -56,10 +57,10 @@ body:not(.on) .ds{--c:4}.on .ds{--c:6}
 <div id="wrap"><div id="stg"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="js"></div><div id="inf"><div id="tm"></div><div id="hn"></div></div></div><div id="ft"></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=16"></script>
+<script src="../kit.js?v=17"></script>
 <script>
 {
-const {$,act,acts,beep,box,names,on,seat}=KIT;
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT;
 const bar=(sub,turn,play)=>{const n=names();[...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',play&&turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=sub[c]});$('st').textContent=!play?'':on?(turn===seat?'내 차례':'상대 차례'):n[turn]+' 차례'};
 
 const INK=[['빨강',[225,38,52],1],['주황',[255,128,20]],['노랑',[255,214,20]],['연두',[150,205,50]],['초록',[20,140,80],1],['하늘',[70,185,235]],['파랑',[30,80,200],1],['보라',[120,60,180],1],['분홍',[255,105,160]],['갈색',[125,72,40],1],['하양',[250,250,248]],['검정',[34,32,38],1]];
@@ -86,20 +87,20 @@ acts.go=()=>{
   if(S.ph==='play')return;APP.clear();if(menu()){S.pt=[0,0];S.lv=0;S.hp=3;S.n=0}
   const use=S.hard?ALL:EASY,old=blend(S.goal);if(co()){const s=KIT.shuffle(use),h=use.length/2;S.pal=[s.slice(0,h),s.slice(h)].map(a=>a.sort((x,y)=>x-y))}else S.pal=[use,use];
   S.n++;S.goal=pick(co()?Math.min(8,2+Math.floor(S.lv*.7)):2+Math.min(3,S.n/2|0)+(Math.random()*3|0),old);S.mem=co()?S.lv%4===3:S.n%3===0;
-  S.mix=[[],[]];S.ok=[false,false];S.pk=[3,3];S.see=[null,null];S.T=S.t=co()?Math.max(300,600-S.lv*25):S.mem?300:400;S.ph='play';beep(500,900,.15);ui()};
+  S.mix=[[],[]];S.ok=[false,false];S.pk=[3,3];S.see=[null,null];S.T=S.t=co()?Math.max(300,600-S.lv*25):S.mem?300:400;S.ph='play';fx('go');ui()};
 const may=w=>S.ph==='play'&&(w===0||w===1)&&(co()||!S.ok[w]),chg=w=>{S.see[jar(w)]=null;if(co())S.ok=[false,false]};
-acts.add=(i,w)=>{const l=S.mix[jar(w)];if(!may(w)||!S.pal[w].includes(i)||l.length>=MAX)return;l.push(i);chg(w);if(!hid(jar(w)))drop(jar(w),i);if(!on||co()||w===seat)beep(360+i*35,160,.12);ui()};
+acts.add=(i,w)=>{const l=S.mix[jar(w)];if(!may(w)||!S.pal[w].includes(i)||l.length>=MAX)return;l.push(i);chg(w);if(!hid(jar(w)))drop(jar(w),i);if(!on||co()||w===seat)fx('splash');ui()};
 acts.undo=(d,w)=>{if(may(w)&&S.mix[jar(w)].length){S.mix[jar(w)].pop();chg(w);ui()}};
-acts.wipe=(d,w)=>{if(may(w)&&S.mix[jar(w)].length){S.mix[jar(w)]=[];chg(w);beep(200,120,.15);ui()}};
-acts.peek=(d,w)=>{const j=jar(w);if(!may(w)||!S.pk[j]||!S.mix[j].length||S.see[j]!==null)return;S.pk[j]--;S.see[j]=score(S.mix[j]);if(!on||co()||w===seat)beep(600,1000,.15);ui()};
-acts.done=(d,w)=>{if(S.ph!=='play'||(w!==0&&w!==1)||!S.mix[jar(w)].length)return;S.ok[w]=!S.ok[w];beep(700,800,.1);if(S.ok[0]&&S.ok[1])fin();else ui()};
+acts.wipe=(d,w)=>{if(may(w)&&S.mix[jar(w)].length){S.mix[jar(w)]=[];chg(w);fx('whoosh');ui()}};
+acts.peek=(d,w)=>{const j=jar(w);if(!may(w)||!S.pk[j]||!S.mix[j].length||S.see[j]!==null)return;S.pk[j]--;S.see[j]=score(S.mix[j]);if(!on||co()||w===seat)fx('bubble');ui()};
+acts.done=(d,w)=>{if(S.ph!=='play'||(w!==0&&w!==1)||!S.mix[jar(w)].length)return;S.ok[w]=!S.ok[w];fx('click');if(S.ok[0]&&S.ok[1])fin();else ui()};
 function fin(){
   const c=blend(S.goal);let best=1e9;for(const [n,...v] of NAME){const d=dist(c,v);if(d<best){best=d;S.name=n}}
   S.sc=S.mix.map(score);S.ph='show';
-  if(co()){if(S.sc[0]>=PASS){S.lv++;S.win=1;beep(600,1300,.3);APP.coop(S.lv)}else{S.win=0;S.hp--;beep(300,100,.4);if(S.hp<=0)S.ph='end'}}
-  else{S.win=S.sc[0]===S.sc[1]?2:S.sc[0]>S.sc[1]?0:1;beep(600,1200,.3);if(S.win<2&&++S.pt[S.win]>=GOAL){S.ph='end';APP.result(S.win)}}
+  if(co()){if(S.sc[0]>=PASS){S.lv++;S.win=1;fx('life');APP.coop(S.lv)}else{S.win=0;S.hp--;fx('wrong');if(S.hp<=0)S.ph='end'}}
+  else{S.win=S.sc[0]===S.sc[1]?2:S.sc[0]>S.sc[1]?0:1;fx('right');if(S.win<2&&++S.pt[S.win]>=GOAL){S.ph='end';APP.result(S.win)}}
   ui()}
-setInterval(()=>{if(S.ph!=='play')return;S.t--;if(S.t<=0)fin();else{if(S.t%10===0){clock();if(S.t<=50)beep(800,800,.06,'square',.06)}if(S.mem&&S.t===S.T-35)ui()}},100);
+setInterval(()=>{if(S.ph!=='play')return;S.t--;if(S.t<=0)fin();else{if(S.t%10===0){clock();if(S.t<=50)fx('tick')}if(S.mem&&S.t===S.T-35)ui()}},100);
 // ---------- 화면 ----------
 const el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;return e};
 const J=[0,1].map(c=>{const e=el('div','ja','<p class="say"></p><div class="lip"></div><div class="jar"><b></b></div>');$('js').append(e);return e});

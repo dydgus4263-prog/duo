@@ -14,9 +14,10 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #e8623f;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 </head>
 <body>
 <style>
@@ -101,14 +102,7 @@ function ui(){
   if(S.over!==null)$('end').firstElementChild.textContent=S.over===2?'무승부!':(S.names[S.over]||['흑','백'][S.over])+' 승리!';
   save();wake();
 }
-function sound(v,low){
-  if(!S.snd||!ac)return;
-  const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();
-  o.type=low?'sine':'triangle';o.frequency.setValueAtTime(low?190:1650,t);
-  o.frequency.exponentialRampToValueAtTime(low?60:500,t+.06);
-  a.gain.setValueAtTime(Math.min(.5,v),t);a.gain.exponentialRampToValueAtTime(.001,t+(low?.2:.07));
-  o.connect(a).connect(ac.destination);o.start(t);o.stop(t+.22);
-}
+function sound(v,low){if(S.snd)low?SND.fx('fall'):SND.fx('wood',Math.min(1.4,v*2.4))}
 function step(dt){
   const st=S.st;
   for(const s of st){
@@ -191,7 +185,7 @@ function pick(p){
 }
 cv.addEventListener('pointerdown',e=>{
   if(e.button||aim)return;
-  try{ac=ac||new AudioContext();ac.resume()}catch{}
+  SND.wake()
   const p=pos(e),i=pick(p);if(i<0)return;
   e.preventDefault();document.activeElement?.blur();
   aim={i,id:e.pointerId,t:performance.now()/1000,ph:Math.random()*6.28,...p};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';wake();

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>조심조심 산책</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16"><link rel="stylesheet" href="../kit.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 <style>
 :root{--bg:#cfe9ff}
 #wrap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:8px;--s:min(calc((100cqh - 130px)*.75),calc(100cqw - 20px),480px)}
@@ -24,24 +25,24 @@
 <div id="wrap"><p id="ms" role="status"></p><div id="bd"></div><div id="bt"><button id="fg"></button><button id="wt">잠깐만!</button></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=16"></script>
+<script src="../kit.js?v=17"></script>
 <script>
 {
-const {$,act,acts,beep,box,names,on,seat}=KIT,W=6,H=8,LV=6;
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT,W=6,H=8,LV=6;
 // mi[c]: c의 화면에만 보이는 똥. 한 기기에서는 처음 몇 초만 모두 보여 준다
 const S={ph:'menu',lv:0,hp:3,pos:45,mi:[[],[]],op:[],fl:[],left:[3,3],turn:0,t:0,say:''};let flag=false;
 const near=i=>[i%W?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W].filter(x=>x>=0&&x<W*H);
 function make(){const st=(H-1)*W+2+(Math.random()*2|0),k=4+S.lv;let all;
   for(;;){all=KIT.shuffle(Array.from({length:W*(H-1)},(_,i)=>i+W).filter(i=>i!==st)).slice(0,k*2);const seen=new Set([st]),q=[st];let d=new Map([[st,0]]),best=99;while(q.length){const x=q.shift();if(x<W){best=Math.min(best,d.get(x));continue}for(const y of near(x))if(!seen.has(y)&&!all.includes(y)){seen.add(y);d.set(y,d.get(x)+1);q.push(y)}}if(best<99&&(S.lv<2||best>H-1||Math.random()<.1))break}
   S.mi=[all.slice(0,k),all.slice(k)];S.pos=S.st=st;S.op=[];S.fl=[];S.left=[3,3];S.say='';S.t=on?0:45+S.lv*5}
-acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.lv=0;S.hp=3;S.turn=S.ph==='end'?1-S.turn:0}else if(S.ph!=='clear')return;make();S.ph='play';beep(500,900,.15);ui()};
+acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.lv=0;S.hp=3;S.turn=S.ph==='end'?1-S.turn:0}else if(S.ph!=='clear')return;make();S.ph='play';fx('go');ui()};
 acts.move=(i,who)=>{
   if(S.ph!=='play'||S.t||!near(S.pos).includes(i)||(on&&who!==S.turn))return;const n=names();
-  if(S.mi[0].includes(i)||S.mi[1].includes(i)){S.hp--;if(!S.op.includes(i))S.op.push(i);S.pos=S.st;S.say=`으악, 밟았어요! 처음부터 다시 걸어요.`;beep(260,70,.45,'sawtooth',.16);if(S.hp<=0){S.ph='end';APP.coop(S.lv)}else if(!on)S.t=20}
-  else{S.pos=i;S.say='';beep(420,560,.08);if(i<W){S.lv++;beep(600,1500,.35);if(S.lv>=LV){S.ph='end';APP.coop(S.lv)}else S.ph='clear'}}
+  if(S.mi[0].includes(i)||S.mi[1].includes(i)){S.hp--;if(!S.op.includes(i))S.op.push(i);S.pos=S.st;S.say=`으악, 밟았어요! 처음부터 다시 걸어요.`;fx('splash');if(S.hp<=0){S.ph='end';APP.coop(S.lv)}else if(!on)S.t=20}
+  else{S.pos=i;S.say='';fx('step');if(i<W){S.lv++;fx('right');if(S.lv>=LV){S.ph='end';APP.coop(S.lv)}else S.ph='clear'}}
   S.turn=1-S.turn;ui()};
-acts.flag=(i,who)=>{if(S.ph!=='play'||!on||!Number.isInteger(i)||i<0||i>=W*H||!S.left[who]||S.fl.includes(i))return;S.fl.push(i);S.left[who]--;S.say=names()[who]+': 깃발 꽂은 데 조심!';beep(900,700,.12);ui()};
-acts.wait=(d,who)=>{if(S.ph==='play'&&on){S.say=names()[who]+': 잠깐만! 내 말 듣고 가요.';beep(900,900,.1,'square',.1);ui()}};
+acts.flag=(i,who)=>{if(S.ph!=='play'||!on||!Number.isInteger(i)||i<0||i>=W*H||!S.left[who]||S.fl.includes(i))return;S.fl.push(i);S.left[who]--;S.say=names()[who]+': 깃발 꽂은 데 조심!';fx('pick');ui()};
+acts.wait=(d,who)=>{if(S.ph==='play'&&on){S.say=names()[who]+': 잠깐만! 내 말 듣고 가요.';fx('warn',.6);ui()}};
 setInterval(()=>{if(S.ph==='play'&&S.t&&--S.t%10===0)ui()},100);
 for(let i=0;i<W*H;i++){const e=document.createElement('button');e.onclick=()=>{e.blur();if(flag){act('flag',i);flag=false;ui()}else if(!on||S.turn===seat)act('move',i)};$('bd').append(e)}
 $('fg').onclick=()=>{flag=!flag;ui()};$('wt').onclick=()=>act('wait');

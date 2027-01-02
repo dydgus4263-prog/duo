@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>그림 맞히기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16"><link rel="stylesheet" href="../kit.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 <style>
 :root{--bg:#bfe3f5}
 #wrap{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding:10px}
@@ -36,10 +37,10 @@ canvas.d{cursor:crosshair}
 <section id="wr" hidden><h2 id="wt"></h2><p id="wp" role="status"></p><form id="wi" autocomplete="off"><div><input maxlength="12" aria-label="첫 번째 제시어" enterkeyhint="next"><input maxlength="12" aria-label="두 번째 제시어" enterkeyhint="next"><input maxlength="12" aria-label="세 번째 제시어" enterkeyhint="done"></div><p id="we" role="alert"></p><button>등록하기</button></form><button id="wa" hidden>다시 쓰기</button></section>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=16"></script>
+<script src="../kit.js?v=17"></script>
 <script>
 {
-const {$,act,acts,beep,box,names,on,seat}=KIT,N=6,SECS=[40,80,120,180],ST=['40초','80초','2분','3분'],cv=$('c'),g=cv.getContext('2d');
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT,N=6,SECS=[40,80,120,180],ST=['40초','80초','2분','3분'],cv=$('c'),g=cv.getContext('2d');
 const WORDS='사과 바나나 수박 딸기 포도 당근 피자 햄버거 라면 김밥 아이스크림 케이크 붕어빵 달걀 커피 고양이 강아지 토끼 곰 코끼리 기린 펭귄 거북이 물고기 나비 뱀 오리 고래 문어 달팽이 집 학교 병원 나무 꽃 선인장 해 달 별 구름 비 눈사람 무지개 번개 산 바다 섬 불 자동차 버스 기차 비행기 배 자전거 로켓 신호등 우산 안경 모자 신발 양말 장갑 가방 시계 반지 왕관 의자 침대 전화기 텔레비전 컴퓨터 냉장고 가위 연필 책 열쇠 칫솔 거울 풍선 선물 기타 피아노 축구공 낚시 수영 줄넘기 로봇 유령 공룡 인어 산타 하트 눈물 결혼식 생일 놀이공원 캠핑 소풍 운동회 지하철 엘리베이터 미끄럼틀 그네 회전목마 도넛 팝콘 촛불 해바라기 잠자리 무당벌레 악어 다람쥐 부엉이 상어'.split(' ');
 const COL=['#24161a','#e23b4e','#ff9a1f','#ffd931','#33a35c','#2f63d6','#a86b3c','#ff8fb0','#ffffff'],SZ=[7,18,46];
 const S={ph:'menu',r:0,dr:0,w:0,used:[],t:0,sc:0,st:[],ms:'',log:[],m:0,sec:80,own:[[],[]]};
@@ -49,14 +50,14 @@ const draws=()=>!on||S.dr===seat,guesses=()=>on&&S.dr!==seat;
 const cur=()=>S.m?S.own[S.dr][S.r>>1]||'':WORDS[S.w]||'';
 function word(){S.st=[];if(S.m)return;const p=WORDS.map((_,i)=>i).filter(i=>!S.used.includes(i));S.w=p[Math.random()*p.length|0];S.used.push(S.w);if(S.used.length>WORDS.length-10)S.used=S.used.slice(-20)}
 function turn(){word();S.t=S.sec*10;S.ms='';S.ph='draw';peek=false;down=null}
-acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.r=0;S.sc=0;S.log=[];S.dr=S.ph==='end'?1-S.dr:S.dr;S.own=[[],[]];if(S.m){S.ph='write';S.st=[]}else turn()}else if(S.ph==='show'){S.r++;S.dr=1-S.dr;turn()}else return;beep(500,900,.15);ui();paint()};
+acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.r=0;S.sc=0;S.log=[];S.dr=S.ph==='end'?1-S.dr:S.dr;S.own=[[],[]];if(S.m){S.ph='write';S.st=[]}else turn()}else if(S.ph==='show'){S.r++;S.dr=1-S.dr;turn()}else return;fx('go');ui();paint()};
 acts.time=t=>{if((S.ph==='menu'||S.ph==='end')&&SECS.includes(t)){S.sec=t;ui()}};
 acts.mode=m=>{if(S.ph==='menu'||S.ph==='end'){S.m=m?1:0;ui()}};
 const clean=t=>t.normalize('NFC').replace(/\s+/g,' ').trim().slice(0,12);
 acts.own=(d,who)=>{if(S.ph!=='write'||!Array.isArray(d)||d.length!==N/2||d.some(t=>typeof t!=='string'||!norm(t)))return;
-  const c=on?who:S.own[0].length?1:0;if(S.own[c].length)return;S.own[c]=d.map(clean);beep(600,1000,.15);if(S.own[0].length&&S.own[1].length){turn();paint()}ui()};
+  const c=on?who:S.own[0].length?1:0;if(S.own[c].length)return;S.own[c]=d.map(clean);fx('right');if(S.own[0].length&&S.own[1].length){turn();paint()}ui()};
 acts.redo=(d,who)=>{if(S.ph==='write'&&on&&S.own[who].length){S.own[who]=[];ui()}};
-function finish(ok){S.log.push([S.w,ok]);if(ok)S.sc++;ok?beep(700,1500,.3):beep(300,120,.4);S.ms='';if(S.r>=N-1){S.ph='end';APP.coop(S.sc)}else S.ph='show';ui()}
+function finish(ok){S.log.push([S.w,ok]);if(ok)S.sc++;ok?fx('right'):fx('wrong');S.ms='';if(S.r>=N-1){S.ph='end';APP.coop(S.sc)}else S.ph='show';ui()}
 acts.ink=(d,who)=>{
   if(S.ph!=='draw'||(on&&who!==S.dr)||!d||!COL[d.c]||!SZ[d.z]||!Array.isArray(d.p)||d.p.length>400||d.p.some(v=>!Number.isInteger(v)||v<-50||v>1650))return;
   if(S.st.reduce((a,s)=>a+s.p.length,0)>12000)return;
@@ -68,8 +69,8 @@ acts.wipe=(d,who)=>{if(S.ph==='draw'&&(!on||who===S.dr)){S.st=[];paint()}};
 acts.skip=(d,who)=>{if(S.ph==='draw'&&!S.m&&(!on||who===S.dr)&&S.t>100){word();S.t-=100;S.ms='다른 단어로 바꿨어요. 10초 줄었어요.';ui();paint()}};
 acts.ok=(d,who)=>{if(S.ph==='draw'&&(!on||(S.m&&who===S.dr)))finish(true)};
 const norm=t=>t.normalize('NFC').replace(/[\s.,!?~]/g,'').toLowerCase()||t.trim();
-acts.guess=(t,who)=>{if(S.ph!=='draw'||!on||who===S.dr||typeof t!=='string')return;t=norm(t).slice(0,20);if(!t)return;if(t===norm(cur()))finish(true);else{S.ms=names()[who]+': '+t;beep(300,220,.12);ui()}};
-setInterval(()=>{if(S.ph!=='draw')return;S.t--;if(S.t<=0)finish(false);else if(S.t%10===0){clock();if(S.t<=50)beep(800,800,.06,'square',.06)}},100);
+acts.guess=(t,who)=>{if(S.ph!=='draw'||!on||who===S.dr||typeof t!=='string')return;t=norm(t).slice(0,20);if(!t)return;if(t===norm(cur()))finish(true);else{S.ms=names()[who]+': '+t;fx('wrong');ui()}};
+setInterval(()=>{if(S.ph!=='draw')return;S.t--;if(S.t<=0)finish(false);else if(S.t%10===0){clock();if(S.t<=50)fx('tick')}},100);
 // ---------- 그리기 ----------
 function seg(s,from=0){g.strokeStyle=g.fillStyle=COL[s.c];g.lineWidth=SZ[s.z]*2;g.lineCap=g.lineJoin='round';const p=s.p;if(p.length-from<=2){g.beginPath();g.arc(p[from],p[from+1],SZ[s.z],0,7);g.fill();return}g.beginPath();g.moveTo(p[from],p[from+1]);for(let i=from+2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
 function paint(){g.fillStyle='#fff';g.fillRect(0,0,1600,1200);for(const s of S.st)seg(s)}

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>네 개 잇기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=16"><link rel="stylesheet" href="../online.css?v=16"><link rel="stylesheet" href="../kit.css?v=16">
-<script src="../net.js?v=16"></script>
-<script src="../app.js?v=16"></script>
+<link rel="stylesheet" href="../app.css?v=17"><link rel="stylesheet" href="../online.css?v=17"><link rel="stylesheet" href="../kit.css?v=17">
+<script src="../sound.js?v=17"></script>
+<script src="../net.js?v=17"></script>
+<script src="../app.js?v=17"></script>
 <style>
 :root{--bg:#ffc9a8}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
@@ -29,21 +30,21 @@
 <div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="bd"></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=16"></script>
+<script src="../kit.js?v=17"></script>
 <script>
 {
-const {$,act,acts,beep,box,names,on,seat}=KIT;
+const {$,act,acts,beep,fx,box,names,on,seat}=KIT;
 const bar=(sub,turn,play)=>{const n=names();[...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',play&&turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=sub[c]});$('st').textContent=!play?'':on?(turn===seat?'내 차례':'상대 차례'):n[turn]+' 차례'};
 
 const S={ph:'menu',bd:Array(42).fill(null),turn:0,first:0,win:[0,0],last:-1,line:[],n:0};
 const at=(c,r)=>c>=0&&c<7&&r>=0&&r<6?S.bd[r*7+c]:null;
 function four(c,r,w){for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const l=[r*7+c];for(const s of [1,-1])for(let k=1;at(c+dx*k*s,r+dy*k*s)===w;k++)l.push((r+dy*k*s)*7+c+dx*k*s);if(l.length>3)return l}return[]}
-acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();S.bd=Array(42).fill(null);S.turn=S.first;S.last=-1;S.line=[];S.n=0;S.ph='play';beep(500,900,.15);ui()};
+acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();S.bd=Array(42).fill(null);S.turn=S.first;S.last=-1;S.line=[];S.n=0;S.ph='play';fx('go');ui()};
 acts.put=(c,who)=>{
   if(S.ph!=='play'||!Number.isInteger(c)||c<0||c>6||(on&&who!==S.turn))return;
   let r=5;while(r>=0&&at(c,r)!==null)r--;if(r<0)return;
-  S.bd[r*7+c]=S.turn;S.last=r*7+c;S.n++;S.line=four(c,r,S.turn);beep(700,240,.16);
-  if(S.line.length){S.ph='end';S.win[S.turn]++;APP.result(S.turn);beep(600,1400,.4)}else if(S.n===42){S.ph='end';APP.result(2)}else S.turn=1-S.turn;
+  S.bd[r*7+c]=S.turn;S.last=r*7+c;S.n++;S.line=four(c,r,S.turn);fx('chip');
+  if(S.line.length){S.ph='end';S.win[S.turn]++;APP.result(S.turn);0}else if(S.n===42){S.ph='end';APP.result(2)}else S.turn=1-S.turn;
   ui()};
 for(let i=0;i<42;i++){const e=document.createElement('button');e.innerHTML='<i></i>';e.tabIndex=i<7?0:-1;e.onclick=()=>{e.blur();if(!on||S.turn===seat)act('put',i%7)};$('bd').append(e)}
 let seen=S.last;

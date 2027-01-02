@@ -4,7 +4,7 @@ const {chromium}=require('/opt/node22/lib/node_modules/playwright'),assert=requi
 const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/',errs=[],PART=+process.env.PART||1;
 (async()=>{
   const b=await chromium.launch({args:['--no-proxy-server','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const mk=async(w,h,t)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>errs.push(t+e.message+e.stack));p.on('console',x=>x.type()==='error'&&!/status of 40[13]|DISCONNECTED/.test(x.text())&&errs.push(t+x.text()));return p};
+  const mk=async(w,h,t)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();await p.addInitScript(()=>{window.STILL=1});p.setDefaultTimeout(20000);p.on('pageerror',e=>errs.push(t+e.message+e.stack));p.on('console',x=>x.type()==='error'&&!/status of 40[13]|DISCONNECTED/.test(x.text())&&errs.push(t+x.text()));return p};
   const A=await mk(390,844,'A '),B=await mk(375,667,'B '),w=ms=>A.waitForTimeout(ms),shot=(p,n)=>p.screenshot({path:O+'h'+n+'.png'});
   const st=p=>p.evaluate(()=>CORE.pack(SYNC.view)),act=(p,t,x)=>p.evaluate(([t,x])=>{const r=SYNC.act(t,x);return r.ok?'ok':r.why},[t,x]);
   const same=async m=>{for(let i=0;i<50;i++){if(await A.evaluate(()=>SYNC.pend.length)+await B.evaluate(()=>SYNC.pend.length)===0&&await st(A)===await st(B))return JSON.parse(await A.evaluate(()=>JSON.stringify(SYNC.view)));await w(100)}assert.equal(await st(A),await st(B),m)};
@@ -81,29 +81,30 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   // 조이스틱
   const j=await B.locator('#joy').boundingBox(),b0=JSON.stringify(s.av[1]);await B.mouse.move(j.x+58,j.y+58);await B.mouse.down();await B.mouse.move(j.x+20,j.y+58);await w(1800);await B.mouse.up();s=await same('조이스틱');assert.notEqual(JSON.stringify(s.av[1]),b0);
   // 흔들그네: 타면 흔들린다
-  await A.evaluate(()=>{SYNC.base.coin=SYNC.view.coin=900;SYNC.act('home',{x:'그네집'})});await same('돈');assert.equal(await act(A,'put',{u:'sw1',i:'sw',r:3,x:10,y:6,d:0,k:3}),'ok');await same('그네');await act(A,'go',{r:3,x:0,y:0,u:'sw1',s:0});await act(B,'go',{r:3,x:0,y:0,u:'sw1',s:1});s=await same('타기');assert(s.mo.swing);await w(7000);if(await A.locator('#in .b').count())await A.click('#in .b');assert(await A.evaluate(()=>HOME.W.V.hang));await fix(A,13,0,2);await A.click('#rooms [data-r="3"]');await w(1200);await shot(A,22);
+  await A.evaluate(()=>{SYNC.base.coin=SYNC.view.coin=900;SYNC.act('home',{x:'그네집'})});await same('돈');assert.equal(await act(A,'put',{u:'sw1',i:'sw',r:3,x:10,y:6,d:0,k:3}),'ok');await same('그네');await act(A,'go',{r:3,x:0,y:0,u:'sw1',s:0});await act(B,'go',{r:3,x:0,y:0,u:'sw1',s:1});s=await same('타기');assert(s.mo.swing);await w(7000);if(await A.locator('#in .b').count())await A.click('#in .b');await A.waitForFunction(()=>HOME.W.V.hang);await fix(A,13,0,2);await A.click('#rooms [data-r="3"]');await w(1200);await shot(A,22);
   // 차 타고 둘이 바다로: 상대 화면도 같이 간다
-  await A.evaluate(()=>HOME.W.free());await act(A,'trip',{r:4,w:1});s=await same('바다');assert.deepEqual(s.av.map(a=>a.r),[4,4]);await w(1100);await shot(A,23);await w(6500);assert.equal(await B.evaluate(()=>HOME.W.place()),4);assert.equal(await act(A,'go',{r:0,x:1,y:1}),'거기는 차를 타고 가야 해요.');
+  await A.evaluate(()=>HOME.W.free());await act(A,'trip',{r:4,w:1});s=await same('바다');assert.deepEqual(s.av.map(a=>a.r),[4,4]);await w(1100);await shot(A,23);await w(6500);assert.equal(await B.evaluate(()=>HOME.W.place()),4);assert.equal(await act(A,'go',{r:0,x:1,y:1}),'거기는 밖으로 나가서 가야 해요.');
   await act(A,'go',{r:4,s:1,x:0,y:0});await act(B,'go',{r:4,s:2,x:0,y:0});s=await same('파도');assert(s.mo.sea);assert.equal(await act(A,'gift'),'ok');await same('줍기');assert.notEqual(await act(B,'gift'),'ok');await fix(A,18,1,0);await w(4500);if(await A.locator('#in .b').count())await A.click('#in .b');await shot(A,24);await B.reload();await B.waitForSelector('#top:not([hidden])');await B.evaluate(()=>{HOME.W.V.quick=true});await w(1200);assert.equal(await B.evaluate(()=>HOME.W.place()),4);await shot(B,25);
-  await A.click('#nav [data-o=home]');await A.click('[data-tr="0,1"]');s=await same('집으로');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await w(6500);assert.equal(await A.evaluate(()=>HOME.W.place()),0);
+  await A.click('#nav [data-o=trip]');await A.click('[data-pin="0"]');await A.click('[data-tr="0,1"]');s=await same('집으로');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await w(6500);assert.equal(await A.evaluate(()=>HOME.W.place()),0);
   // 같이 누우면 다음 날 아침이 된다
   const mt=s.it.find(o=>o.i==='mt').u;await act(A,'go',{r:1,x:0,y:0,u:mt,s:0});await same('눕기');const d0=await A.evaluate(()=>CORE.world(SYNC.view,SYNC.now()).d);assert.match(await act(A,'night',{both:1,m:await A.evaluate(()=>CORE.morning(SYNC.view,SYNC.now()))}),/누우면/);await act(B,'go',{r:1,x:0,y:0,u:mt,s:1});await same('둘 다');await A.evaluate(()=>{HOME.fix=null});assert.equal(await act(A,'night',{both:1,m:await A.evaluate(()=>CORE.morning(SYNC.view,SYNC.now()))}),'ok');await same('아침');const W1=await B.evaluate(()=>CORE.world(SYNC.view,SYNC.now()));assert.equal(W1.d,d0+1);assert(W1.h>=7&&W1.h<7.5);await w(600);await shot(A,26);
   }
   if(PART===6){
   // 말풍선은 10초 뒤에 사라진다
   const tags=p=>p.locator('#tags p').count();await act(A,'say',{x:'운전은 내가'});await w(900);assert.equal(await tags(A),1);assert.equal(await tags(B),1);await w(10500);assert.equal(await tags(A)+await tags(B),0);
-  // 직접 운전: 누른 사람이 운전하고 상대 화면에도 같은 길이 지나간다
-  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});const R=p=>p.evaluate(()=>{const r=HOME.W.onRoad();return r&&{x:r.x,z:r.z,v:r.v,mine:r.mine,d:HOME.W.world.route(r.x,r.z,4).d}}),far=(a,c)=>Math.hypot(a.x-c.x,a.z-c.z);
-  await act(A,'trip',{r:4,w:1});await same('출발');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await w(1500);const a0=await R(A);let c=await R(B);assert(a0.mine&&!c.mine);assert(a0.v<1,'밟기 전에는 서 있다');
-  await A.keyboard.down('w');await w(5000);let a=await R(A);c=await R(B);assert(far(a,a0)>20,'차가 나아간다 '+far(a,a0));assert(far(a,c)<25,`같은 자리 ${far(a,c)}`);await shot(A,27);await shot(B,28);
-  await A.keyboard.up('w');await A.keyboard.down('s');await w(3500);assert((await R(A)).v<3,'멈춘다');await A.keyboard.up('s');
-  // 가까이 옮겨 놓고 k에 멈추면 그곳에 내린다. 가려던 곳이 아니어도 된다
-  const park=async(p,k)=>{await p.evaluate(k=>{const W=HOME.W,r=W.onRoad(),[x,z]=W.world.LOT[k].p,P=W.world.route(r.x,r.z,k).pts;r.x=x+(k?14:-9);r.z=z+(k?0:3.6);r.psi=k?-1.57:1.57;r.v=3},k);await p.waitForFunction(()=>!document.getElementById('dk').hidden||!HOME.W.onRoad(),null,{timeout:15000}).catch(()=>{});await p.evaluate(k=>{const r=HOME.W.onRoad();if(!r)return;const [x,z]=HOME.W.world.LOT[k].p;r.x=x+3;r.z=z+(k?0:3.6);r.v=0},k);await w(500);if(await p.evaluate(()=>!!HOME.W.onRoad()))await p.click('#dk',{timeout:5000}).catch(()=>{});for(const q of [A,B])await q.waitForFunction(k=>HOME.W.place()===k&&!HOME.W.onRoad()&&!HOME.W.busy(),k,{timeout:20000})};
-  await park(A,5);s=await same('계곡');assert.deepEqual(s.av.map(a=>a.r),[5,5],'세운 곳으로 바뀐다');await shot(A,29);
-  // 돌아오는 길: 이번엔 B가 몰고 집 앞까지 온다
-  await act(B,'trip',{r:0,w:1});await same('돌아가기');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());assert((await R(B)).mine);await w(1200);await park(B,0);s=await same('집 앞');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await shot(B,30);
-  // 바로 도착
-  await act(A,'trip',{r:6,w:1});await same('시장');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await A.click('#db [data-d=skip]');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.place()===6&&!HOME.W.busy(),null,{timeout:20000});await same('시장 도착');
+  // 섬 돌아다니기: 대문으로 걸어 나가고, 탈것을 바꾸고, 상대 화면에도 같은 자리에 보인다
+  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});const P=(p,c)=>p.evaluate(c=>{const a=HOME.W.where(c);return{x:a[0],z:a[1],r:SYNC.view.av[c].r,s:SYNC.view.av[c].s,pl:HOME.W.place(),v:HOME.W.mine().v}},c),put=(p,x,z)=>p.evaluate(([x,z])=>{const a=HOME.W.mine();a.x=x;a.z=z},[x,z]),far=(a,c)=>Math.hypot(a.x-c.x,a.z-c.z),until=async(f,m)=>{for(let i=0;i<60;i++){if(await f())return;await w(250)}assert(0,m)};
+  await act(A,'go',{r:3,x:17,y:12});await w(600);await put(A,-.5,11.6);await A.keyboard.down('s');await until(async()=>(await P(A,0)).pl===7,'대문으로 나간다');await until(async()=>(await P(A,0)).z>16,'대문 밖까지 걸어 나온다');await A.keyboard.up('s');s=await same('밖');assert.equal(s.av[0].r,7);await A.click('#mv [data-mv="2"]');await A.keyboard.down('d');await w(5000);const a1=await P(A,0);assert(a1.x>3,'오토바이가 나아간다 '+a1.x);await w(600);assert(far(await P(A,0),await P(B,0))<30,'상대 화면에서도 따라간다');await shot(B,27);await A.keyboard.up('d');await w(1500);await shot(A,28);assert((await P(A,0)).v<1,'손을 떼면 멈춘다');
+  // 상대가 옆에 오면 같이 탄다
+  await B.evaluate(()=>HOME.W.mode(0));await until(async()=>(await P(B,1)).pl===7,'B도 나간다');const q=await P(A,0);await put(B,q.x+2,q.z+1);await A.click('#mv [data-mv="3"]');await same('차로');await w(700);assert.equal(await B.evaluate(()=>HOME.W.near()?.k),'with');await B.evaluate(()=>HOME.W.mode(4));s=await same('같이');assert.deepEqual(s.av.map(a=>a.s),[3,4]);
+  await put(A,120,12);await A.keyboard.down('d');await w(3500);await shot(A,29);await shot(B,30);assert(far(await P(A,0),await P(B,1))<25,'같은 차에 있다');await A.keyboard.up('d');await w(1200);
+  // 시장에 걸어 들어가고 걸어 나온다. 운전하던 사람이 내리면 상대도 내린다
+  await A.evaluate(()=>HOME.W.mode(0));s=await same('내리기');assert.deepEqual(s.av.map(a=>a.s),[0,0]);await put(A,190,-545);await A.keyboard.down('w');await until(async()=>(await P(A,0)).pl===6,'시장에 들어간다');await A.keyboard.up('w');s=await same('시장');assert.equal(s.av[0].r,6);await w(900);await shot(A,31);
+  await A.keyboard.down('s');await until(async()=>(await P(A,0)).pl===7,'시장에서 나온다');await A.keyboard.up('s');
+  // 막히는 곳: 바다로는 차가 못 들어간다
+  await A.evaluate(()=>HOME.W.mode(3));await put(A,60,50);await A.keyboard.down('s');await w(3000);await A.keyboard.up('s');assert(await A.evaluate(()=>{const a=HOME.W.mine();return HOME.W.world.shore(a.x,a.z)})>0,'차는 물에 안 들어간다');
+  // 지도에서 길 안내, 바로 가기
+  await A.click('#nav [data-o=trip]');await A.click('[data-pin="4"]');await A.click('[data-guide]');await w(500);assert.match(await A.textContent('#dt'),/바다까지 \d+m/);await A.click('#nav [data-o=trip]');await shot(A,32);await A.click('[data-tr="4,1"]');for(const p of [A,B])await until(async()=>(await p.evaluate(()=>HOME.W.place()===4&&!HOME.W.busy())),'둘이 바다');s=await same('둘이 바다');assert.deepEqual(s.av.map(a=>a.r),[4,4]);await act(A,'trip',{r:0,w:1});s=await same('집으로');assert.deepEqual(s.av.map(a=>a.r),[3,3]);
   }
   if(PART===7){
   // 장을 봐 와서 둘이 일을 나눠 요리하고 같이 먹는다

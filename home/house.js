@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 전원주택: 방 세 개의 벽과 바닥, 문, 지붕 덮인 겉모습, 돌담과 대문, 뒷산
 // 땅의 가운데가 (0,0). 땅 좌표(칸)에서 x는 18, z는 13을 뺀다.
-import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=12';
+import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=13';
 const C=CORE,H=6,Q=Math.PI/2,WH=6.5;
 export const house=new T.Group,ext=new T.Group,around=new T.Group;
 const shells=[new T.Group,new T.Group,new T.Group,new T.Group],yardG=new T.Group;house.add(...shells,yardG);
@@ -71,6 +71,7 @@ const snowy=snow(shingle),slopes=[],slope=(g,w,l,x,y,z,ry,a)=>{const t=shingle.c
   const win=(b,x,y,w,h,z=-.66,n=2)=>{b.box(x,y-.12,z,w+.24,h+.24,.12,K,.02);glass.push([x,y+h/2,z+.05,w,h]);for(let i=1;i<n;i++)b.box(x-w/2+w/n*i,y,z+.1,.1,h,.05,K,.01);for(const i of [-1,1])b.box(x+i*(w/2-.3),y,z+.085,.5,h,.01,'#fbf7ee',0)};
   own(b=>{b.box(0,0,-7,36.6,6.35,12.6,W,.04);b.box(0,0,-7,36.8,.5,12.8,'#c9c1b3',.04);
     win(b,-3.7,.75,4,3.7);win(b,3.9,1.9,2.6,2.3);win(b,-12,1.9,4.6,2.4,-.66,3);win(b,12,.75,5.6,3.7,-.66,3);
+    b.box(0,0,-.62,2.3,5.15,.14,'#fffaf1',.03);b.box(0,.04,-.55,1.9,4.9,.14,'#3f8f8a',.03);for(const y of [.5,2.7])b.box(0,y,-.5,1.35,1.7,.14,'#63aaa4',.03);b.ball(.72,2.3,-.38,.1,.1,.1,'#f2c14b');for(const i of [-1,1])b.box(i*1.5,3.3,-.5,.26,.44,.24,'#ffe9a8',.04,{g:1});
     for(const x of [-15.9,15.9])b.box(x,3.9,-.55,.3,.55,.3,K,.05);
     b.box(-17.9,0,-.45,.16,6.2,.16,K,.03);b.box(17.9,0,-.45,.16,6.2,.16,K,.03);
     for(const i of [-1,1])b.box(i*2.75,0,1.15,.5,5.5,.5,W,.05);b.box(0,5.35,1.15,6,.4,.5,W,.05);

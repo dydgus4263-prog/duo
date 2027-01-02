@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=5';
-import * as HS from './house.js?v=5';
-import * as SK from './sky.js?v=5';
-import * as TR from './trip.js?v=5';
-import * as RD from './road.js?v=5';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=6';
+import * as HS from './house.js?v=6';
+import * as SK from './sky.js?v=6';
+import * as TR from './trip.js?v=6';
+import * as RD from './road.js?v=6';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -174,7 +174,9 @@ function camera(a=W/HH,d=D*V.z){if(road)return roadCam(a);aimAt(a,d);if(a===W/HH
   sun.position.set(look.x*0+Math.sin(V.az-.75)*26,34,Math.cos(V.az-.75)*22+4);sun.target.position.set(0,0,0);
   const was=V.cutK;if(HS.cut(cam.position,V.focus)||V.cutK!==S.it.length){V.cutK=S.it.length;shade=true}HS.scenery(cam.position);for(const m of map.values())if(C.K(m.o.i)==='w')m.g.visible=HS.up(m.o.r,m.o.d)&&HS.R.t<.5}
 // 방을 고르면 카메라가 그쪽으로 날아간다
-export function focus(f,now,el=V.el){const p={x:look.x,z:look.z,d:D*V.z},e0=V.el;V.fol=null;V.focus=f;V.el=el;const [x,z]=f<0?[0,.5]:f>3?[0,.5]:ctr(f);const c=[look.x,look.z];look.set(x,f<0?1:1.5,z);const d=fitD();V.z=1;D=d;if(!now)tw={t:0,x0:p.x,z0:p.z,d0:p.d,x,z,d,e0,e:el};if(!now)V.el=e0;if(tw)look.set(c[0],look.y,c[1]);if(S)lights();redraw()}
+// 시점 고정: 정해 둔 방향에서만 본다. 한 손가락으로 끌면 돌지 않고 옆으로 움직인다 [방향, 높이]
+const LOCK={top:[0,1.5],front:[0,.38],side:[.42,.8]};export const lock=k=>{V.lock=LOCK[k]?k:'';if(V.lock){V.az=LOCK[k][0];V.fol=null;V.hold=null}focus(PL||V.focus,0,V.lock?LOCK[k][1]:EL());auto()};
+export function focus(f,now,el=V.el){if(V.lock)el=LOCK[V.lock][1];const p={x:look.x,z:look.z,d:D*V.z},e0=V.el;V.fol=null;V.focus=f;V.el=el;const [x,z]=f<0?[0,.5]:f>3?[0,.5]:ctr(f);const c=[look.x,look.z];look.set(x,f<0?1:1.5,z);const d=fitD();V.z=1;D=d;if(!now)tw={t:0,x0:p.x,z0:p.z,d0:p.d,x,z,d,e0,e:el};if(!now)V.el=e0;if(tw)look.set(c[0],look.y,c[1]);if(S)lights();redraw()}
 function fly(dt){if(!tw)return false;tw.t=Math.min(1,tw.t+dt/520);const k=1-(1-tw.t)**3;look.x=tw.x0+(tw.x-tw.x0)*k;look.z=tw.z0+(tw.z-tw.z0)*k;V.z=(tw.d0+(tw.d-tw.d0)*k)/D;if(tw.e!==undefined)V.el=tw.e0+(tw.e-tw.e0)*k;if(tw.t===1){V.z=1;tw=null}return true}
 function frame(t){
   requestAnimationFrame(frame);const raw=t-rq;rq=t;if(!S||!W||document.hidden)return;const gap=Math.min(500,t-last),dt=Math.min(60,gap);
@@ -191,14 +193,14 @@ function frame(t){
   gl.render(sc,cam);for(const a of A)a.g.visible=a.P;if(dirty&&!an)dirty--;V.onframe?.()}
 export function start(){size();new ResizeObserver(size).observe(cv.parentElement);requestAnimationFrame(frame)}
 export function head(c){const a=A[c];if(!a.g.visible||!PL&&!a.ride&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x,a.y+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z).project(cam);return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
-export function orbit(dx,dy){if(tw)tw.e=undefined;V.az-=dx*.007;V.el=Math.max(.12,Math.min(1.45,V.el+dy*.006));redraw(false)}
+export function orbit(dx,dy){if(V.lock)return slide(dx,dy);if(tw)tw.e=undefined;V.az-=dx*.007;V.el=Math.max(.12,Math.min(1.45,V.el+dy*.006));redraw(false)}
 export function zoom(k){tw=null;V.zt=0;V.z=cl(V.z*k,.16,1.25);redraw(false)}
 export function slide(dx,dy){tw=null;V.fol=null;const k=2*D*V.z*Math.tan(13*Math.PI/180)/HH,s=Math.sin(V.az),c=Math.cos(V.az),v=dy/Math.sin(Math.max(.35,V.el));look.x=cl(look.x+(-dx*c-v*s)*k,-19,19);look.z=cl(look.z+(dx*s-v*c)*k,-14,15);redraw(false)}
-export function resetCam(){V.az=.42;focus(PL||-1,0,PL?.5:EL())}
+export function resetCam(){V.az=V.lock?LOCK[V.lock][0]:.42;focus(PL||-1,0,PL?.5:EL())}
 const EL=()=>W<HH*.8?.82:.7;
 // 내가 마당에 있으면 지붕이 덮이고, 집 안에 있거나 꾸미는 중이면 열린다. 단추로 바꾸면 드나들 때까지 그대로 둔다
 V.hold=null;let wasIn=null;
-function auto(){const a=A[V.me];if(PL||drive){return}const inn=V.edit||!a.g.visible||C.roomAt(...cell(a.x,a.z))!==3;if(inn!==wasIn){if(wasIn!==null)V.hold=null;wasIn=inn}const behind=Math.cos(V.az)<-.1,to=V.hold!==null?V.hold:!inn&&!behind&&(V.focus===-1||V.focus===3)?1:0;if(to!==HS.R.to){HS.R.to=to;redraw();V.moved?.()}}
+function auto(){const a=A[V.me];if(PL||drive){return}const inn=V.edit||!a.g.visible||C.roomAt(...cell(a.x,a.z))!==3;if(inn!==wasIn){if(wasIn!==null)V.hold=null;wasIn=inn}const behind=Math.cos(V.az)<-.1,to=V.hold!==null?V.hold:V.lock!=='top'&&!inn&&!behind&&(V.focus===-1||V.focus===3)?1:0;if(to!==HS.R.to){HS.R.to=to;redraw();V.moved?.()}}
 export const free=()=>{V.hold=null};
 export const roof=(on,now)=>{if(PL)return focus(PL,now,.5);V.hold=on?1:0;HS.R.to=on?1:0;if(now){HS.R.t=HS.R.to;HS.R.now=true}focus(-1,now,on?.27:Math.max(V.el,EL()));redraw()};export const roofOn=()=>!PL&&HS.R.to===1;
 

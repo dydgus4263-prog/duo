@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 화면과 조작
-import * as W from './view.js?v=5';
-import {wallTex,floorTex} from './models.js?v=5';
+import * as W from './view.js?v=6';
+import {wallTex,floorTex} from './models.js?v=6';
 const C=CORE,S=SYNC,V=W.V,$=i=>document.getElementById(i),ls=S.ls,IT=C.ITEMS,N=C.N;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const bat=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:/[013678lmnr]$/i.test(w)?1:0};
@@ -15,7 +15,7 @@ const I={home:P('M8 30 32 10l24 20M14 26v28h36V26'),book:P('M12 10h34q6 0 6 6v38
   edit:P('M8 34v16M56 34v16M8 44h48M14 34V20q0-6 6-6h24q6 0 6 6v14M14 30h36v10H14Z',5),day:P('M10 24h44v32H10ZM10 24l6-12h32l6 12M32 24v32',5),say:P('M10 12h44v30H32L20 54V42H10Z',5),cam:P('M8 20h12l4-8h16l4 8h12v32H8Z',5)+'<circle cx="32" cy="35" r="9" fill="none" stroke="currentColor" stroke-width="5"/>',
   roof:P('M4 30 32 10l28 20M12 28v26h40V28M28 54V40h9v14',5),
   look:P('M24 12 10 20l5 11 6-3v26h22V28l6 3 5-11-14-8q-8 8-16 0Z',5),car:P('M8 42V30l8-2 8-12h18l8 12 6 3v11ZM18 42a5 5 0 1 0 .1 0M46 42a5 5 0 1 0 .1 0M25 28h22',5),
-  lamp:P('M22 42q-10-8-8-20A18 18 0 0 1 50 22q2 12-8 20v4H22ZM25 55h14',5),eye:P('M14 40A19 19 0 1 0 16 20M14 8v14h14',5)};
+  lamp:P('M22 42q-10-8-8-20A18 18 0 0 1 50 22q2 12-8 20v4H22ZM25 55h14',5),eye:P('M14 40A19 19 0 1 0 16 20M14 8v14h14',5),view:P('M6 32Q32 4 58 32Q32 60 6 32Z',5)+'<circle cx="32" cy="32" r="8" fill="currentColor"/>'};
 const HEART=ART.svg('0 0 64 64',ART.heart(32,32,2.2,'#ff5f8d')),coin='<i class="co"></i>';
 // 소리
 let ac,mute=!!ls.get('home:mute');
@@ -102,16 +102,20 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;const
   if(k==='tog'){S.act('tog',{u:o.u});beep(880);check()}
   if(k==='store'){const r=S.act('store',{u:o.u});if(r.ok){beep(330);const q={...o};back(()=>S.act('put',{u:uid(),i:q.i,r:q.r,x:q.x,y:q.y,d:q.d,k:q.c}));drop0();toast(`${J(IT[o.i][2],'을','를')} 창고에 넣었어요.`)}else toast(r.why)}
   if(k==='put'){const u=uid(),r=S.act('put',{u,i:o.i,r:o.r,x:o.x,y:o.y,d:o.d,k:o.c});if(!r.ok){toast(r.why);return check()}thud();back(()=>S.act('store',{u}));drop0();if(r.bought)beep(1180,.18,'triangle',.08,.08)}};
-function setMode(m){if(m==='edit'&&(W.place()||W.busy()))return;mode=m;V.mv=null;W.free();if(m==='edit'&&V.fol)W.focus(V.focus);V.edit=m==='edit';sel=null;V.hide='';W.ghost(null);W.peer('');cat='';W.sync(S.view);bar();draw();$('cam0').innerHTML=ic(I.eye);if(m==='edit')say('물건을 누르고 끌면 옮겨요. 방과 마당 사이로도 옮길 수 있어요.');else{say('')}edge()}
-const edge=()=>{const e=mode==='edit';$('lamp').hidden=e||V.focus===3;$('cam0').setAttribute('aria-label',e?'되돌리기':'처음 시점으로')};
-$('cam0').onclick=()=>{if(mode==='live'){W.resetCam();return draw()}const f=undo.pop();if(!f)return toast('되돌릴 것이 없어요.');const r=f();sel=null;V.hide='';toast(r&&!r.ok?'이제는 되돌릴 수 없어요.':'되돌렸어요.');W.sync(S.view);W.peer('');bar()};
+function setMode(m){if(m==='edit'&&(W.place()||W.busy()))return;mode=m;V.mv=null;W.free();if(m==='edit'&&V.fol)W.focus(V.focus);V.edit=m==='edit';sel=null;V.hide='';W.ghost(null);W.peer('');cat='';W.sync(S.view);bar();draw();vmenu(0);$('cam0').innerHTML=ic(m==='edit'?I.eye:I.view);if(m==='edit')say('물건을 누르고 끌면 옮겨요. 방과 마당 사이로도 옮길 수 있어요.');else{say('')}edge()}
+const edge=()=>{const e=mode==='edit';$('lamp').hidden=e||V.focus===3;$('cam0').setAttribute('aria-label',e?'되돌리기':'시점 고르기')};
+// 시점: 휴대폰에서는 처음부터 고정해 두어 화면이 저절로 돌아가지 않는다
+const VW=[['side','비스듬히 고정'],['top','위에서 고정'],['front','정면에서 고정'],['free','자유롭게 돌리기']];let vw=ls.get('home:view')||(matchMedia('(pointer:coarse)').matches?'side':'free');V.lock=vw==='free'?'':vw;
+const vmenu=on=>{$('vm').hidden=!on;if(on)put($('vm'),VW.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===vw}">${n}</button>`).join('')+`<button data-v="reset">처음 위치로</button><p>${vw==='free'?'한 손가락으로 끌면 돌아가요.':'끌면 옆으로 움직이고, 두 손가락으로 크기를 바꿔요.'}</p>`)};
+$('vm').onclick=e=>{const k=e.target.closest('button')?.dataset.v;if(!k)return;beep(600);if(k==='reset')W.resetCam();else{vw=k;ls.set('home:view',k);W.lock(k)}vmenu(0);draw()};
+$('cam0').onclick=()=>{if(mode==='live')return vmenu($('vm').hidden);const f=undo.pop();if(!f)return toast('되돌릴 것이 없어요.');const r=f();sel=null;V.hide='';toast(r&&!r.ok?'이제는 되돌릴 수 없어요.':'되돌렸어요.');W.sync(S.view);W.peer('');bar()};
 $('lamp').onclick=()=>{S.act('lamp',{r:V.focus,v:lit()?0:1});beep(900)};
 $('roof').onclick=()=>{const on=!W.roofOn();W.roof(on);beep(on?300:520,.2,'sine',.2);draw()};
 V.sound=k=>k==='bump'?(beep(110,.16,'square',.14),beep(75,.22,'sawtooth',.1,.03)):k==='heart'?(beep(988,.08),beep(1319,.14,'triangle',.11,.07)):k==='car'?[0,.12,.24,.5,.8,1.1].forEach((t,i)=>beep(i<2?520:70+i*14,i<2?.1:.4,i<2?'square':'sawtooth',i<2?.05:.035,t)):k==='open'?(beep(240,.16,'sine',.16),beep(330,.1,'triangle',.05,.07)):beep(140,.12,'sine',.22);
 
 /* ---------- 손가락과 마우스 ---------- */
 const pt=new Map;let g=null;const cv=$('cv'),at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-cv.addEventListener('pointerdown',e=>{if(!S.view||S.seat<0)return;try{cv.setPointerCapture(e.pointerId)}catch{}const p=at(e);pt.set(e.pointerId,p);if(pt.size>1){if(g?.item)cancelDrag();g={two:1};return}
+cv.addEventListener('pointerdown',e=>{if(!S.view||S.seat<0)return;vmenu(0);try{cv.setPointerCapture(e.pointerId)}catch{}const p=at(e);pt.set(e.pointerId,p);if(pt.size>1){if(g?.item)cancelDrag();g={two:1};return}
   g={p,t:performance.now(),moved:0,slide:e.button===2||e.shiftKey};
   if(mode==='edit'&&!g.slide){const h=W.pick(...p);if(sel?.neu){const q=W.drop(...p,sel.o),[w,k]=C.dim(sel.o.i,sel.o.d);if(q&&q.d===sel.o.d&&q.r===sel.o.r&&Math.abs(q.x-sel.o.x)<=Math.max(1,w/2)&&Math.abs(q.y-sel.o.y)<=Math.max(1,k/2))g.item=1}else if(h.u){g.hit=h.u;if(sel&&sel.o.u===h.u)g.item=1}if(g.item){const q=W.drop(...p,sel.o);g.off=q&&q.d===sel.o.d&&q.r===sel.o.r?[sel.o.x-q.x,sel.o.y-q.y]:[0,0]}}});
 function cancelDrag(){if(sel&&!sel.neu){sel.drag=0;V.hide='';W.sync(S.view);check()}}
@@ -188,7 +192,7 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   if(d.wc)w(m.w,+d.wc);if(d.wp)w(+d.wp,m.c);if(d.fl){S.act('floor',{r,f:+d.fl});beep(600);back(()=>S.act('floor',{r,f:was.f}))}};
 $('rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.dataset.r)return;W.free();W.focus(+b.dataset.r);beep(440);edge();draw()};
 for(const b of document.querySelectorAll('#top [data-o]'))b.onclick=()=>open(b.dataset.o);$('nm').onclick=()=>open('set');
-$('home').innerHTML=ic(I.home);document.querySelector('[data-o=book]').innerHTML=ic(I.book);document.querySelector('[data-o=set]').innerHTML=ic(I.set);$('lamp').innerHTML=ic(I.lamp);$('roof').innerHTML=ic(I.roof);$('cam0').innerHTML=ic(I.eye);
+$('home').innerHTML=ic(I.home);document.querySelector('[data-o=book]').innerHTML=ic(I.book);document.querySelector('[data-o=set]').innerHTML=ic(I.set);$('lamp').innerHTML=ic(I.lamp);$('roof').innerHTML=ic(I.roof);$('cam0').innerHTML=ic(I.view);
 
 /* ---------- 판 ---------- */
 let cur='';const sheet=(k,t,h)=>{cur=k;$('sh').hidden=false;document.querySelector('#sheet h2').textContent=t;$('bd').innerHTML=h};

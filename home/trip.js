@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 나들이: 자동차와 근교 세 곳(바다, 숲속 계곡, 읍내 시장). 걷는 칸과 앉는 곳은 core.js의 PLACES와 맞춘다
-import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=8';
-import {tree} from './house.js?v=8';
+import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=9';
+import {tree} from './house.js?v=9';
 const Q=Math.PI/2,WD='#c98f5c',DW='#94643f',WH='#fbf7ef',GOLD='#f2c14b',INK='#3b333d';
 const solid=(f,cast=true)=>{const b=new B;f(b);const g=new T.Group,m=new T.Mesh(B.merge(b.a),LIT);m.castShadow=cast;m.receiveShadow=true;g.add(m);if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
 const lam=(c,map)=>new T.MeshLambertMaterial({color:c,map:map||null});
@@ -44,7 +44,7 @@ const make={
       const H='#c58a55';b.ball(12,1.45,-10.6,.95,.55,.45,H);for(const [x,z] of [[-.6,.22],[-.6,-.22],[.6,.22],[.6,-.22]])b.cyl(12+x,0,-10.6+z,.08,1.3,H,.11);b.cyl(12.8,1.6,-10.6,.24,1.1,H,.18,{z:-.5});b.ball(13.45,2.75,-10.6,.42,.3,.28,H);b.ball(13.8,2.66,-10.6,.14,.12,.14,'#4a2a16');for(const i of [-1,1]){b.ball(13.2,3,-10.6+i*.3,.1,.09,.22,H);b.cyl(13.25,3,-10.6+i*.14,.04,.8,'#f0dcc0',.03,{x:i*.35});b.cyl(13.4,3.4,-10.6+i*.3,.03,.4,'#f0dcc0',.02,{z:-.7});b.ball(13.62,2.84,-10.6+i*.22,.05,.05,.04,'#2a2028')}
       for(const [x,z] of [[-15,7],[-9,8.5],[1,-10],[-5,-11],[16,5]])for(let i=0;i<5;i++){b.cyl(x+Math.cos(i*1.3)*.6,0,z+Math.sin(i*1.3)*.5,.025,.5,'#3f8057',.02,{},6);b.ball(x+Math.cos(i*1.3)*.6,.55,z+Math.sin(i*1.3)*.5,.12,.09,.12,['#fdfdf4','#ffd1de','#ffe98a'][i%3])}
     }));
-    let l=[];for(let i=0;i<13;i++)l.push([-21+i*3.5,-15.5-(i*5%4)*1.3,1.5+(i*3%4)*.22,i]);for(let i=0;i<6;i++)l.push([-21-(i%2)*3,-10+i*5,1.5+(i%3)*.25,i+1],[22+(i%2)*3,-10+i*4.2,1.4+(i%3)*.3,i+2]);g.add(solid(b=>l.forEach(a=>tree(b,...a)),false));
+    let l=[];for(let i=0;i<13;i++)l.push([-21+i*3.5,-15.5-(i*5%4)*1.3,1.5+(i*3%4)*.22,i]);for(let i=0;i<6;i++){l.push([-21-(i%2)*3,-10+i*5,1.5+(i%3)*.25,i+1]);if(i<4)l.push([22+(i%2)*3,-10+i*4,1.4+(i%3)*.3,i+2])}g.add(solid(b=>l.forEach(a=>tree(b,...a)),false));
     g.userData.step=t=>rip.forEach((q,i)=>{q.position.x=((t*.0022+i*7.3)%38)-19})},
   6(g){const st=lam('#fff',floorTex(3,true));st.map.repeat.set(12,9);g.add(plane(60,42,.002,0,2,st));
     const C=[['#d2455a','과일'],['#5a86d6','빵'],['#6fb57f','꽃'],['#f6c945','국수']];
@@ -62,7 +62,7 @@ const make={
       b.cyl(.5,0,-.5,1.5,.6,'#cfcfd8',1.5,{},28);b.cyl(.5,.58,-.5,1.3,.06,'#7cc7e0',1.3,{},28);b.cyl(.5,.3,-.5,.28,1.5,'#cfcfd8',.2);b.cyl(.5,1.75,-.5,.35,.2,'#cfcfd8',.7);b.ball(.5,2.1,-.5,.3,.3,.3,'#9ad8ec');
       for(const x of [-17,17]){b.cyl(x,0,4,.12,5.6,INK);b.ball(x,5.9,4,.42,.46,.42,'#ffe2a0',{g:1})}for(const x of [-17,0,17])b.cyl(x,0,-4.6,.08,6.2,DW);
       for(let s=0;s<2;s++)for(let i=1;i<12;i++){const t=i/12;b.ball(-17+s*17+t*17,6.1-Math.sin(t*3.14)*1.1,-4.6,.14,.16,.14,['#ffe98a','#ffb3c7','#a9dcff'][i%3],{g:1})}
-      for(const [x,z] of [[-15,7],[16.5,7.5]]){b.cyl(x,0,z,.7,.7,'#d9805a',.85);b.ball(x,1.5,z,.95,1,.95,env.s===3?'#eef4f9':env.s===2?'#d9893f':'#5fa870')}
+      for(const [x,z] of [[-15,7],[19.5,2.5]]){b.cyl(x,0,z,.7,.7,'#d9805a',.85);b.ball(x,1.5,z,.95,1,.95,env.s===3?'#eef4f9':env.s===2?'#d9893f':'#5fa870')}
     }))}};
 export const LAMPS={4:[[-5.4,2,3]],5:[[-4,1.2,2],[-11,2,1.6]],6:[[-13,3,-5],[-4,3,-5],[4.5,3,-5],[13,3,-5]]};
 export const root=new T.Group;let cur=null,key='';export const gifts=new T.Group;root.add(gifts);

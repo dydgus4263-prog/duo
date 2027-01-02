@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 가구와 토끼, 곰. 상자, 기둥, 공을 모아 물건 하나를 한 덩어리로 합친다(휴대폰에서 가볍게).
 // 좌표: 물건 가운데가 0, 바닥이 y=0, 앞이 +z, 한 칸이 1. 벽 물건은 가운데가 0이고 z가 벽에서 나오는 쪽.
-import * as T from './three.js?v=8';
+import * as T from './three.js?v=9';
 const {ITEMS,COL,WALLS}=CORE;
 const WD='#c98f5c',DW='#94643f',WH='#fbf7ef',INK='#3b333d',GY='#b9bcc8',LG='#5fa870',DG='#3f8057',POT='#d9805a',GOLD='#f2c14b';
 export const mix=(a,b,k)=>'#'+new T.Color(a).convertLinearToSRGB().lerp(new T.Color(b).convertLinearToSRGB(),k).convertSRGBToLinear().getHexString();

@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=8';
-import * as HS from './house.js?v=8';
-import * as SK from './sky.js?v=8';
-import * as TR from './trip.js?v=8';
-import * as RD from './road.js?v=8';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=9';
+import * as HS from './house.js?v=9';
+import * as SK from './sky.js?v=9';
+import * as TR from './trip.js?v=9';
+import * as RD from './world.js?v=9';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -16,7 +16,7 @@ const pts=[0,1,2,3,4].map(()=>{const p=new T.PointLight('#ffcf8a',0,9,1.6);sc.ad
 const things=new T.Group,marks=new T.Group;sc.add(HS.house,HS.ext,HS.around,things,marks,SK.sky,TR.root,TR.car,RD.root);
 let PL=0,drive=null,road=null;export const place=()=>PL;                      // 지금 보고 있는 곳: 0은 집, 4부터는 근교
 const far=r=>r>3?r:0;
-function show(r){PL=r;road=null;sc.fog=null;cam.fov=26;RD.close();SK.sky.position.set(0,0,0);TR.show(r);things.visible=HS.house.visible=HS.near.visible=!r;HS.hills.visible=r!==4;HS.around.visible=true;if(r)HS.ext.visible=false;else HS.R.now=true;const [x,z,a]=TR.PARK[r?1:0];TR.car.position.set(x,0,z);TR.car.rotation.y=a;SK.weather(env.w||0,!r);V.fol=null;redraw()}
+function show(r,keep){PL=r;road=null;cam.fov=26;if(keep){RD.shift(r);sc.fog=fog;fog.near=130;fog.far=300}else{RD.hide();sc.fog=null}V.world=!!keep;RD.lane(HS.near,!keep);SK.sky.position.set(0,0,0);TR.show(r);TR.root.position.set(0,0,0);things.visible=HS.house.visible=HS.near.visible=!r;HS.hills.visible=r!==4&&!keep;HS.around.visible=true;if(r)HS.ext.visible=false;else HS.R.now=true;const [x,z,a]=TR.PARK[r?1:0];TR.car.position.set(x,0,z);TR.car.rotation.y=a;SK.weather(env.w||0,!r);V.fol=null;redraw()}
 let dirty=3,shade=true;export const redraw=(s=true)=>{dirty=Math.max(dirty,2);if(s)shade=true};
 
 let S=null;
@@ -51,9 +51,9 @@ pl.visible=pe.visible=false;
 
 /* ---------- 빛 ---------- */
 let tick='';
-let sky=null,wk='';const backdrop=()=>{cv.parentElement.style.background=`linear-gradient(${sky.top},${sky.bot}${road?' 50%':''})`;if(road)fog.color.set(sky.bot)},fog={isFog:true,color:new T.Color,near:70,far:225};
+let sky=null,wk='';const backdrop=()=>{cv.parentElement.style.background=`linear-gradient(${sky.top},${sky.bot}${road||V.world?' 50%':''})`;if(road||V.world)fog.color.set(sky.bot)},fog={isFog:true,color:new T.Color,near:70,far:225};
 // w: {h 시, m 분, sn 계절, wx 날씨}. 빛은 1분마다, 시계와 창문은 10분마다, 나무와 땅은 계절마다 바꾼다
-export function clock(w){const m10=Math.floor(w.m/10)*10,t=w.h+':'+m10,a=w.h+':'+w.m+w.sn+w.wx;if(a===wk)return;wk=a;const sea=env.s!==w.sn;env.s=w.sn;env.w=w.wx;env.h=w.h;env.m=w.m;sky=SK.light(w.wx);const el=cv.parentElement;backdrop();el.dataset.n=phase();if(sea||!V.sea){V.sea=1;HS.season();if(PL)TR.show(PL);shade=true}SK.weather(w.wx,!PL&&!road);
+export function clock(w){const m10=Math.floor(w.m/10)*10,t=w.h+':'+m10,a=w.h+':'+w.m+w.sn+w.wx;if(a===wk)return;wk=a;const sea=env.s!==w.sn;env.s=w.sn;env.w=w.wx;env.h=w.h;env.m=w.m;sky=SK.light(w.wx);const el=cv.parentElement;backdrop();el.dataset.n=phase();if(sea||!V.sea){V.sea=1;HS.season();if(PL)TR.show(PL);shade=true}SK.weather(w.wx,!PL&&!road);if(V.world&&!road)RD.build(RD.LOT[PL].o[0],RD.LOT[PL].o[1],8);
   if(t!==tick||sea){env.m=m10;tick=t;if(S)sync(S)}else if(S)lights();redraw(false)}
 const white=new T.Color('#fff'),warm=new T.Color(1.95,1.72,1.4);
 function lights(){
@@ -126,44 +126,64 @@ export function halt(){V.mv=null;const a=A[V.me];if(a.ctl&&a.g.visible){tell(a,g
 function follow(){if(V.fol)return;const a=A[V.me];V.fol=1;tw=null;const p=[look.x,look.z],d=D*V.z;look.set(a.x,1.2,a.z);const h=W/HH<.9?5.6:6.5;D=fitD(W/HH,[a.x-h,a.x+h,0,4.5,a.z-h*.8,a.z+h*.8]);V.z=d/D;V.zt=1;look.set(p[0],1.2,p[1])}
 function chase(dt){if(!V.fol)return false;const a=A[V.me],k=1-Math.exp(-dt*.006);const r=PL||C.roomAt(...cell(a.x,a.z));if(V.focus!==r&&!PL){V.focus=r;lights();V.moved?.()}look.x+=(a.x-look.x)*k;look.z+=(a.z-look.z)*k;if(V.zt){V.z+=(V.zt-V.z)*k;if(Math.abs(V.z-V.zt)<.005)V.zt=0}return Math.hypot(a.x-look.x,a.z-look.z)>.03||!!V.zt}
 /* ---------- 차 타고 가기: 차가 떠나고, 화면이 바뀌고, 차가 들어온다 ---------- */
-function go4(to){const who=[0,1].filter(c=>far(S.av[c].r)===to&&A[c].at!==to&&S.u[c].d.length);drive={to,who,t:0,lead:who.length<2||!who.includes(V.me)?V.me:S.dv};for(const c of who){const a=A[c];a.at=to;a.in=false;a.ride=true;a.ctl=false;a.path=[];a.end=a.jump=null;a.g.visible=!V.edit}V.mv=null;if(!PL)focus(-1);V.sound?.('car');V.ondrive?.(1)}
+function go4(to){const who=[0,1].filter(c=>far(S.av[c].r)===to&&A[c].at!==to&&S.u[c].d.length);drive={to,who,t:0,from:null,lead:who.length<2||!who.includes(V.me)?V.me:S.dv};for(const c of who){const a=A[c];a.at=to;a.in=false;a.ride=true;a.ctl=false;a.path=[];a.end=a.jump=null;a.g.visible=!V.edit}V.mv=null;if(!PL&&(V.quick||!who.includes(V.me)))focus(-1);V.sound?.('car');V.ondrive?.(1)}
 const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
 function driving(dt,t){if(!drive)return false;const d=drive,o=d.t;d.t+=dt;const car=TR.car,[px,pz,pa]=TR.PARK[PL?1:0];
-  if(d.t<1900){if(PL)car.rotation.y=pa*(1-ease(d.t/350));const k=Math.max(0,d.t-350)/1550;car.position.set(px+k*k*42,Math.abs(Math.sin(t*.02))*.05,pz);if(o<1450&&d.t>=1450)V.fade?.(1)}
-  else if(!d.in&&!d.done&&who0(d)&&!V.quick){if(!road)startRoad(d);if(rideRoad(d,dt,t))return true;d.done=1;d.t=1900;show(d.to);d.in=1;roomView();car.position.x=99}
+  if(who0(d)&&!V.quick&&!d.done){if(!road)startRoad(d);if(rideRoad(d,dt,t))return true;d.done=1;d.t=1900;d.in=1;
+    if(road.landed){land(d);return true}const to=d.to=far(S.av[V.me].r);road=null;show(to);roomView();car.position.x=99;return true}
+  if(!d.in&&d.t<1900){if(PL)car.rotation.y=pa*(1-ease(d.t/350));const k=Math.max(0,d.t-350)/1550;car.position.set(px+k*k*42,Math.abs(Math.sin(t*.02))*.05,pz);if(o<1450&&d.t>=1450)V.fade?.(1)}
   else if(!d.in){d.in=1;show(d.to);roomView();car.position.x=99}
-  if(d.in){const [qx,qz,qa]=TR.PARK[PL?1:0],k=Math.min(1,(d.t-1900)/1700),s=qa?1:-1;car.rotation.y=qa;car.position.set(qx+s*(1-k)**2*42,k<1?Math.abs(Math.sin(t*.02))*.05:0,qz);if(o<2000&&d.t>=2000)V.fade?.(0);if(k>=1){for(const c of d.who)A[c].ride=false;const w=d.who;drive=null;for(const c of w){A[c].at=-1}V.ondrive?.(0);sync(S);for(const c of w)Object.assign(A[c],{hop:t});return true}}
+  if(d.in){const [qx,qz,qa]=TR.PARK[PL?1:0],g=d.from,k=Math.min(1,(d.t-1900)/(g?900:1700)),s=qa?1:-1;if(g){const e=ease(k);car.rotation.set(0,g[2]+wrap(qa-g[2])*e,0);car.position.set(g[0]+(qx-g[0])*e,0,g[1]+(qz-g[1])*e)}else{car.rotation.y=qa;car.position.set(qx+s*(1-k)**2*42,k<1?Math.abs(Math.sin(t*.02))*.05:0,qz)}if(!g&&o<2000&&d.t>=2000)V.fade?.(0);if(k>=1){for(const c of d.who)A[c].ride=false;const w=d.who;drive=null;for(const c of w){A[c].at=-1}V.ondrive?.(0);sync(S);for(const c of w)Object.assign(A[c],{hop:t});return true}}
   seats(d,t);
   return true}
 const qy=new T.Quaternion().setFromAxisAngle(Y,Q),who0=d=>d.who.includes(V.me);
 function seats(d,t){const car=TR.car;car.updateMatrixWorld();for(const c of d.who){const a=A[c],L=c===d.lead,p=car.localToWorld(new T.Vector3(...TR.SEAT[L?0:1]));a.pose='sit';a.x=p.x;a.y=p.y;a.z=p.z;pose(a,t);if(L){const P=a.g.userData,s=road?road.st:0;P.la.rotation.set(-1.25-s*.25,0,0);P.ra.rotation.set(-1.25+s*.25,0,0);P.head.rotation.y=-s*.35}else if(a.wave>t)a.g.userData.ra.rotation.set(-2.7,0,.3+Math.sin(t*.016)*.35);a.g.position.copy(p);a.g.quaternion.copy(car.quaternion).multiply(qy)}}
-/* ---------- 길 위: 운전하는 사람의 차를 옆자리 화면도 따라간다 ---------- */
-const VM=25;
-function startRoad(d){const back=!d.to,th=back?PL:d.to;road={d:0,u:2.6,v:0,x:RD.f(0)+2.6,psi:0,st:0,t0:performance.now(),sent:0,mine:d.lead===V.me,rx:null,last:performance.now(),hit:0,end:false,cam:V.cam||0,len:RD.LEN};
-  HS.house.visible=HS.ext.visible=HS.near.visible=HS.hills.visible=things.visible=TR.root.visible=false;for(const a of A)if(!d.who.includes(a.c))a.g.visible=false;RD.open(th,back,back?'우리 집':C.PLACES[th-4].n);SK.weather(env.w||0,false);sc.fog=fog;backdrop();lights();cam.fov=W<HH?68:52;V.fade?.(0);V.onroad?.(road,{to:d.to,name:back?'우리 집':C.PLACES[th-4].n,mate:d.who.find(c=>c!==V.me)})}
+/* ---------- 길 위: 집과 근교가 한 섬에 있어서 끊김 없이 몰고 다닌다. 좌표는 집이 0인 세계 좌표 ---------- */
+const VM=25,wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+export const world=RD;
+// 차 둘레에 있는 곳만 보인다
+function sights(x,z){const hd=Math.hypot(x,z)<300;things.visible=HS.house.visible=HS.near.visible=hd;HS.ext.visible=hd;let b=0,bd=290;for(const k of [4,5,6]){const [a,c]=RD.LOT[k].o,q=Math.hypot(x-a,z-c);if(q<bd){bd=q;b=k}}if(b){if(road.seen!==b){road.seen=b;TR.show(b);TR.root.position.set(RD.LOT[b].o[0],0,RD.LOT[b].o[1])}}TR.root.visible=!!b}
+function startRoad(d){const L=PL,[ox,oz]=RD.LOT[L].o,[px,pz,pa]=TR.PARK[L?1:0],x=px+ox,z=pz+oz,go=RD.route(x,z,d.to),p0=Q-pa;V.fol=null;tw=null;
+  road={x,z,psi:p0,p0,p1:L||go.dir>=0?Q:-Q,v:0,u:0,st:0,from:L,to:d.to,start:performance.now(),sent:0,moved:0,still:0,mine:d.lead===V.me,rx:null,last:performance.now(),hit:0,end:false,cam:V.cam||0,y:0};
+  cp.copy(cam.position);ct.copy(look);cp.x+=ox;cp.z+=oz;ct.x+=ox;ct.z+=oz;for(const a of A)if(!d.who.includes(a.c))a.g.visible=false;RD.root.position.set(0,0,0);if(L){TR.root.position.set(ox,0,oz);road.seen=L}RD.open(x,z);HS.around.visible=true;HS.hills.visible=false;HS.R.to=1;RD.lane(HS.near,false);
+  SK.weather(env.w||0,false);sc.fog=fog;fog.near=70;fog.far=225;backdrop();lights();V.onroad?.(road,{mate:d.who.find(c=>c!==V.me)})}
 export const onRoad=()=>road;export const skip=()=>{if(road)road.end=true};
-export const view=()=>{V.cam=((V.cam||0)+1)%3;if(road){road.cam=V.cam;road.cx=null}};
-export const signal=a=>{if(!road||road.mine)return;road.last=performance.now();if(a==='z')road.end=true;else road.rx={d:a[0],u:a[1],v:a[2],r:a[3],t:performance.now()}};
-function rideRoad(D,dt,t){const r=road,now=performance.now(),s=Math.min(.5,dt/1000);r.hit-=dt;
-  if(r.mine){const [ix,iy]=V.dr||[0,0];for(let k=s;k>0;k-=.033){const q=Math.min(k,.033),off=Math.abs(r.u)>6.2,mx=off?11:VM;
-      r.st+=(ix-r.st)*Math.min(1,q*7);if(iy>0)r.v+=12*iy*Math.max(0,1-r.v/mx)*q;else if(iy<0)r.v=r.v>0?Math.max(0,r.v-24*q):Math.max(-5,r.v-6*q);else r.v-=Math.sign(r.v)*Math.min(Math.abs(r.v),(1.2+Math.abs(r.v)*.12)*q);if(off&&r.v>11)r.v-=16*q;
-      const th=RD.ang(r.d);r.psi+=r.st*1.25*Math.min(1,Math.abs(r.v)/7)/(1+Math.abs(r.v)/45)*Math.sign(r.v)*q;if(Math.abs(ix)<.1)r.psi+=(th-r.psi)*Math.min(1,1.1*q*Math.min(1,Math.abs(r.v)/6));r.psi=cl(r.psi,th-1.1,th+1.1);
-      r.x+=Math.sin(r.psi)*r.v*q;r.d=Math.max(-12,r.d+Math.cos(r.psi)*r.v*q);r.u=r.x-RD.f(r.d);if(Math.abs(r.u)>6.45){const g=Math.sign(r.u);r.u=g*6.45;r.x=RD.f(r.d)+r.u;if((r.psi-th)*g>0){if(r.hit<=0&&Math.abs(r.v)>5){V.sound?.('bump');r.hit=500;r.v*=.72}r.psi+=(th-r.psi)*Math.min(1,q*9)}}}
-    if(D.who.length>1&&now-r.sent>(Math.abs(r.v)>.5?480:1500)){r.sent=now;V.send?.([r.d,r.u,r.v,r.psi-RD.ang(r.d)])}}
-  else{const q=r.rx;if(q){const e=Math.min(1.6,(now-q.t)/1000),d=Math.min(RD.LEN-3,q.d+q.v*Math.cos(q.r)*e),k=1-Math.exp(-s*4);r.d+=(d-r.d)*(Math.abs(d-r.d)>40?1:k);r.u+=(q.u-r.u)*k;r.v+=(q.v-r.v)*k;r.rel=(r.rel||0)+(q.r-(r.rel||0))*k}r.psi=RD.ang(r.d)+(r.rel||0);r.x=RD.f(r.d)+r.u;r.st=cl((r.rel||0)*2,-1,1);if(now-r.last>12000)r.end=true}
-  const e=RD.step(r.d,r.u,t,V.now?.()||Date.now());if(e.heart)V.sound?.('heart');if(e.hit>=0&&r.hit<=0){r.hit=900;V.sound?.('bump');if(r.mine){r.v*=-.25;r.x+=1.2;r.u+=1.2}}
-  const car=TR.car,bump=Math.abs(r.u)>5.9?.07:.018;car.rotation.order='YZX';car.position.set(r.x,RD.h(r.d)+.02+Math.abs(Math.sin(t*.03))*bump*Math.min(1,Math.abs(r.v)/8),-r.d);car.rotation.set(-r.st*.05*Math.min(1,r.v/15),Q-r.psi,RD.pit(r.d)+(r.hit>600?.03:0));seats(D,t);SK.sky.position.set(r.x,RD.h(r.d),-r.d-8);
-  if(phase())pts[0].position.set(r.x+Math.sin(r.psi)*8,RD.h(r.d+8)+2.6,-r.d-Math.cos(r.psi)*8);
-  V.hud?.(r,RD.got,RD.total());if(r.d>=RD.LEN||r.end){if(r.mine&&D.who.length>1)V.send?.('z');V.fade?.(1);V.onroad?.(null,{got:RD.got,all:RD.total(),full:r.d>=RD.LEN-4});car.rotation.set(0,0,0);return false}
+export const halfway=()=>{if(road&&road.near>=0)road.parkNow=true};
+export const view=()=>{V.cam=((V.cam||0)+1)%3;if(road){road.cam=V.cam;road.snap=true}};
+export const signal=a=>{if(!road||road.mine)return;road.last=performance.now();if(typeof a==='string')road.land=+a;else road.rx={x:a[0],z:a[1],v:a[2],psi:a[3],t:performance.now()}};
+// 가장 가까운 길의 방향 가운데 차가 향한 쪽
+const along=(e,psi)=>{const th=Math.atan2(e.dx,-e.dz);return Math.abs(wrap(psi-th))<Q?[th,1]:[wrap(th+Math.PI),-1]};
+const atLot=(x,z)=>{for(const k in RD.LOT){const [a,b]=RD.LOT[k].p,d=Math.hypot(x-a,z-b);if(d<17)return[+k,d]}return[-1,99]};
+function rideRoad(D,dt,t){const r=road,now=performance.now(),s=Math.min(.5,dt/1000),age=now-r.start;r.hit-=dt;r.age=age;
+  if(age<800)r.psi=r.p0+wrap(r.p1-r.p0)*ease(age/800);
+  else if(r.mine){const [ix,iy]=r.parkNow?[0,-1]:V.dr||[0,0];for(let k=s;k>0;k-=.033){const q=Math.min(k,.033),e=RD.near(r.x,r.z),lot=atLot(r.x,r.z)[0]>=0,off=!lot&&e&&Math.abs(e.u)>6.2,mx=off?11:VM;
+      r.st+=(ix-r.st)*Math.min(1,q*7);if(iy>0)r.v+=12*iy*Math.max(0,1-r.v/mx)*q;else if(iy<0)r.v=r.v>0?Math.max(0,r.v-24*q):Math.max(r.parkNow?0:-5,r.v-6*q);else r.v-=Math.sign(r.v)*Math.min(Math.abs(r.v),(1.2+Math.abs(r.v)*.12)*q);if(off&&r.v>11)r.v-=16*q;
+      r.psi+=r.st*1.3*Math.min(1,Math.abs(r.v)/6)/(1+Math.abs(r.v)/45)*Math.sign(r.v)*q;if(e&&Math.abs(ix)<.1&&!lot){const w=wrap(along(e,r.psi)[0]-r.psi);if(Math.abs(w)<.9)r.psi+=w*Math.min(1,1.3*q*Math.min(1,Math.abs(r.v)/6))}
+      r.x+=Math.sin(r.psi)*r.v*q;r.z-=Math.cos(r.psi)*r.v*q;r.moved+=Math.abs(r.v)*q;const n=RD.near(r.x,r.z);r.u=n?n.u:0;
+      if(n&&n.d>7&&atLot(r.x,r.z)[0]<0){const nx=(r.x-n.x)/n.d,nz=(r.z-n.z)/n.d;r.x=n.x+nx*7;r.z=n.z+nz*7;const out=Math.sin(r.psi)*nx-Math.cos(r.psi)*nz;if(out*Math.sign(r.v||1)>0){if(r.hit<=0&&Math.abs(r.v)>5){V.sound?.('bump');r.hit=500;r.v*=.72}r.psi+=wrap(along(n,r.psi)[0]-r.psi)*Math.min(1,q*9)}}
+      if(Math.abs(r.x)<20&&r.z<16.2&&r.z>-20)r.z=16.2}
+    if(D.who.length>1&&now-r.sent>(Math.abs(r.v)>.5?480:1500)){r.sent=now;V.send?.([r.x,r.z,r.v,wrap(r.psi)])}}
+  else{const q=r.rx;if(q){const e=Math.min(1.6,(now-q.t)/1000),n=RD.near(q.x,q.z);let X,Z,P;if(n&&n.d<8&&Math.abs(q.v)>2){const [th,dir]=along(n,q.psi),rel=wrap(q.psi-th),o=RD.at(n.k,n.s+dir*q.v*Math.cos(rel)*e,Math.max(-7,Math.min(7,n.u+dir*Math.sin(rel)*q.v*Math.min(e,.5))));X=o.x;Z=o.z;P=Math.atan2(o.dx*dir,-o.dz*dir)+rel*.7}else{X=q.x+Math.sin(q.psi)*q.v*e;Z=q.z-Math.cos(q.psi)*q.v*e;P=q.psi}
+      const k=Math.hypot(X-r.x,Z-r.z)>45?1:1-Math.exp(-s*4);r.x+=(X-r.x)*k;r.z+=(Z-r.z)*k;const w=wrap(P-r.psi);r.psi+=w*k;r.v+=(q.v-r.v)*k;r.st+=(cl(w*3,-1,1)-r.st)*k;r.moved+=Math.abs(r.v)*s}if(now-r.last>12000)r.end=true}
+  sights(r.x,r.z);const e=RD.step(r.x,r.z,r.psi,t,V.now?.()||Date.now());if(e.heart)V.sound?.('heart');if(e.hit>=0&&r.hit<=0){r.hit=900;V.sound?.('bump');if(r.mine)r.v*=-.25}
+  const car=TR.car,fx=Math.sin(r.psi),fz=-Math.cos(r.psi),H=(x,z)=>RD.h(x,z),bump=Math.abs(r.u)>5.9?.07:.018;r.y+=(H(r.x,r.z)+.04-r.y)*(1-Math.exp(-s*14));car.rotation.order='YZX';car.position.set(r.x,r.y+Math.abs(Math.sin(t*.03))*bump*Math.min(1,Math.abs(r.v)/8),r.z);car.rotation.set(-r.st*.05*Math.min(1,Math.abs(r.v)/15),Q-r.psi,Math.atan2(H(r.x+fx*2,r.z+fz*2)-H(r.x-fx*2,r.z-fz*2),4)+(r.hit>600?.03:0));seats(D,t);SK.sky.position.set(r.x,r.y,r.z-8);
+  if(phase())pts[0].position.set(r.x+fx*8,r.y+2.6,r.z+fz*8);
+  const [L]=atLot(r.x,r.z);r.near=r.moved>45||L!==r.from?L:-1;r.still=r.near>=0&&Math.abs(r.v)<1.2?r.still+dt:0;
+  let end=-1;if(r.mine&&r.still>(r.parkNow?60:550)){end=r.near;D.to=end;V.drove?.(end,D.who.length>1);if(D.who.length>1)V.send?.(String(end))}
+  if(!r.mine&&r.land>=0&&(far(S.av[V.me].r)===r.land)){end=r.land;D.to=end}
+  V.hud?.(r,RD.got);if(end>=0){r.landed=true;V.onroad?.(null,{got:RD.got,at:end});return false}
+  if(r.end){if(r.mine&&D.who.length>1)V.send?.(String(far(S.av[V.me].r)));V.fade?.(1);V.onroad?.(null,{got:RD.got,at:-1});car.rotation.set(0,0,0);return false}
   return true}
+// 차를 세운 곳이 그대로 놀러 온 곳이 된다: 좌표만 그곳 기준으로 옮기고 카메라는 미끄러져 온다
+function land(d){const r=road,L=d.to,[ox,oz]=RD.LOT[L].o,car=TR.car;V.bl={p:cam.position.clone(),q:cam.quaternion.clone(),f:cam.fov,t:0};V.bl.p.x-=ox;V.bl.p.z-=oz;d.from=[r.x-ox,r.z-oz,wrap(Q-r.psi)];show(L,true);car.position.set(d.from[0],0,d.from[1]);car.rotation.set(0,d.from[2],0);roomView();seats(d,performance.now())}
 // 시점 셋: 뒤에서, 운전석에서, 둘의 얼굴이 보이게 앞에서
 const cp=new T.Vector3,ct=new T.Vector3;
-function roadCam(a){const r=road,q=r.cam,f=[Math.sin(r.psi),-Math.cos(r.psi)],g=[Math.cos(r.psi),Math.sin(r.psi)],y=RD.h(r.d),P=q===1?[.5,2.55,0,12,1.9]:q===2?[7.6,3,-4.2,-.6,1.9]:[-11.5,5.4,0,9,1.2],wide=a>1?1:1.12;
-  const px=r.x+(f[0]*P[0]+g[0]*P[2])*wide,pz=-r.d+(f[1]*P[0]+g[1]*P[2])*wide,ex=r.x+f[0]*P[3],ez=-r.d+f[1]*P[3],now=performance.now(),k=r.cx&&!q?1-Math.exp(-(now-r.ct)*.006):1;r.ct=now;
-  if(!r.cx){r.cx=1;cp.set(px,y+P[1],pz);ct.set(ex,0,ez)}const gx=r.x-(r.lx??r.x),gz=-r.d-(r.lz??-r.d);r.lx=r.x;r.lz=-r.d;cp.x+=gx;cp.z+=gz;ct.x+=gx;ct.z+=gz;cp.x+=(px-cp.x)*k;cp.z+=(pz-cp.z)*k;cp.y+=(y+P[1]-cp.y)*k;ct.x+=(ex-ct.x)*k;ct.z+=(ez-ct.z)*k;ct.y=y+P[4];
-  cam.clearViewOffset();cam.aspect=a;cam.near=.3;cam.far=520;cam.position.copy(cp);cam.lookAt(ct);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+function roadCam(a){const r=road,q=r.cam,f=[Math.sin(r.psi),-Math.cos(r.psi)],g=[Math.cos(r.psi),Math.sin(r.psi)],y=r.y,P=q===1?[.5,2.55,0,12,1.9]:q===2?[7.6,3,-4.2,-.6,1.9]:[-11.5,5.4,0,9,1.2],wide=a>1?1:1.12,in0=Math.min(1,(r.age||0)/1500);
+  const px=r.x+(f[0]*P[0]+g[0]*P[2])*wide,pz=r.z+(f[1]*P[0]+g[1]*P[2])*wide,ex=r.x+f[0]*P[3],ez=r.z+f[1]*P[3],now=performance.now(),dt=now-(r.ct||now),k=r.snap||in0===1&&q?1:1-Math.exp(-dt*(.0015+.0045*in0));r.ct=now;r.snap=false;
+  const gx=r.x-(r.lx??r.x),gz=r.z-(r.lz??r.z);r.lx=r.x;r.lz=r.z;cp.x+=gx;cp.z+=gz;ct.x+=gx;ct.z+=gz;cp.x+=(px-cp.x)*k;cp.z+=(pz-cp.z)*k;cp.y+=(y+P[1]-cp.y)*k;ct.x+=(ex-ct.x)*k;ct.z+=(ez-ct.z)*k;ct.y+=(y+P[4]-ct.y)*k;
+  const F=W<HH?68:52;cam.fov=26+(F-26)*ease(in0);cam.clearViewOffset();cam.aspect=a;cam.near=.3;cam.far=620;cam.position.copy(cp);const gy=RD.h(cp.x,cp.z)+1.2;if(cam.position.y<gy)cam.position.y=gy;cam.lookAt(ct);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 export const busy=()=>!!drive;
-function roomView(){V.az=.42;V.el=PL?.5:EL();focus(PL||-1,true,V.el)}
+function roomView(){V.az=V.lock?LOCK[V.lock][0]:.42;V.el=PL?.5:EL();focus(PL||-1,true,V.el)}
 /* ---------- 둘이 키우는 친구 ---------- */
 let pet=null;export function setPet(svg){const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,0,0,320,320);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;pet=new T.Mesh(new T.PlaneGeometry(2.3,2.3),new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.3}));sc.add(pet);redraw()};im.src='data:image/svg+xml,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" '))}
 function petAt(t){if(!pet)return;pet.visible=!V.edit&&!PL&&!road;if(!pet.visible)return;const k=S.it.length;if(V.petK!==k){V.petK=k;const g=C.solid(S);V.pp=null;for(const [x,y] of [[21,15],[14,15],[22,17],[13,17],[24,15],[11,15],[20,19],[26,18]])if(!g[y*LX+x]){V.pp=[x+.5-18,y+.5-13];break}}if(!V.pp)return pet.visible=false;pet.position.set(V.pp[0],1.05+Math.abs(Math.sin(t*.002))*.08,V.pp[1]);pet.quaternion.copy(cam.quaternion)}
@@ -196,7 +216,7 @@ function frame(t){
   V.hang=false;for(const m of map.values()){const i=m.o.i,mv=m.g.userData.mv;if(mv){const n=A.filter(a=>a.g.visible&&a.pose==='sit'&&!a.path.length&&!a.jump&&S.av[a.c].u===m.o.u).length,to=n?i==='sw'?.14+n*.1:.07+n*.05:0;m.am=(m.am||0)+(to-(m.am||0))*(1-Math.exp(-dt*.0016));if(m.am<.004&&!n)m.am=0;m.an=m.am*Math.sin(t*(i==='sw'?.0021:.0024));mv.rotation.x=m.an;if(m.am)V.hang=true}
     if(m.fresh){const k=Math.min(1,(t-m.t)/380);m.g.scale.setScalar(k<1?1+Math.sin(k*9)*(1-k)*.35-(1-k)**3:1);if(k===1)m.fresh=false;an=true}
     else if(i==='ca'||i==='dg')m.g.scale.y=1+Math.sin(t*.0025+m.o.x)*.035;else if(i==='fn'&&m.o.o)m.g.rotation.y=m.o.d*Q+Math.sin(t*.0009)*.6}
-  camera();petAt(t);for(const a of A){a.P=a.g.visible;if(!PL&&!a.ride&&HS.R.t>.6&&C.roomAt(...cell(a.x,a.z))!==3)a.g.visible=false;a.sh.visible=a.g.visible&&a.pose!=='lie'&&!a.ride&&!(a.gy<-.1);if(!a.g.visible||a.ride)for(const m of rip[a.c])m.visible=false;a.sh.position.set(a.x,.09,a.z)}if(shade||an){gl.shadowMap.needsUpdate=true;shade=false}
+  camera();if(V.bl&&!road){const b=V.bl,k=ease(b.t=Math.min(1,b.t+dt/1300));cam.position.lerpVectors(b.p,cam.position,k);cam.quaternion.slerpQuaternions(b.q,cam.quaternion,k);cam.fov=b.f+(26-b.f)*k;cam.near=.5;cam.updateProjectionMatrix();cam.updateMatrixWorld();if(k===1){V.bl=null;cam.fov=26}dirty=2}petAt(t);for(const a of A){a.P=a.g.visible;if(!PL&&!a.ride&&HS.R.t>.6&&C.roomAt(...cell(a.x,a.z))!==3)a.g.visible=false;a.sh.visible=a.g.visible&&a.pose!=='lie'&&!a.ride&&!(a.gy<-.1);if(!a.g.visible||a.ride)for(const m of rip[a.c])m.visible=false;a.sh.position.set(a.x,.09,a.z)}if(shade||an){gl.shadowMap.needsUpdate=true;shade=false}
   gl.render(sc,cam);for(const a of A)a.g.visible=a.P;if(dirty&&!an)dirty--;V.onframe?.()}
 export function start(){size();new ResizeObserver(size).observe(cv.parentElement);requestAnimationFrame(frame)}
 export function head(c){const a=A[c];if(!a.g.visible||!PL&&!a.ride&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x,a.y+(a.ride?0:a.gy||0)+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z).project(cam);return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}

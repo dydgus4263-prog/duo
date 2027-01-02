@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 전원주택: 방 세 개의 벽과 바닥, 문, 지붕 덮인 겉모습, 돌담과 대문, 뒷산
 // 땅의 가운데가 (0,0). 땅 좌표(칸)에서 x는 18, z는 13을 뺀다.
-import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=8';
+import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=9';
 const C=CORE,H=6,Q=Math.PI/2,WH=6.5;
 export const house=new T.Group,ext=new T.Group,around=new T.Group;
 const shells=[new T.Group,new T.Group,new T.Group,new T.Group],yardG=new T.Group;house.add(...shells,yardG);
@@ -94,7 +94,7 @@ export const tree=(b,x,z,s,i)=>{const c=TREE[env.s][i%4],dk=['#3f8057','#2c6a44'
 const grow=g=>{const q=solid(g[3]),m=g[0];m.children[0]?.geometry.dispose();m.clear();q.children[0].castShadow=false;m.add(q.children[0])};
 export const near=new T.Group,hills=new T.Group;around.add(near,hills);
 {const g=new T.Mesh(new T.CylinderGeometry(170,170,.2,48),gm);g.position.y=-.16;g.receiveShadow=true;hills.add(g);
-  const t=floorTex(2,true);t.repeat.set(26,1.3);const road=new T.Mesh(new T.PlaneGeometry(110,5),new T.MeshLambertMaterial({map:t}));road.rotation.x=-Q;road.position.set(0,-.045,19);road.receiveShadow=true;near.add(road);
+  const lc=document.createElement('canvas');lc.width=64;lc.height=256;{const x=lc.getContext('2d');x.fillStyle='#737080';x.fillRect(0,0,64,256);x.fillStyle='#fbf7ef';x.fillRect(0,8,64,6);x.fillRect(0,242,64,6);x.fillStyle='#ffd24a';x.fillRect(0,125,42,6)}const t=new T.CanvasTexture(lc);t.wrapS=T.RepeatWrapping;t.repeat.set(12,1);t.colorSpace=T.SRGBColorSpace;const road=new T.Mesh(new T.PlaneGeometry(110,11),new T.MeshLambertMaterial({map:t}));road.name='lane';road.rotation.x=-Q;road.position.set(0,-.045,21);road.receiveShadow=true;near.add(road);
   const put=(x,z,f)=>{const m=new T.Group;m.position.set(x,0,z);(Math.hypot(x,z)>60?hills:near).add(m);groups.push([m,x,z,f]);grow(groups[groups.length-1])};
   for(const [cx,cz,l] of [[-12,-19,[[-6,0,1.4],[-1,-2,1.8],[4,1,1.2]]],[10,-20,[[-5,1,1.3],[0,-1,1.9],[5,1,1.5],[9,-3,1.7]]],[-27,-5,[[0,-6,1.7],[-2,0,1.3],[1,6,1.5]]],[27,-4,[[0,-7,1.5],[3,-1,1.8],[0,5,1.25]]],[-28,24,[[0,0,1.3],[-4,3,1.6]]],[28,25,[[0,0,1.5],[5,2,1.3]]]])put(cx,cz,b=>l.forEach(([x,z,s],i)=>tree(b,x,z,s,i+Math.abs(cx))));
   for(let i=0;i<14;i++){const a=i/14*6.283+.1,r=86+(i%3)*9;put(Math.sin(a)*r,-10+Math.cos(a)*r,b=>{b.ball(0,-2,0,30+(i%4)*4,17+(i*5%7)*1.9,20,HILL[env.s][i%4]);b.ball(14,-2,6,18,11+(i%3)*2,15,HILL[env.s][(i+1)%4]);})}

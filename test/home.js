@@ -93,13 +93,17 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   // 말풍선은 10초 뒤에 사라진다
   const tags=p=>p.locator('#tags p').count();await act(A,'say',{x:'운전은 내가'});await w(900);assert.equal(await tags(A),1);assert.equal(await tags(B),1);await w(10500);assert.equal(await tags(A)+await tags(B),0);
   // 직접 운전: 누른 사람이 운전하고 상대 화면에도 같은 길이 지나간다
-  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});const R=p=>p.evaluate(()=>{const r=HOME.W.onRoad();return r&&{d:r.d,u:r.u,v:r.v,mine:r.mine}});
-  await act(A,'trip',{r:4,w:1});await same('출발');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await w(1500);let a=await R(A),c=await R(B);assert(a.mine&&!c.mine);assert(a.d<1,'밟기 전에는 서 있다');
-  await A.keyboard.down('w');await w(6000);a=await R(A);c=await R(B);assert(a.d>25,'차가 나아간다 '+a.d);assert(Math.abs(a.d-c.d)<25,`같은 길 ${a.d} ${c.d}`);await shot(A,27);await shot(B,28);
-  const u=a.u;await A.keyboard.down('a');await w(900);await A.keyboard.up('a');assert((await R(A)).u<u+.5,'왼쪽으로 꺾인다');await A.keyboard.up('w');await A.keyboard.down('s');await w(4000);assert((await R(A)).v<3,'멈춘다');await A.keyboard.up('s');
-  await A.evaluate(()=>{HOME.W.onRoad().d=1120});await A.keyboard.down('w');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.place()===4&&!HOME.W.onRoad()&&!HOME.W.busy(),null,{timeout:30000});await A.keyboard.up('w');await same('도착');
-  // 돌아오는 길은 바로 도착
-  await act(B,'trip',{r:0,w:1});await same('돌아가기');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());assert((await R(B)).mine);await B.click('#db [data-d=skip]');for(const p of [A,B])await p.waitForFunction(()=>!HOME.W.place()&&!HOME.W.busy());await same('집');
+  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});const R=p=>p.evaluate(()=>{const r=HOME.W.onRoad();return r&&{x:r.x,z:r.z,v:r.v,mine:r.mine,d:HOME.W.world.route(r.x,r.z,4).d}}),far=(a,c)=>Math.hypot(a.x-c.x,a.z-c.z);
+  await act(A,'trip',{r:4,w:1});await same('출발');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await w(1500);const a0=await R(A);let c=await R(B);assert(a0.mine&&!c.mine);assert(a0.v<1,'밟기 전에는 서 있다');
+  await A.keyboard.down('w');await w(5000);let a=await R(A);c=await R(B);assert(far(a,a0)>20,'차가 나아간다 '+far(a,a0));assert(far(a,c)<25,`같은 자리 ${far(a,c)}`);await shot(A,27);await shot(B,28);
+  await A.keyboard.up('w');await A.keyboard.down('s');await w(3500);assert((await R(A)).v<3,'멈춘다');await A.keyboard.up('s');
+  // 가까이 옮겨 놓고 k에 멈추면 그곳에 내린다. 가려던 곳이 아니어도 된다
+  const park=async(p,k)=>{await p.evaluate(k=>{const W=HOME.W,r=W.onRoad(),[x,z]=W.world.LOT[k].p,P=W.world.route(r.x,r.z,k).pts;r.x=x+(k?14:-9);r.z=z+(k?0:3.6);r.psi=k?-1.57:1.57;r.v=3},k);await p.waitForFunction(()=>!document.getElementById('dk').hidden||!HOME.W.onRoad(),null,{timeout:15000}).catch(()=>{});await p.evaluate(k=>{const r=HOME.W.onRoad();if(!r)return;const [x,z]=HOME.W.world.LOT[k].p;r.x=x+3;r.z=z+(k?0:3.6);r.v=0},k);await w(500);if(await p.evaluate(()=>!!HOME.W.onRoad()))await p.click('#dk',{timeout:5000}).catch(()=>{});for(const q of [A,B])await q.waitForFunction(k=>HOME.W.place()===k&&!HOME.W.onRoad()&&!HOME.W.busy(),k,{timeout:20000})};
+  await park(A,5);s=await same('계곡');assert.deepEqual(s.av.map(a=>a.r),[5,5],'세운 곳으로 바뀐다');await shot(A,29);
+  // 돌아오는 길: 이번엔 B가 몰고 집 앞까지 온다
+  await act(B,'trip',{r:0,w:1});await same('돌아가기');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());assert((await R(B)).mine);await w(1200);await park(B,0);s=await same('집 앞');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await shot(B,30);
+  // 바로 도착
+  await act(A,'trip',{r:6,w:1});await same('시장');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await A.click('#db [data-d=skip]');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.place()===6&&!HOME.W.busy(),null,{timeout:20000});await same('시장 도착');
   }
   console.log(PART,'errs',errs,'크기',(await st(A)).length);await b.close();if(errs.length)process.exit(1);
 })().catch(e=>{console.error(e,errs);process.exit(1)});

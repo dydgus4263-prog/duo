@@ -53,5 +53,5 @@ https://dydgus4263-prog.github.io/duo/
 - `home/sync.js`: 저장. 둘이 한판 방 링크(`?r=`)를 같이 쓰고, 방 번호를 SHA-256으로 바꾼 `rooms/<바꾼 번호>1`에 둔다. 0번에는 방을 하나씩 늘리던 첫 모양이 남아 있을 수 있고, 처음 열 때 `CORE.migrate`로 옮긴다. 데이터베이스 규칙은 그대로다. 저장 한 번은 6000자까지라 물건은 11글자로 줄인다(방마다 60개까지).
 - 집 잠금: 둘의 자리가 다 차면 모르는 기기는 바로 못 들어오고 `/a` 신호로 문을 두드린다(`SYNC.knock`). 안에 있는 기기가 허락하면 `allow`로 기기 번호가 들어간다. 화면에서 막는 것이고, 데이터베이스 규칙으로 막는 것은 아니다.
 - `home/three.js`: three.js 0.188.0에서 쓰는 것만 esbuild로 묶은 파일(MIT, `home/three-license.txt`).
-- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=11/?v=12/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
+- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=12/?v=13/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
 - 시험: `test/home.js` 맨 위 설명.

@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 전원주택: 방 세 개의 벽과 바닥, 문, 지붕 덮인 겉모습, 돌담과 대문, 뒷산
 // 땅의 가운데가 (0,0). 땅 좌표(칸)에서 x는 18, z는 13을 뺀다.
-import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=11';
+import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=12';
 const C=CORE,H=6,Q=Math.PI/2,WH=6.5;
 export const house=new T.Group,ext=new T.Group,around=new T.Group;
 const shells=[new T.Group,new T.Group,new T.Group,new T.Group],yardG=new T.Group;house.add(...shells,yardG);
@@ -43,7 +43,7 @@ function addDoor(x,z,ry,col,to,gate){const g=new T.Group;g.position.set(x,0,z);g
     const p=new T.Group;p.position.x=-.92;p.add(solid(b=>{b.box(.92,.04,0,1.82,4.9,.12,col,.03);for(const y of [.5,2.7])b.box(.92,y,0,1.3,1.7,.16,mix(col,'#ffffff',.14),.03);for(const s of [-1,1])b.ball(1.65,2.3,s*.13,.09,.09,.09,'#f2c14b')}));g.add(p);P.push([p,-1.45])}
   else for(const i of [-1,1]){const p=new T.Group;p.position.x=i*1.55;p.add(solid(b=>{for(let k=0;k<5;k++)b.box(-i*(.17+k*.3),.14,0,.25,1.75+(k%2)*.02,.09,'#b9794a',.02);for(const y of [.4,1.4])b.box(-i*.77,y,i<0?-.07:-.07,1.5,.13,.07,'#3b333d',.02)}));g.add(p);P.push([p,i*1.35])}
   const D={g,P,x,z,t:0,to,gate,hold:0};g.userData.door=D;doors.push(D)}
-addDoor(-6,-4,Q,'#d9a877',[[11,8],[12,8]]);addDoor(6,-4,Q,'#d9a877',[[23,8],[24,8]]);addDoor(0,-1,0,'#5a4038',[[17,11],[17,12]]);addDoor(0,13.95,0,'',null,true);
+addDoor(-6,-4,Q,'#d9a877',[[11,8],[12,8]]);addDoor(6,-4,Q,'#d9a877',[[23,8],[24,8]]);addDoor(0,-1,0,'#3f8f8a',[[17,11],[17,12]]);addDoor(0,13.95,0,'',null,true);
 export function swing(av,now,dt){let mv=false,sound=null;for(const d of doors){const n=d.hold>now||av.some(a=>a.g.visible&&a.path.length+(a.end?1:0)>0&&Math.hypot(a.x-d.x,a.z-d.z)<2.6)||av.some(a=>a.g.visible&&Math.hypot(a.x-d.x,a.z-d.z)<1.3),to=n?1:0;if(d.t!==to){if(d.t===0)sound='open';d.t=to?Math.min(1,d.t+dt*.0045):Math.max(0,d.t-dt*.003);if(d.t===0)sound='shut';for(const [p,a] of d.P)p.rotation.y=a*(1-(1-d.t)**2);mv=true}}return[mv,sound]}
 
 /* ---------- 마당 둘레: 마루, 디딤돌, 돌담 ---------- */
@@ -53,6 +53,8 @@ export function swing(av,now,dt){let mv=false,sound=null;for(const d of doors){c
   const ST=['#b7b1a8','#a39d96','#c9c1b3','#938f8c','#bfb4a2'];let n=3;const rnd=()=>(n=(n*16807)%2147483647)/2147483647;
   const row=(b,x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L;for(let y=0;y<3;y++){let p=y%2*.5;while(p<L-.3){const w=[.9,1.2,1.5][rnd()*3|0],q=Math.min(w,L-p);b.box(x0+ux*(p+q/2),y*.46-.02,z0+uz*(p+q/2),q-.05,.47,.72,ST[rnd()*5|0],.13,{y:-Math.atan2(uz,ux)});p+=w}}};
   const back=solid(b=>{row(b,-18.9,-1.2,-18.9,13.6);row(b,18.9,-1.2,18.9,13.6)}),front=solid(b=>{row(b,-19.2,13.95,-2,13.95);row(b,2,13.95,19.2,13.95);for(const i of [-1,1]){b.box(i*1.95,0,13.95,.75,1.75,.85,'#cfc8ba',.08);b.box(i*1.95,1.75,13.95,.34,.46,.34,'#ffe9a8',.04,{g:1});b.box(i*1.95,2.2,13.95,.5,.09,.5,'#3b333d',.03)}});yardG.add(back,front);
+  // 정문을 알아보기 쉽게: 문 위의 화환, 양쪽 등, 현관 매트
+  yardG.add(solid(b=>{b.box(0,.03,.35,2.3,.05,1.2,'#d9805a',.03);b.box(0,.06,.35,2,.03,.9,'#f2c9a0',.02);for(const i of [-1,1]){b.box(i*1.5,3.3,-.62,.3,.5,.28,'#3b333d',.04);b.box(i*1.5,3.36,-.6,.2,.38,.3,'#ffe9a8',.03,{g:1})}}));
   // 담 밖 수국과 덤불
   yardG.add(solid(b=>{for(const [x,z,k] of [[-4.4,15.1,1],[-6.2,15,0],[-15,15.1,1],[-17.4,15,0],[5.2,15.1,0],[11,15,1],[16.6,15.1,0],[-20,10,0],[-20.1,4,1],[20.1,8,0],[20,1,1]]){for(let i=0;i<5;i++)b.ball(x+Math.cos(i*1.26)*.5,.42+(i%2)*.18,z+Math.sin(i*1.26)*.35,.5,.42,.45,i%2?'#6fae66':'#5b9a58');if(k)for(let i=0;i<7;i++)b.ball(x+Math.cos(i*2.4)*.55,.85+(i%3)*.12,z+Math.sin(i*2.4)*.42,.21,.19,.21,['#fdfdf4','#cfe0ff','#f7d3e2'][i%3])}}));
 }

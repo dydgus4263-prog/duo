@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=11';
-import * as HS from './house.js?v=11';
-import * as SK from './sky.js?v=11';
-import * as TR from './trip.js?v=11';
-import * as RD from './world.js?v=11';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=12';
+import * as HS from './house.js?v=12';
+import * as SK from './sky.js?v=12';
+import * as TR from './trip.js?v=12';
+import * as RD from './world.js?v=12';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -202,7 +202,7 @@ function camera(a=W/HH,d=D*V.z){if(road)return roadCam(a);aimAt(a,d);if(a===W/HH
   const was=V.cutK;if(HS.cut(cam.position,V.focus)||V.cutK!==S.it.length){V.cutK=S.it.length;shade=true}HS.scenery(cam.position);for(const m of map.values())if(C.K(m.o.i)==='w')m.g.visible=HS.up(m.o.r,m.o.d)&&HS.R.t<.5}
 // 방을 고르면 카메라가 그쪽으로 날아간다
 // 시점 고정: 정해 둔 방향에서만 본다. 한 손가락으로 끌면 돌지 않고 옆으로 움직인다 [방향, 높이]
-const LOCK={top:[0,1.5],front:[0,.38],side:[.42,.8]};export const lock=k=>{V.lock=LOCK[k]?k:'';if(V.lock){V.az=LOCK[k][0];V.fol=null;V.hold=null}focus(PL||V.focus,0,V.lock?LOCK[k][1]:EL());auto()};
+const LOCK={fix:[0,.6],top:[0,1.5],front:[0,.38],side:[.42,.8]};export const lock=k=>{V.lock=LOCK[k]?k:'';if(V.lock){V.az=LOCK[k][0];V.fol=null;V.hold=null}focus(PL||V.focus,0,V.lock?LOCK[k][1]:EL());auto()};
 export function focus(f,now,el=V.el){if(V.lock)el=LOCK[V.lock][1];const p={x:look.x,z:look.z,d:D*V.z},e0=V.el;V.fol=null;V.focus=f;V.el=el;const [x,z]=f<0?[0,.5]:f>3?[0,.5]:ctr(f);const c=[look.x,look.z];look.set(x,f<0?1:1.5,z);const d=fitD();V.z=1;D=d;if(!now)tw={t:0,x0:p.x,z0:p.z,d0:p.d,x,z,d,e0,e:el};if(!now)V.el=e0;if(tw)look.set(c[0],look.y,c[1]);if(S)lights();redraw()}
 function fly(dt){if(!tw)return false;tw.t=Math.min(1,tw.t+dt/520);const k=1-(1-tw.t)**3;look.x=tw.x0+(tw.x-tw.x0)*k;look.z=tw.z0+(tw.z-tw.z0)*k;V.z=(tw.d0+(tw.d-tw.d0)*k)/D;if(tw.e!==undefined)V.el=tw.e0+(tw.e-tw.e0)*k;if(tw.t===1){V.z=1;tw=null}return true}
 function frame(t){

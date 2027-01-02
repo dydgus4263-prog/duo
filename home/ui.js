@@ -1,8 +1,8 @@
 // 우리 집 꾸미기의 화면과 조작
-import * as W from './view.js?v=11';
-import {wallTex,floorTex} from './models.js?v=11';
-import RAD from './radio.js?v=11';
-import play from './play.js?v=11';
+import * as W from './view.js?v=12';
+import {wallTex,floorTex} from './models.js?v=12';
+import RAD from './radio.js?v=12';
+import play from './play.js?v=12';
 const C=CORE,S=SYNC,V=W.V,$=i=>document.getElementById(i),ls=S.ls,IT=C.ITEMS,N=C.N;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const bat=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:/[013678lmnr]$/i.test(w)?1:0};
@@ -107,9 +107,9 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;const
 function setMode(m){if(m==='edit'&&(W.place()||W.busy()))return;mode=m;V.mv=null;W.free();if(m==='edit'&&V.fol)W.focus(V.focus);V.edit=m==='edit';sel=null;V.hide='';W.ghost(null);W.peer('');cat='';W.sync(S.view);bar();draw();vmenu(0);$('cam0').innerHTML=ic(m==='edit'?I.eye:I.view);if(m==='edit')say('물건을 누르고 끌면 옮겨요. 방과 마당 사이로도 옮길 수 있어요.');else{say('')}edge()}
 const edge=()=>{const e=mode==='edit';$('lamp').hidden=e||V.focus===3;$('cam0').setAttribute('aria-label',e?'되돌리기':'시점 고르기')};
 // 시점: 휴대폰에서는 처음부터 고정해 두어 화면이 저절로 돌아가지 않는다
-const VW=[['side','비스듬히 고정'],['top','위에서 고정'],['front','정면에서 고정'],['free','자유롭게 돌리기']];let vw=ls.get('home:view')||(matchMedia('(pointer:coarse)').matches?'side':'free');V.lock=vw==='free'?'':vw;
+const VW=[['fix','기본 시점'],['side','비스듬히 고정'],['top','위에서 고정'],['front','정면에서 고정'],['free','자유롭게 돌리기']];let vw=ls.get('home:view2')||'fix';V.lock=vw==='free'?'':vw;
 const vmenu=on=>{$('vm').hidden=!on;if(on)put($('vm'),VW.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===vw}">${n}</button>`).join('')+`<button data-v="reset">처음 위치로</button><p>${vw==='free'?'한 손가락으로 끌면 돌아가요.':'끌면 옆으로 움직이고, 두 손가락으로 크기를 바꿔요.'}</p>`)};
-$('vm').onclick=e=>{const k=e.target.closest('button')?.dataset.v;if(!k)return;beep(600);if(k==='reset')W.resetCam();else{vw=k;ls.set('home:view',k);W.lock(k)}vmenu(0);draw()};
+$('vm').onclick=e=>{const k=e.target.closest('button')?.dataset.v;if(!k)return;beep(600);if(k==='reset')W.resetCam();else{vw=k;ls.set('home:view2',k);W.lock(k)}vmenu(0);draw()};
 $('cam0').onclick=()=>{if(mode==='live')return vmenu($('vm').hidden);const f=undo.pop();if(!f)return toast('되돌릴 것이 없어요.');const r=f();sel=null;V.hide='';toast(r&&!r.ok?'이제는 되돌릴 수 없어요.':'되돌렸어요.');W.sync(S.view);W.peer('');bar()};
 $('lamp').onclick=()=>{S.act('lamp',{r:V.focus,v:lit()?0:1});beep(900)};
 $('roof').onclick=()=>{const on=!W.roofOn();W.roof(on);beep(on?300:520,.2,'sine',.2);draw()};

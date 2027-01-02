@@ -1,5 +1,5 @@
 // 우리 집 꾸미기의 놀거리 화면: 장보기, 요리, 밥 먹기. 규칙은 core.js, 입체 무대는 stage.js
-import * as ST from './stage.js?v=11';
+import * as ST from './stage.js?v=12';
 export default function(X){
 const {S,W,C,$,toast,beep,tune,thud,J,un,nim,live,hearts,sheet,put,coin,esc,close}=X,o=()=>1-S.seat,stars=n=>`<i class="sr">${'★'.repeat(n)}<u>${'★'.repeat(3-n)}</u></i>`,ic=(k,i)=>`<img src="${ST.icon(k,i)}" alt="">`;
 let kind='',arg=0,G=null,raf=0,ps=0;const here=()=>S.view.u[o()].d.length&&live(o())&&(S.view.av[o()].r>3?S.view.av[o()].r:0)===W.place();

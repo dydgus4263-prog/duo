@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 길: 집과 근교 세 곳이 한 섬 위에 있다. 둥근 길 하나와 그곳으로 들어가는 갈래 셋. 좌표는 집의 좌표와 같다(집이 0,0)
-import {T,B,LIT,GLOW,mix,env,phase} from './models.js?v=11';
-import {TREE} from './house.js?v=11';
+import {T,B,LIT,GLOW,mix,env,phase} from './models.js?v=12';
+import {TREE} from './house.js?v=12';
 const Q=Math.PI/2,WD='#c98f5c',DW='#94643f',WH='#fbf7ef',INK='#3b333d';
 export const root=new T.Group;root.visible=false;
 const LOW=new T.SphereGeometry(1,8,6).toNonIndexed(),CH=60,CL=5,SEE=235;

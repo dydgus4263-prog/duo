@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 가까이 보는 화면: 시장 가게, 부엌, 밥상, 불판, 낚시터, 모래성. 집과 따로 된 작은 무대를 같은 캔버스에 그린다
-import {T,B,LIT,buddy,mix,env,phase} from './models.js?v=11';
-import {solid,food,dish,meat,brown,fish,piece,FC,FI} from './kit.js?v=11';
+import {T,B,LIT,buddy,mix,env,phase} from './models.js?v=12';
+import {solid,food,dish,meat,brown,fish,piece,FC,FI} from './kit.js?v=12';
 const C=CORE,Q=Math.PI/2,WH='#fbf7ef',WD='#c98f5c',DW='#94643f',INK='#3b333d',RD='#d2455a',lerp=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const sc=new T.Scene,cam=new T.PerspectiveCamera(30,1,.3,260),hemi=new T.HemisphereLight('#fff','#e8cfc0',1.9),sun=new T.DirectionalLight('#fff',2);sc.background=new T.Color('#fff');sun.position.set(-7,13,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:40});sun.shadow.bias=-.0008;sun.shadow.normalBias=.04;sun.shadow.radius=3;sc.add(hemi,sun,sun.target);
 let cur=null,W=1,H=1,PB=0;export const on=()=>!!cur,now=()=>cur;

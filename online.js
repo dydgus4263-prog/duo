@@ -4,7 +4,7 @@
 //   rooms/<방>0/s,   rooms/<방>1/s   : 그 사람이 보내는 우편함 (n이 1씩 늘 때만 저장됨)
 // 두 사람이 만나면 WebRTC로 직접 잇고, 직접 이어지지 않으면 우편함으로 입력을 주고받는다.
 window.ONLINE=(()=>{
-  const V=5,DB=(window.DUO_DB||'').replace(/\/+$/,''),BEAT=15000,STALE=45000;
+  const V=6,DB=(window.DUO_DB||'').replace(/\/+$/,''),BEAT=15000,STALE=45000;
   const now=()=>performance.now(),wait=ms=>new Promise(r=>setTimeout(r,ms));
   const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('');
   const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};

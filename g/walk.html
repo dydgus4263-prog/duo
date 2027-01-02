@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="walk" data-kit>
+<head>
+<meta charset="utf-8">
+<title>조심조심 산책</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../app.css?v=10"><link rel="stylesheet" href="../online.css?v=10"><link rel="stylesheet" href="../kit.css?v=10">
+<script src="../net.js?v=10"></script>
+<script src="../app.js?v=10"></script>
+<style>
+:root{--bg:#cfe9ff}
+#wrap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:8px;--s:min(calc((100cqh - 130px)*.75),calc(100cqw - 20px),480px)}
+#ms{margin:0;text-align:center;font-size:clamp(17px,4.6cqmin,23px);line-height:1.25;min-height:2.5em;max-width:calc(100cqw - 20px);display:grid;place-items:center}
+#bd{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:var(--s);padding:5px;background:var(--ink);border-radius:18px}
+#bd button{position:relative;min-height:0;aspect-ratio:1;border:0;padding:0;border-radius:18%;background:#a5d97f;display:grid;place-items:center;font-size:calc(var(--s)*.095);line-height:1}
+#bd button:nth-child(-n+6){background:#ffe08a}#bd .mi{background:#e9c9a0!important}#bd .op{background:#b98a5a!important}#bd .go{box-shadow:inset 0 0 0 4px #fff}#bd .me{background:#fff!important}#bd .fl::after{content:"🚩";position:absolute;right:0;top:0;font-size:.62em}
+#bt{display:flex;gap:8px}#bt button{height:50px;border:4px solid var(--ink);border-radius:14px;background:#fff;padding:0 16px;font-size:18px}#bt [aria-pressed=true]{background:var(--y)}#bt button:disabled{opacity:.45}
+@media(orientation:landscape){#wrap{--s:min(calc((100cqh - 24px)*.75),50cqw,480px);grid-template-columns:auto minmax(0,300px);column-gap:22px}#bd{grid-row:1/3}#ms{align-self:end}#bt{align-self:start;flex-wrap:wrap;justify-content:center}}
+</style>
+</head>
+<body>
+<header><h1>조심조심 산책</h1><span id="st"></span><button id="snd">소리 켬</button></header>
+<main>
+<div id="wrap"><p id="ms" role="status"></p><div id="bd"></div><div id="bt"><button id="fg"></button><button id="wt">잠깐만!</button></div></div>
+<div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
+</main>
+<script src="../kit.js?v=10"></script>
+<script>
+{
+const {$,act,acts,beep,box,names,on,seat}=KIT,W=6,H=8,LV=6;
+// mi[c]: c의 화면에만 보이는 똥. 한 기기에서는 처음 몇 초만 모두 보여 준다
+const S={ph:'menu',lv:0,hp:3,pos:45,mi:[[],[]],op:[],fl:[],left:[3,3],turn:0,t:0,say:''};let flag=false;
+const near=i=>[i%W?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W].filter(x=>x>=0&&x<W*H);
+function make(){const st=(H-1)*W+2+(Math.random()*2|0),k=4+S.lv;let all;
+  for(;;){all=KIT.shuffle(Array.from({length:W*(H-1)},(_,i)=>i+W).filter(i=>i!==st)).slice(0,k*2);const seen=new Set([st]),q=[st];let d=new Map([[st,0]]),best=99;while(q.length){const x=q.shift();if(x<W){best=Math.min(best,d.get(x));continue}for(const y of near(x))if(!seen.has(y)&&!all.includes(y)){seen.add(y);d.set(y,d.get(x)+1);q.push(y)}}if(best<99&&(S.lv<2||best>H-1||Math.random()<.1))break}
+  S.mi=[all.slice(0,k),all.slice(k)];S.pos=S.st=st;S.op=[];S.fl=[];S.left=[3,3];S.say='';S.t=on?0:45+S.lv*5}
+acts.go=()=>{if(S.ph==='menu'||S.ph==='end'){S.lv=0;S.hp=3;S.turn=S.ph==='end'?1-S.turn:0}else if(S.ph!=='clear')return;make();S.ph='play';beep(500,900,.15);ui()};
+acts.move=(i,who)=>{
+  if(S.ph!=='play'||S.t||!near(S.pos).includes(i)||(on&&who!==S.turn))return;const n=names();
+  if(S.mi[0].includes(i)||S.mi[1].includes(i)){S.hp--;if(!S.op.includes(i))S.op.push(i);S.pos=S.st;S.say=`으악, 밟았어요! 처음부터 다시 걸어요.`;beep(260,70,.45,'sawtooth',.16);if(S.hp<=0){S.ph='end';APP.coop(S.lv)}else if(!on)S.t=20}
+  else{S.pos=i;S.say='';beep(420,560,.08);if(i<W){S.lv++;beep(600,1500,.35);if(S.lv>=LV){S.ph='end';APP.coop(S.lv)}else S.ph='clear'}}
+  S.turn=1-S.turn;ui()};
+acts.flag=(i,who)=>{if(S.ph!=='play'||!on||!Number.isInteger(i)||i<0||i>=W*H||!S.left[who]||S.fl.includes(i))return;S.fl.push(i);S.left[who]--;S.say=names()[who]+': 깃발 꽂은 데 조심!';beep(900,700,.12);ui()};
+acts.wait=(d,who)=>{if(S.ph==='play'&&on){S.say=names()[who]+': 잠깐만! 내 말 듣고 가요.';beep(900,900,.1,'square',.1);ui()}};
+setInterval(()=>{if(S.ph==='play'&&S.t&&--S.t%10===0)ui()},100);
+for(let i=0;i<W*H;i++){const e=document.createElement('button');e.onclick=()=>{e.blur();if(flag){act('flag',i);flag=false;ui()}else if(!on||S.turn===seat)act('move',i)};$('bd').append(e)}
+$('fg').onclick=()=>{flag=!flag;ui()};$('wt').onclick=()=>act('wait');
+function ui(){
+  const n=names(),play=S.ph==='play',my=!on||S.turn===seat;if(on&&!S.left[seat])flag=false;
+  $('st').textContent=S.ph==='menu'?'':`${Math.min(LV,S.lv+(play?1:0))}/${LV}, `+'♥'.repeat(Math.max(0,S.hp));
+  [...$('bd').children].forEach((e,i)=>{const open=S.op.includes(i),see=S.ph!=='menu'&&(S.ph!=='play'||(on?S.mi[seat].includes(i):S.t>0))&&(S.mi[0].includes(i)||S.mi[1].includes(i)),me=i===S.pos&&S.ph!=='menu';
+    e.className=(me?'me ':'')+(open?'op ':see?'mi ':'')+(S.fl.includes(i)?'fl ':'')+(play&&!S.t&&my&&!flag&&near(S.pos).includes(i)?'go':'');e.textContent=me?'🐕':open||see?'💩':i<W?'🏡':'';e.setAttribute('aria-label',`${(i/W|0)+1}줄 ${i%W+1}칸${me?', 강아지':open||see?', 똥':''}`)});
+  $('bt').hidden=!on||!play;$('fg').textContent=flag?'칸을 누르세요':`깃발 꽂기 ${S.left[seat]}`;$('fg').setAttribute('aria-pressed',flag);$('fg').disabled=!S.left[seat];
+  $('ms').textContent=!play?'':S.t?`잘 외워 두세요! ${Math.ceil(S.t/10)}초`:(S.say?S.say+' ':'')+(on?(my?'내 차례! 한 칸 걸어요.':`${n[S.turn]}님 차례. 내게 보이는 똥을 알려 주세요.`):`${n[S.turn]}님 차례! 한 칸 걸어요.`);
+  if(S.ph==='menu')box('조심조심 산책',on?'강아지를 집까지 데려가요. 번갈아 한 칸씩 걷는데, 길에 있는 똥은 둘에게 절반씩 다르게 보여요. 말이나 깃발로 서로 알려 주세요!':'강아지를 집까지 데려가요. 똥 자리를 둘이 나눠 외운 다음 번갈아 한 칸씩 걸어요. 세 번 밟으면 끝!','시작');
+  else if(S.ph==='clear')box('집에 도착!',`${S.lv}단계 성공. 다음 길은 똥이 더 많아요.`,'다음 길');
+  else if(S.ph==='end')box(S.lv>=LV?'산책 왕!':`${S.lv}단계까지 성공!`,S.lv>=LV?'여섯 길을 모두 지났어요.':'신발부터 닦고 다시 가 볼까요?','한 번 더');
+  else $('box').hidden=true}
+KIT.start(S,ui);
+}
+</script>
+</body>
+</html>

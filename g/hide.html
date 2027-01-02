@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="hide" data-kit>
+<head>
+<meta charset="utf-8">
+<title>동물 숨바꼭질</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../app.css?v=9"><link rel="stylesheet" href="../online.css?v=9"><link rel="stylesheet" href="../kit.css?v=9">
+<script src="../net.js?v=9"></script>
+<script src="../app.js?v=9"></script>
+<style>
+:root{--bg:#a9dcef}
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
+#pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;width:100%;margin:auto}
+#pl div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:4px solid var(--ink);border-radius:16px;color:#fff;padding:4px 14px;font-size:clamp(17px,4cqh,24px);opacity:.5;white-space:nowrap;overflow:hidden}
+#pl div:first-child{background:var(--p0)}#pl div:last-child{background:var(--p1)}#pl div.on{opacity:1;box-shadow:0 0 0 4px var(--y)}#pl b{font-weight:400;font-size:1.25em}#pl span{overflow:hidden;text-overflow:ellipsis}
+
+#ar{display:grid;place-content:center;place-items:center;gap:8px;min-height:0;--s:min(96cqw,calc((100cqh - 200px)/1.5),440px)}
+#ms{margin:0;text-align:center;font-size:clamp(17px,4.4cqmin,22px);line-height:1.25;min-height:1.25em}
+.bd{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:5px;background:var(--ink);border-radius:16px}
+#en{width:var(--s)}#me{width:calc(var(--s)*.5)}#me.big{width:var(--s)}
+.bd button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:18%;background:#8fd07a;display:grid;place-items:center;font-size:calc(var(--s)*.085);line-height:1}
+#me:not(.big) button{font-size:calc(var(--s)*.05);pointer-events:none}
+.bd .an{background:#fff3c9}.bd .sel{background:#ffd931}.bd .miss{background:#c9b18c}.bd .miss::after{content:"";width:26%;aspect-ratio:1;border-radius:50%;background:#7d6645}
+.bd .hit{background:#ff9fb4}.bd .all{background:#ff6f8f}.bd .last{box-shadow:0 0 0 3px #fff}
+#bt{display:flex;gap:8px}#bt button{height:50px;border:4px solid var(--ink);border-radius:14px;background:#fff;padding:0 18px;font-size:18px}#bt #rd{background:var(--y)}
+#sm{display:grid;justify-items:center;gap:4px;font-size:16px}
+@media(orientation:landscape){#ar{--s:min(calc(100cqh - 120px),56cqw,520px);grid-template-columns:auto auto;column-gap:20px}#ms{grid-column:1/-1}#bt{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><h1>동물 숨바꼭질</h1><span id="st"></span><button id="snd">소리 켬</button></header>
+<main>
+<div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="ar"><p id="ms" role="status"></p><div id="en" class="bd"></div><div id="sm"><span id="ml"></span><div id="me" class="bd"></div></div><div id="bt"><button id="mix">다시 섞기</button><button id="rd">다 숨겼어요</button></div></div></div>
+<div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
+</main>
+<script src="../kit.js?v=9"></script>
+<script>
+{
+const {$,act,acts,beep,box,names,on,seat}=KIT;
+const bar=(sub,turn,play)=>{const n=names();[...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',play&&turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=sub[c]});$('st').textContent=!play?'':on?(turn===seat?'내 차례':'상대 차례'):n[turn]+' 차례'};
+
+const LEN=[4,3,2],AN=['🦒','🐊','🐢'],AL=['기린','악어','거북이'],TOT=9;
+// hid[c]: c가 숨긴 동물들의 칸. shot[c]: c의 정원에서 찾아본 칸
+const S={ph:'menu',hid:[null,null],shot:[[],[]],turn:0,first:0,win:[0,0],last:-1,say:''};
+const cells=p=>Array.from({length:LEN[p.k]},(_,i)=>p.v?p.a+i*6:p.a+i),fits=(p,o)=>{const x=p.a%6,y=p.a/6|0;if(p.a<0||(p.v?y+LEN[p.k]>6:x+LEN[p.k]>6))return false;const q=o.flatMap(cells);return cells(p).every(c=>!q.includes(c))};
+// 숨기는 동안은 내 화면에서만 정하고, 다 숨겼을 때 한 번 보낸다
+const r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;let mine=[],sel=-1,who0=-1;
+const mix=()=>{mine=[];for(let k=0;k<3;k++){let p;do p={k,v:r(2),a:r(36)};while(!fits(p,mine));mine.push(p)}sel=-1};
+const ok=d=>Array.isArray(d)&&d.length===3&&d.every((p,k)=>p&&p.k===k&&(p.v===0||p.v===1)&&Number.isInteger(p.a)&&p.a<36&&fits(p,d.slice(0,k)));
+acts.go=()=>{if(S.ph!=='menu'&&S.ph!=='end')return;if(S.ph==='end')S.first=1-S.first;APP.clear();S.hid=[null,null];S.shot=[[],[]];S.last=-1;S.say='';S.turn=S.first;S.ph='hide';who0=-1;beep(500,900,.15);ui()};
+const now=()=>on?seat:S.hid[0]?1:0;
+acts.put=(d,who)=>{const c=on?who:S.hid[0]?1:0;if(S.ph!=='hide'||S.hid[c]||!ok(d))return;S.hid[c]=d.map(p=>({k:p.k,v:p.v,a:p.a}));beep(600,1000,.15);if(S.hid[0]&&S.hid[1])S.ph='play';ui()};
+acts.look=(i,who)=>{
+  if(S.ph!=='play'||!Number.isInteger(i)||i<0||i>35||(on&&who!==S.turn))return;const e=1-S.turn,s=S.shot[e];if(s.includes(i))return;s.push(i);S.last=i;
+  const p=S.hid[e].find(p=>cells(p).includes(i)),n=names();
+  if(p){const all=cells(p).every(c=>s.includes(c));S.say=all?`${n[S.turn]}: ${AL[p.k]}를 다 찾았어요! 한 번 더!`:`${n[S.turn]}: 뭔가 찾았어요! 한 번 더!`;all?beep(600,1600,.3):beep(600,1000,.15);
+    if(S.hid[e].flatMap(cells).every(c=>s.includes(c))){S.ph='end';S.win[S.turn]++;APP.result(S.turn)}}
+  else{S.say=`${n[S.turn]}: 아무도 없었어요.`;beep(300,180,.15);S.turn=e}
+  ui()};
+const mk=(id,f)=>{for(let i=0;i<36;i++){const e=document.createElement('button');e.onclick=()=>{e.blur();f(i)};$(id).append(e)}};
+mk('en',i=>{if(!on||S.turn===seat)act('look',i)});
+mk('me',i=>{if(S.ph!=='hide')return;const k=mine.findIndex(p=>cells(p).includes(i));
+  if(k>=0){if(k===sel){const p=mine[k],o=mine.filter((_,j)=>j!==k);for(let a=0;a<LEN[k];a++){const q={k,v:1-p.v,a:p.v?i-a:i-a*6};if((p.v?i%6>=a:true)&&fits(q,o)){mine[k]=q;break}}}else sel=k}
+  else if(sel>=0){const p=mine[sel],o=mine.filter((_,j)=>j!==sel);for(let a=0;a<LEN[sel];a++){const q={k:sel,v:p.v,a:p.v?i-a*6:i-a};if((p.v||i%6>=a)&&fits(q,o)){mine[sel]=q;break}}}ui()});
+$('mix').onclick=()=>{mix();ui()};$('rd').onclick=()=>{act('put',mine)};
+function paint(id,c,show){ // c의 정원을 그린다
+  const s=S.shot[c],h=S.hid[c]||[];[...$(id).children].forEach((e,i)=>{const p=h.find(p=>cells(p).includes(i)),hit=s.includes(i),all=p&&cells(p).every(x=>s.includes(x));
+    e.className=(hit?p?all?'hit all':'hit':'miss':show&&p?'an':'')+(i===S.last&&c!==S.lc&&hit&&s[s.length-1]===i?' last':'');e.textContent=p&&(show||all)?AN[p.k]:hit&&p?'🐾':'';e.setAttribute('aria-label',`${(i/6|0)+1}줄 ${i%6+1}칸${hit?p?', 찾음':', 없음':''}`)})}
+function ui(){
+  const n=names(),hide=S.ph==='hide',play=S.ph==='play'||S.ph==='end',c=now();
+  bar([0,1].map(c=>S.hid[1-c]&&play?`${S.hid[1-c].flatMap(cells).filter(x=>S.shot[1-c].includes(x)).length}/${TOT}`:S.win[c]+'승'),S.turn,S.ph==='play');
+  if(hide&&who0!==c){who0=c;mix()}
+  const wait=hide&&!!S.hid[c];$('bt').hidden=!hide||wait;$('en').hidden=!play;$('me').classList.toggle('big',hide||S.ph==='menu');$('sm').hidden=play&&!on;$('ml').hidden=!play;$('ml').textContent='내 정원';
+  if(hide){$('ms').textContent=wait?`다 숨겼어요. ${n[1-c]}님을 기다리는 중이에요.`:(on?'':`${n[c]}님 차례! ${n[1-c]}님은 눈을 돌려 주세요. `)+'동물을 누르고 옮길 칸을 눌러요. 한 번 더 누르면 돌아가요.';
+    [...$('me').children].forEach((e,i)=>{const p=(wait?S.hid[c]:mine).find(p=>cells(p).includes(i));e.className=p?(p.k===sel&&!wait?'sel':'an'):'';e.textContent=p?AN[p.k]:'';e.setAttribute('aria-label',`${(i/6|0)+1}줄 ${i%6+1}칸${p?', '+AL[p.k]:''}`)})}
+  if(play){const t=on?1-seat:S.ph==='end'?1-S.turn:1-S.turn;paint('en',t,S.ph==='end');if(on)paint('me',seat,true);
+    $('ms').textContent=(S.say?S.say+' ':'')+(S.ph==='end'?'':on?(S.turn===seat?`${n[1-seat]}님 정원을 눌러 찾아보세요.`:''):`${n[S.turn]}님이 ${n[1-S.turn]}님 정원을 찾아요.`)}
+  if(!hide&&!play){$('ms').textContent='';[...$('me').children].forEach(e=>{e.className='';e.textContent=''})}
+  if(S.ph==='menu')box('동물 숨바꼭질','내 정원에 기린, 악어, 거북이를 숨기고 번갈아 상대 정원을 한 칸씩 찾아봐요. 찾으면 한 번 더! 모두 먼저 찾으면 이겨요.','시작');
+  else if(S.ph==='end')box(n[S.turn]+' 승리!','숨은 동물을 모두 찾았어요.','다음 판');
+  else $('box').hidden=true}
+KIT.start(S,ui);
+}
+</script>
+</body>
+</html>

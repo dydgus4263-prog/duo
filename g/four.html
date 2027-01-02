@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="four" data-kit>
+<head>
+<meta charset="utf-8">
+<title>네 개 잇기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../app.css?v=9"><link rel="stylesheet" href="../online.css?v=9"><link rel="stylesheet" href="../kit.css?v=9">
+<script src="../net.js?v=9"></script>
+<script src="../app.js?v=9"></script>
+<style>
+:root{--bg:#ffc9a8}
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
+#pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;width:100%;margin:auto}
+#pl div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:4px solid var(--ink);border-radius:16px;color:#fff;padding:4px 14px;font-size:clamp(17px,4cqh,24px);opacity:.5;white-space:nowrap;overflow:hidden}
+#pl div:first-child{background:var(--p0)}#pl div:last-child{background:var(--p1)}#pl div.on{opacity:1;box-shadow:0 0 0 4px var(--y)}#pl b{font-weight:400;font-size:1.25em}#pl span{overflow:hidden;text-overflow:ellipsis}
+
+#bd{display:grid;grid-template-columns:repeat(7,1fr);width:min(100%,calc((100cqh - 90px)*7/6));margin:auto;background:#3f58c9;border:5px solid var(--ink);border-radius:clamp(14px,4cqmin,28px);padding:1.2cqmin;overflow:hidden}
+#bd button{aspect-ratio:1;border:0;background:none;padding:7%}#bd button:hover{background:#ffffff22}
+#bd i{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#24337f;font-style:normal;box-shadow:inset 0 0 0 3px var(--ink)}
+#bd i b{position:absolute;inset:0;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-size:clamp(20px,7.4cqmin,46px);line-height:1;font-weight:400}
+#bd .w0 b{background:#ff8ba6}#bd .w1 b{background:#ffd23f}#bd .new b{animation:dr .38s cubic-bezier(.5,0,.9,.6)}#bd .last b{outline:4px solid #fff;outline-offset:-7px}
+#bd .win b{animation:wn .5s infinite alternate;outline:5px solid #fff;outline-offset:-6px}
+@keyframes dr{from{transform:translateY(var(--f))}}@keyframes wn{to{transform:scale(1.12)}}
+</style>
+</head>
+<body>
+<header><h1>네 개 잇기</h1><span id="st"></span><button id="snd">소리 켬</button></header>
+<main>
+<div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="bd"></div></div>
+<div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
+</main>
+<script src="../kit.js?v=9"></script>
+<script>
+{
+const {$,act,acts,beep,box,names,on,seat}=KIT;
+const bar=(sub,turn,play)=>{const n=names();[...$('pl').children].forEach((e,c)=>{e.classList.toggle('on',play&&turn===c);e.firstChild.textContent=n[c];e.lastChild.textContent=sub[c]});$('st').textContent=!play?'':on?(turn===seat?'내 차례':'상대 차례'):n[turn]+' 차례'};
+
+const S={ph:'menu',bd:Array(42).fill(null),turn:0,first:0,win:[0,0],last:-1,line:[],n:0};
+const at=(c,r)=>c>=0&&c<7&&r>=0&&r<6?S.bd[r*7+c]:null;
+function four(c,r,w){for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const l=[r*7+c];for(const s of [1,-1])for(let k=1;at(c+dx*k*s,r+dy*k*s)===w;k++)l.push((r+dy*k*s)*7+c+dx*k*s);if(l.length>3)return l}return[]}
+acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();S.bd=Array(42).fill(null);S.turn=S.first;S.last=-1;S.line=[];S.n=0;S.ph='play';beep(500,900,.15);ui()};
+acts.put=(c,who)=>{
+  if(S.ph!=='play'||!Number.isInteger(c)||c<0||c>6||(on&&who!==S.turn))return;
+  let r=5;while(r>=0&&at(c,r)!==null)r--;if(r<0)return;
+  S.bd[r*7+c]=S.turn;S.last=r*7+c;S.n++;S.line=four(c,r,S.turn);beep(700,240,.16);
+  if(S.line.length){S.ph='end';S.win[S.turn]++;APP.result(S.turn);beep(600,1400,.4)}else if(S.n===42){S.ph='end';APP.result(2)}else S.turn=1-S.turn;
+  ui()};
+for(let i=0;i<42;i++){const e=document.createElement('button');e.innerHTML='<i></i>';e.tabIndex=i<7?0:-1;e.onclick=()=>{e.blur();if(!on||S.turn===seat)act('put',i%7)};$('bd').append(e)}
+let seen=S.last;
+function ui(){
+  const n=names();bar(S.win.map(x=>x+'승'),S.turn,S.ph==='play');
+  [...$('bd').children].forEach((e,i)=>{const o=S.bd[i],q=e.firstChild;q.className=(o===null?'':'w'+o)+(i===S.last&&S.ph==='play'?' last':'')+(i===S.last&&seen!==i?' new':'')+(S.line.includes(i)?' win':'');
+    q.innerHTML=o===null?'':`<b style="--f:-${(Math.floor(i/7)+1)*115}%">${o?'🐻':'🐰'}</b>`;e.setAttribute('aria-label',`${i%7+1}번째 줄${o===null?'':', '+n[o]}`)});seen=S.last;
+  $('box').style.top=S.ph==='end'?'auto':'50%';$('box').style.bottom=S.ph==='end'?'8px':'auto';$('box').style.transform=S.ph==='end'?'none':'';
+  if(S.ph==='menu')box('네 개 잇기','줄을 누르면 말이 아래로 떨어져요. 가로, 세로, 대각선 어디든 내 말 네 개를 먼저 이으면 이겨요.','시작');
+  else if(S.ph==='end')box(S.line.length?n[S.turn]+' 승리!':'비겼어요!',S.line.length?'네 개를 이었어요.':'판이 꽉 찼어요.','다음 판');
+  else $('box').hidden=true}
+KIT.start(S,ui);
+}
+</script>
+</body>
+</html>

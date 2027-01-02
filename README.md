@@ -21,3 +21,13 @@ https://dydgus4263-prog.github.io/duo/
 
 시험: 데이터베이스 에뮬레이터(9000번 포트)와 `node test/srv.js`를 켜고 `node test/e2e.js`.
 글꼴 Jua의 사용 조건은 `jua-license.txt`.
+
+## 둘이 키우기 (`pet.html`, `pet/`)
+
+두 사람이 각자 시간 날 때 들러 같이 키우는 육성 게임. 다른 게임과 달리 락스텝(`net.js`)을 쓰지 않고 따로 열리는 페이지다.
+
+- `pet/core.js`: 규칙. 행동 하나가 op 하나이고 `apply(상태, op)`로만 바뀐다. 저장이 겹치면 최신 상태에 다시 적용한다.
+- `pet/sync.js`: 저장. 둘이 한판 방 링크(`?r=`)를 같이 쓰고 `rooms/<방>2`에 상태, `<방>3`~`z`에 질문 일기장을 둔다. 데이터베이스 규칙은 그대로다.
+- `pet/art.js` 그림, `pet/games.js` 미니게임, `pet/questions.js` 오늘의 질문(새 질문은 맨 뒤에만 붙인다), `pet/ui.js` 화면.
+- 파일을 바꾸면 `pet.html`의 `?v=`(art.js는 `index.html`도)를 올린다. 저장된 상태의 모양을 바꾸면 `core.js`의 `clean`이 예전 상태도 받아들이게 한다.
+- 시험: `node test/pet.js`.

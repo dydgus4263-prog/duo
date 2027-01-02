@@ -68,6 +68,11 @@ h1{font-size:clamp(44px,7.4vw,84px);line-height:1}
 <div id="rm0" hidden><p id="rs0" role="status"></p><div class="ln"><input id="lk" readonly aria-label="초대 링크"><button class="cta" id="sh">링크 보내기</button></div><button class="lv" id="lvr">방에서 나가기</button></div></div>
 </div></section>
 <style>
+.pet{background:#bfeccf}.pet a{display:grid;grid-template-columns:clamp(96px,24vw,190px) 1fr;gap:clamp(12px,3vw,32px);align-items:center;color:inherit;text-decoration:none}
+.pet svg{display:block;width:100%}.pet .in>a>div{display:grid;gap:8px;justify-items:start}.pet .cta{display:grid;place-items:center;background:var(--p);color:#fff}
+</style>
+<section class="pet"><div class="in"><a href="pet.html" id="pet"><span id="pe"></span><div><h2 id="ph">둘이 키우기</h2><p id="pd">알 하나를 둘이 품고, 각자 시간 날 때 들러서 매일 같이 키워요.</p><span class="cta" id="pb">알 데려오기</span></div></a></div></section>
+<style>
 .day{background:var(--ink);color:#fff}.day .in{display:grid;gap:18px}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}
 .g{align-self:start;position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
@@ -107,6 +112,7 @@ body.p{overflow:hidden}body.p #play{display:block}
 <script src="config.js?v=19"></script>
 <script src="online.js?v=19"></script>
 <script src="app.js?v=19"></script>
+<script src="pet/art.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -133,6 +139,7 @@ $('gn').textContent=G.length;
 function streak(){let n=0;const d=new Date();if(!s.days[APP.day(d)])d.setDate(d.getDate()-1);while(s.days[APP.day(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function draw(){
   s=APP.load();
+  petCard();
   for(const i of [0,1])if(document.activeElement!==$('a'+i))$('a'+i).value=s.names[i];
   $('sc').textContent=s.wins.join(' : ');const k=streak(),days=Object.keys(s.days).length;
   $('strk').textContent=k>1?k+'일 연속으로 같이 놀고 있어요.':days?'지금까지 '+days+'일을 같이 놀았어요.':'이름을 눌러 둘의 이름으로 바꿔보세요.';
@@ -145,6 +152,14 @@ function draw(){
   $('wm').textContent=s.cards.length?'아직 안 쓴 소원이 '+left+'장 있어요.':'대결에서 이기면 소원 카드를 한 장 뽑을 수 있어요. 뽑은 카드는 여기에 모여요.';
   $('cards').innerHTML=s.cards.map((c,i)=>`<div class="c ${c.used?'u':''}"><div><p>${esc(s.names[c.who]||'')}의 소원, ${+c.d.slice(5,7)||1}월 ${+c.d.slice(8)||1}일</p><h3>${esc(c.t)}</h3></div><button data-c="${i}">${c.used?'다시 안 쓴 걸로':'이 소원 쓰기'}</button></div>`).join('');
   if(document.activeElement!==$('deck'))$('deck').value=s.deck.join('\n');
+}
+// 둘이 키우기(pet.html): 마지막으로 본 모습과 오늘 할 일
+function petCard(){
+  let l=null,r=O.room&&O.room.R;try{l=JSON.parse(localStorage.getItem('pet:last'));r=r||JSON.parse(localStorage.getItem('pet:room'))}catch{}
+  if(!l||l.R!==r)l=null;$('pet').href='pet.html'+(r?'?r='+r:'');
+  $('pe').innerHTML=ART.svg(l?.pet?.st?'20 10 200 216':'50 66 140 164',ART.pet(l?.pet||{st:0},{face:'happy',hat:l?.hat}));if(!l)return;
+  const d=Math.floor((Date.now()+324e5)/864e5);$('ph').textContent=l.st?l.nm:'둘이 키우기';$('pb').textContent='보러 가기';
+  $('pd').textContent=!l.st?'알이 깨어나기를 기다리고 있어요.':l.d<d?'오늘 아직 못 봤어요. 기다리고 있을 거예요.':l.me<5?`오늘 내가 할 일이 ${5-l.me}개 남았어요.`:'오늘 내가 할 일을 다 했어요.';
 }
 function show(id,key){const g=G.find(x=>x[0]===id),p=$('play');p.dataset.id=id;p.innerHTML='';const f=document.createElement('iframe');f.title=g[2];f.allow='autoplay';f.src='g/'+id+'.html?v='+V+(key?'&e='+key:'');f.onload=()=>f.contentWindow?.focus();p.append(f);document.body.classList.add('p')}
 function hide(){const p=$('play');p.innerHTML='';delete p.dataset.id;document.body.classList.remove('p');draw()}

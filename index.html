@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://dydgus4263-prog.github.io/duo/og.png">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 <style>
 :root{--ink:#24161a;--y:#ffd931;--p:#d2355a;--b:#2f63d6;--pk:#ffc4d3}
 *{box-sizing:border-box;min-width:0}
@@ -104,9 +104,9 @@ body.p{overflow:hidden}body.p #play{display:block}
 <details><summary>개인정보와 기록</summary><p>혼자 기기에서 놀 때의 이름, 승수, 소원 카드는 이 기기 안에만 저장돼요. 멀리서 같이 하는 방에서는 두 기기를 맞추려고 이름, 기록, 소원 카드와 게임 조작이 Firebase(구글)를 거쳐 상대에게 가고, 방의 마지막 내용이 거기에 남아요. 빠르게 잇기 위해 서로의 인터넷 주소(IP)도 오가요. 방 링크를 아는 사람은 들어올 수 있으니 둘만 아는 곳에 보내세요. 광고나 추적은 없어요.</p><div class="row"><button class="cta" id="rs">기록 모두 지우기</button><span id="rm" role="status"></span></div></details>
 </div></div>
 <div id="play"></div><div id="ts" role="status" hidden></div>
-<script src="config.js?v=11"></script>
-<script src="online.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="online.js?v=12"></script>
+<script src="app.js?v=12"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -116,13 +116,13 @@ const G=[
  ['cook','co','둘이 분식집','재료를 건네며 주문 쳐내기','점'],
  ['dino','vs','공룡 운석 피하기','끝까지 살아남으면 승리'],
  ['chick','co','병아리 구조대','담요를 맞잡고 병아리 받기','점'],
- ['color','vs','물감 섞기','보이는 색을 똑같이 만들기','단계'],
+ ['color','vs','물감 섞기','열두 물감으로 똑같은 색 만들기','단계'],
  ['boat','co','둘이 노젓기','노 하나씩, 박자가 생명','점'],
  ['alkkagi','vs','알까기','흔들리는 조준, 튕기는 바둑돌'],
  ['mini','vs','번개 미니게임','몇 초면 끝나는 세 가지 승부'],
  ['omok','vs','오목','다섯 개를 먼저 이으면 승리']];
 const NEW=['four','boxes','hide','kick','walk','pool'];G.unshift(['pool','vs','포켓볼','당겼다 놓아 내 공 먼저 넣기'],['walk','co','조심조심 산책','서로 다른 똥이 보이는 길 걷기','단계'],['kick','vs','승부차기','몰래 고르고 차고 막기'],['hide','vs','동물 숨바꼭질','상대가 숨긴 동물 먼저 찾기'],['boxes','vs','상자 만들기','선을 그어 상자 닫기'],['four','vs','네 개 잇기','말을 떨어뜨려 네 개 잇기'],['land','vs','땅따먹기','달린 자리가 내 땅이 되는 색칠 대결'],['hockey','vs','에어하키','퍽을 쳐서 상대 골문에 넣기'],['draw','co','그림 맞히기','그리고 맞히기, 단어도 직접 정해요','개'],['pairs','vs','짝 맞추기','카드를 뒤집어 같은 그림 찾기'],['tele','co','텔레파시','말하지 말고 같은 답 고르기','점']);
-const V='11',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
+const V='12',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const tile=(g,d)=>{const [id,k,t,x,u]=g,r=s.g[id],ok=d&&(s.days[APP.day()]||{})[id];
   const rec=!r?'':u&&r.best?`최고 ${r.best}${u}`:r.w[0]+r.w[1]?`${esc(s.names[0])} ${r.w[0]} : ${r.w[1]} ${esc(s.names[1])}`:'';

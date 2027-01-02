@@ -7,9 +7,6 @@
 .me0 .pad.l,.me1 .pad.r{left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));flex-direction:row;justify-content:space-between;pointer-events:none}
 .online .pad>div{pointer-events:auto}
 .online[data-game=boat] .pad,.online[data-game=boat] .pad{flex-direction:row-reverse}
-.online[data-game=color] footer{grid-template-columns:1fr}
-.me0[data-game=color] #f1,.me1[data-game=color] #f0{display:none}
-.online .pal+.pal{border-left:0}
 .me0 #k1,.me1 #k0{opacity:.45;cursor:default}
 #netw{position:fixed;z-index:60;left:0;right:0;top:30%;margin:auto;width:max-content;max-width:92%;background:#24161a;color:#fff;border:3px solid #fff;border-radius:20px;padding:14px 18px;display:flex;gap:14px;align-items:center;font:18px/1.3 Jua,sans-serif}
 #netw[hidden]{display:none}#netw p{margin:0}#netw button{height:44px;padding:0 16px;border:0;border-radius:12px;background:#ffd931;color:#24161a;font:inherit;cursor:pointer;flex:none}

@@ -12,7 +12,7 @@ window.APP=(()=>{
   if(!game)return A;
 
   // 둘의 이름을 모든 게임에 똑같이
-  const own={alkkagi:'alkkagi1',omok:'omok1',mini:'mini1',color:'paint1',dino:'dino1',peng:'peng1',hockey:'hockey1',land:'land1'}[game];
+  const own={alkkagi:'alkkagi1',omok:'omok1',mini:'mini1',dino:'dino1',peng:'peng1',hockey:'hockey1',land:'land1'}[game];
   const names=load().names;
   if(own)try{const v=JSON.parse(localStorage.getItem(own))||{};v.names=game==='omok'&&v.names&&[...v.names].sort().join()===[...names].sort().join()?v.names:[...names];localStorage.setItem(own,JSON.stringify(v))}catch{}
   const mark=f=>{const s=load(),r=s.g[game]||(s.g[game]={p:0,w:[0,0],best:0});r.p++;(s.days[day()]||(s.days[day()]={}))[game]=1;f(s,r);save(s)};

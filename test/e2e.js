@@ -2,7 +2,7 @@
 // 실행: node test/e2e.js [게임,게임]   (PORT=8124면 WebRTC 없이 우편함만)
 const {chromium}=require('/opt/node22/lib/node_modules/playwright'),assert=require('assert');
 const U=`http://127.0.0.1:${process.env.PORT||8123}/`,OUT=process.env.OUT||'/tmp/';
-const GAMES=(process.argv[2]||'duo,peng,cook,dino,chick,color,boat,alkkagi,mini,omok').split(',');
+const GAMES=(process.argv[2]||'duo,peng,cook,dino,chick,boat,alkkagi,mini,omok').split(',');
 const errs=[];
 (async()=>{
   const b=await chromium.launch({args:['--no-proxy-server','--disable-features=WebRtcHideLocalIpsWithMdns']});
@@ -39,8 +39,7 @@ const errs=[];
         await fa.click('#go');await B.keyboard.press('a');await B.waitForTimeout(400);const t=[await fa.textContent('#sig'),await fb.textContent('#sig')];console.log('mini',t);assert.equal(t[0],t[1]);
         await A.waitForTimeout(1000);await fb.click('[data-g=tug]');await A.waitForTimeout(300);
       }
-      await (turn%2?fa:fb).click('#go');await A.waitForTimeout(g==='color'?400:2600);
-      if(g==='color'){for(const k of ['Q','W','R'])await fa.click(`[data-k=${k}]`);for(const k of ['y','i','o','p'])await B.keyboard.press(k);await B.screenshot({path:OUT+'color-b.png'});await A.screenshot({path:OUT+'color-a.png'});await fa.click('#f0 .ok');await fb.click('#f1 .ok')}
+      await (turn%2?fa:fb).click('#go');await A.waitForTimeout(2600);
       const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyD','KeyW','Space'],ka=['.lr','.st','.bt'];
       for(let i=0;i<14;i++){
         const k=keys[Math.random()*keys.length|0];await B.keyboard.down(k);

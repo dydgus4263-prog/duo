@@ -65,12 +65,11 @@ window.NET={on:false};
   const down=new Map();
   let replaying=false;
   function keyCode(code){
-    if(code==='Escape'&&!['omok','color','mini'].includes(game))return code;
+    if(code==='Escape'&&!['omok','mini'].includes(game))return code;
     if(code==='KeyR'&&game==='duo')return code;
     const d=DIR[code];
     if(PADGAME)return d==='a'&&['dino','duo','boat'].includes(game)?OWN.u:OWN[d];
     if(game==='mini')return d==='a'||code==='KeyL'||code==='KeyA'?['KeyA','KeyL'][seat]:undefined;
-    if(game==='color'&&code.startsWith('Key'))return $(`#f${seat} [data-k="${code[3]}"]`)?code:undefined;
   }
   const clear=()=>{for(const c of down.values())queue(['k',c,0]);down.clear()};
   function onKey(e){
@@ -125,7 +124,6 @@ window.NET={on:false};
     if(!b)return;
     e.stopImmediatePropagation();e.preventDefault();b.blur();
     if(b.disabled||b.closest('.key'))return;
-    if(game==='color'&&b.closest('.pal')&&b.closest('.pal').id!=='f'+seat)return;
     queue(['b',pathOf(b)]);
   },true);
   addEventListener('change',e=>{

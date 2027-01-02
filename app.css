@@ -51,10 +51,9 @@ footer .ib,header .ib{border:0;border-radius:12px;background:#fff;color:#24161a}
 [data-game=alkkagi] footer h1,[data-game=omok] footer h1,[data-game=alkkagi] footer p,[data-game=omok] footer p{display:none}
 [data-game=alkkagi] .p,[data-game=omok] .p{gap:6px;padding:6px 14px}.p input{height:36px!important;font-size:20px!important}.p .num{font-size:30px!important}.p .left i{width:16px;height:16px}
 [data-game=alkkagi] main #stage,[data-game=omok] main #stage{width:min(100cqh - 14px,100cqw - 320px)}
-[data-game=mini] header,[data-game=color] header{padding:5px 12px;flex-wrap:nowrap}[data-game=mini] h1,[data-game=color] h1{font-size:21px;width:auto}[data-game=mini] header button,[data-game=color] header button{height:40px;padding:0 12px;font-size:15px}
+[data-game=mini] header{padding:5px 12px;flex-wrap:nowrap}[data-game=mini] h1{font-size:21px;width:auto}[data-game=mini] header button{height:40px;padding:0 12px;font-size:15px}
 [data-game=mini] .s{padding:6px;gap:4px}[data-game=mini] .s input{height:32px;font-size:20px;width:150px}[data-game=mini] .pt i{width:18px;height:18px}[data-game=mini] .key{width:84px;border-radius:20px}
 [data-game=mini] #mid{top:20%;height:40%}[data-game=mini] #sig{min-height:0;padding:10px 20px;font-size:26px}[data-game=mini] #sig small{font-size:14px;margin-top:3px}[data-game=mini] #go{bottom:14px;height:48px;font-size:18px}
-[data-game=color] .pal{padding:5px;gap:6px}[data-game=color] .dab{width:48px}[data-game=color] .act{height:40px;font-size:14px}[data-game=color] .side{gap:4px}[data-game=color] .side input{height:30px;font-size:16px}[data-game=color] .say{min-height:24px;font-size:14px;padding:1px 10px}[data-game=color] .pt i{width:13px;height:13px;border-width:2px}[data-game=color] .pt{padding:3px 8px}[data-game=color] #time{font-size:26px;padding:4px 14px}[data-game=color] .jar{border-width:4px;width:min(25cqw,44cqh)}[data-game=color] .lip{width:min(28cqw,49cqh);height:10px;margin-bottom:-6px}[data-game=color] #hint{font-size:13px}
 }
 /* 소원 카드 */
 .wb{height:48px;padding:0 18px;border:3px solid #24161a;border-radius:14px;background:#ff8fae;color:#24161a;font:18px/1 Jua,sans-serif;cursor:pointer;flex:none}

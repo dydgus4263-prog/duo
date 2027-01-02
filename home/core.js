@@ -211,7 +211,8 @@
     ['eat','집밥이 최고','만든 요리를 둘 다 먹기',null],
     ['swim','첨벙첨벙','바다에 들어가 같이 수영하기',null],
     ['castle','우리 모래성','모래성을 둘이 같이 쌓아 완성하기',null],
-    ['grill','고기 한 점씩','계곡에서 고기를 같이 굽기',null]];
+    ['grill','고기 한 점씩','계곡에서 고기를 같이 굽기',null],
+    ['wild','섬 박사 커플','도감을 둘이 함께 다 채우기',null]];
   function moment(s){
     const [a,b]=s.av;if(a.r!==b.r||a.r===OUT)return-1;if(a.r>3)return a.s&&b.s&&(a.s-1>>1)===(b.s-1>>1)?10+a.r:-1;const p=a.u&&s.it.find(o=>o.u===a.u);
     if(a.u&&a.u===b.u&&p)return MOM.findIndex(m=>m[3]&&m[3](s,p)&&(m[0]!=='sofa'||!has(s,p.r,'tv')));
@@ -246,6 +247,13 @@
   const FISH=[['피라미',12],['송사리',5],['버들치',14],['쏘가리',32],['메기',48],['잉어',60],['가재',9],['황금 잉어',77]];
   const SAND=7,PIECE=['','성벽','작은 탑','큰 탑','성문','물길','조개','깃발','나무'];
   // 바다 보물: 진짜 1분마다 다섯 개가 새로 생긴다
+  // 자연에서 만나는 것: [이름, 종류(b 곤충, g 줍는 것, d 땅속, t 나무), 값, 계절(봄1 여름2 가을4 겨울8), 몇 시부터, 몇 시까지, 지역, 흔한 정도, 날아다니나]
+  const WILD=[['배추흰나비','b',5,7,6,19,'cvyot',9,1],['호랑나비','b',10,3,8,18,'ycv',5,1],['제비나비','b',24,2,9,18,'h',3,1],['노랑나비','b',6,1,7,18,'ycvo',8,1],['무당벌레','b',6,7,7,19,'tcy',7,0],['꿀벌','b',7,3,8,17,'yt',7,1],['고추잠자리','b',8,6,8,18,'ovc',7,1],['장수잠자리','b',18,2,9,18,'ot',3,1],['매미','b',9,2,6,20,'hvc',7,0],['사슴벌레','b',28,2,19,6,'h',4,0],['장수풍뎅이','b',36,2,20,5,'h',2,0],['반딧불이','b',16,2,19,5,'thoc',8,1],['메뚜기','b',6,4,7,18,'oc',8,0],['귀뚜라미','b',7,4,17,6,'vcohyt',8,0],['사마귀','b',14,6,8,18,'ot',4,0],['겨울나방','b',12,8,0,24,'hvcoyt',8,1],
+    ['귤','t',3,12,0,24,'c',0,0],['산딸기','g',5,3,0,24,'h',8,0],['도토리','g',3,4,0,24,'h',9,0],['밤','g',5,4,0,24,'h',6,0],['표고버섯','g',6,5,0,24,'ht',6,0],['동백꽃','g',7,9,0,24,'vch',5,0],['솔방울','g',3,15,0,24,'h',6,0],['고사리','g',6,1,0,24,'o',8,0],['억새 한 줌','g',4,4,0,24,'o',9,0],['유채꽃 한 줌','g',4,1,0,24,'y',9,0],['소라껍데기','g',5,15,0,24,'w',7,0],['조약돌','g',2,15,0,24,'wotcvy',5,0],['바다 유리','g',8,15,0,24,'w',4,0],['불가사리','g',9,15,0,24,'w',3,0],
+    ['조개 화석','d',16,15,0,24,'',7,0],['암모나이트','d',32,15,0,24,'',3,0],['공룡 발자국','d',48,15,0,24,'',1,0],['하트 돌','d',20,15,0,24,'',4,0],['옛 동전','d',14,15,0,24,'',6,0],['구멍 난 현무암','d',5,15,0,24,'',9,0],['고구마','d',4,15,0,24,'',9,0],['작은 보물 상자','d',60,15,0,24,'',1,0]];
+  const WN=WILD.length,FOLKN=16;
+  // 오늘 부탁이 있는 주민 셋: [주민, 물건, 코인]. 세 계절 넘게 구할 수 있는 흔한 것만 고른다
+  const asks=d=>{const r=rng(d*7919+5),F=[],L=WILD.map((w,i)=>i).filter(i=>[7,15].includes(WILD[i][3])&&WILD[i][7]>2&&WILD[i][2]<20);while(F.length<3){const f=Math.floor(r()*FOLKN);const k=L[Math.floor(r()*L.length)];if(!F.some(q=>q[0]===f||q[1]===k))F.push([f,k,20+WILD[k][2]*2])}return F};
   const pearls=m=>{const r=rng(m*131+7);return[0,1,2,3,4].map(i=>{let x=-16.5+i*6.8+r()*4;if(x>6&&x<11)x=r()<.5?4.8:12;return[x,-6.2-r()*6]})};
   const inSea=a=>a.r===4&&!a.s&&a.y<9&&(a.x<25||a.x>27);
 
@@ -267,7 +275,7 @@
   function create(at,seed){
     const s={v:2,u:[{l:LK[0],n:'',d:[]},{l:LK[1],n:'',d:[]}],nm:'',born:dayOf(at),day:0,td:null,coin:500,
       rm:[[0,0,0],[0,7,0],[3,4,3],[0,0,0]].map(([w,c,f])=>({w,c,f,l:1})),it:[0,1,2,3].flatMap(START),
-      inv:[],av:[{r:0,x:5,y:8,u:'',s:0},{r:0,x:7,y:8,u:'',s:0}],dv:0,sk:Math.round(480-(at/1000-dayOf(at)*86400+32400)),tr:[0,0,0],say:[['',0,0],['',0,0]],fr:FOOD.map((_,i)=>[13,7,3].includes(i)?2:0),wl:-1,ck:null,ds:[],rc:DISH.map(()=>0),gr:[0,0,0,0,0,0],fi:0,sc:'0'.repeat(SAND*SAND),sw:0,sd:0,pe:[0,0],dd:[0,0,0,0,0],ac:[0,0],br:[0,0],mo:{},gs:0,lg:[],ops:[]};
+      inv:[],av:[{r:0,x:5,y:8,u:'',s:0},{r:0,x:7,y:8,u:'',s:0}],dv:0,sk:Math.round(480-(at/1000-dayOf(at)*86400+32400)),tr:[0,0,0],say:[['',0,0],['',0,0]],fr:FOOD.map((_,i)=>[13,7,3].includes(i)?2:0),wl:-1,ck:null,ds:[],rc:DISH.map(()=>0),gr:[0,0,0,0,0,0],fi:0,ct:'0'.repeat(WN),bk:'0'.repeat(WN),rq:[0,0],sc:'0'.repeat(SAND*SAND),sw:0,sd:0,pe:[0,0],dd:[0,0,0,0,0],ac:[0,0],br:[0,0],mo:{},gs:0,lg:[],ops:[]};
     day(s,at,rng(seed));return s}
   const OK=(x={})=>({ok:true,...x}),NO=why=>({ok:false,why});
   function apply(s,o){
@@ -335,6 +343,10 @@
       case'fish':{if(s.av[c].r!==5||!FISH[o.i])return NO('');const x={nw:s.fi>>o.i&1?0:1};s.fi|=1<<o.i;if(x.nw){s.coin+=10;x.coin=10}x.coin=(x.coin||0)+daily(3,4,40);if(s.fr[11]<9&&o.i!==6)s.fr[11]++;log('fish',o.i);return done(x)}
       case'sand':{if(s.av[c].r!==4||!(o.k>=0&&o.k<SAND*SAND)||!(o.v>=0&&o.v<PIECE.length))return NO('');s.sc=s.sc.slice(0,o.k)+o.v+s.sc.slice(o.k+1);s.sw|=1<<c;return done()}
       case'castle':{const n=s.sc.replace(/0/g,'').length;if(s.av[c].r!==4)return NO('');if(o.w){s.sc='0'.repeat(SAND*SAND);s.sw=0;return done()}if(n<12)return NO(`${12-n}개만 더 쌓으면 완성할 수 있어요.`);const x={};if(s.sw===3)first('castle',x);if(s.sd!==s.day){s.sd=s.day;s.coin+=20;x.coin=(x.coin||0)+20}log('sand');return done(x)}
+      // 자연: 잡거나 줍기, 시장에서 팔기, 주민에게 건네기
+      case'take':{const w=WILD[o.k],a=s.av[c];if(!w||a.r!==OUT)return NO('');const n=+s.ct[o.k],neu=s.bk[o.k]==='0';if(n>=9)return NO(`${w[0]}은(는) 가방에 아홉 개까지 들어가요. 시장에서 팔 수 있어요.`);s.ct=sub(s.ct,o.k,n+1);if(neu){s.bk=sub(s.bk,o.k,1);s.coin+=10;log('find',o.k);if(!s.bk.includes('0'))first('wild',{})}return done({neu,n:n+1,coin:neu?10:0})}
+      case'sell':{if(s.av[c].r!==6)return NO('시장에 가면 팔 수 있어요.');let t=0;for(let i=0;i<WN;i++)if((o.k<0||o.k===i)&&+s.ct[i]){const n=o.k<0?+s.ct[i]:Math.min(+s.ct[i],o.n|0||1);t+=n*WILD[i][2];s.ct=sub(s.ct,i,+s.ct[i]-n)}if(!t)return NO('팔 것이 없어요.');s.coin+=t;return done({coin:t})}
+      case'give':{const q=asks(s.day)[o.i];if(!q||s.rq[0]===s.day&&s.rq[1]>>o.i&1)return NO('');if(!+s.ct[q[1]])return NO(`${WILD[q[1]][0]}이(가) 아직 없어요.`);if(s.rq[0]!==s.day)s.rq=[s.day,0];s.rq[1]|=1<<o.i;s.ct=sub(s.ct,q[1],+s.ct[q[1]]-1);const all=s.rq[1]===7,n=q[2]+(all?30:0);s.coin+=n;log('give',q[0]);return done({coin:n,all})}
       case'pearl':{const m=Math.floor(o.at/6e4);if(s.av[c].r!==4||Math.abs(o.m-m)>1||!(o.k>=0&&o.k<5))return NO('');if(s.pe[0]!==o.m){if(s.pe[0]>o.m)return NO('');s.pe=[o.m,0]}if(s.pe[1]>>o.k&1)return NO('');s.pe[1]|=1<<o.k;return done({coin:daily(1,2,40)})}
     }
     return NO('');
@@ -344,6 +356,7 @@
     const z={...s,it:s.it.map(o=>o.u+o.i+o.r+C36[o.x]+C36[o.y]+o.d+o.c+o.o).join(''),inv:s.inv.map(v=>v[0]+v[1]).join(''),fr:s.fr.join(''),rc:s.rc.join(''),ops:s.ops.join('')};
     let j=JSON.stringify(z);while(j.length>5900&&z.lg.length>2){z.lg=z.lg.slice(0,-1);j=JSON.stringify(z)}return j}
   const num=(v,a,b,d=a)=>Number.isFinite(v)?Math.max(a,Math.min(b,Math.floor(v))):d,arr=v=>Array.isArray(v)?v:[],str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  const sub=(t,i,v)=>t.slice(0,i)+v+t.slice(i+1),dig=t=>(str(t,99).replace(/\D/g,'0')+'0'.repeat(WN)).slice(0,WN);
   // 믿을 수 없는 저장값도 안전한 모양으로 바꾼다
   function clean(o){
     const s=create(0,1),T=o.td||{},cut=(t,n)=>str(t,6000).match(new RegExp(`.{${n}}`,'gs'))||[];
@@ -352,7 +365,7 @@
     s.dv=num(o.dv,0,1);
     if(typeof o.fr==='string')s.fr=FOOD.map((_,i)=>num(+o.fr[i],0,9));s.wl=num(o.wl,-1,DISH.length-1);s.ck=Array.isArray(o.ck)&&DISH[o.ck[0]]&&/^[.ab123]{4}$/.test(o.ck[1])?[num(o.ck[0],0,99),o.ck[1],num(o.ck[2],0,3)]:null;
     s.ds=arr(o.ds).filter(d=>Array.isArray(d)&&DISH[d[0]]).map(d=>[num(d[0],0,99),num(d[1],1,3),num(d[2],0,2)]).slice(-3);s.rc=DISH.map((_,i)=>num(+str(o.rc,99)[i],0,3));
-    s.gr=[0,1,2,3,4,5].map(i=>{const g=o.gr?.[i];return Array.isArray(g)&&MEAT[g[0]]?[num(g[0],0,9),num(g[1],0,1e11),num(g[2],0,1e11),num(g[3],0,1)]:0});s.fi=num(o.fi,0,255);s.sc=/^[0-8]{49}$/.test(o.sc)?o.sc:s.sc;s.sw=num(o.sw,0,3);s.sd=num(o.sd,0,1e6);
+    s.gr=[0,1,2,3,4,5].map(i=>{const g=o.gr?.[i];return Array.isArray(g)&&MEAT[g[0]]?[num(g[0],0,9),num(g[1],0,1e11),num(g[2],0,1e11),num(g[3],0,1)]:0});s.fi=num(o.fi,0,255);s.sc=/^[0-8]{49}$/.test(o.sc)?o.sc:s.sc;s.ct=dig(o.ct);s.bk=dig(o.bk).replace(/[2-9]/g,'1');s.rq=[num(o.rq?.[0],0,1e6),num(o.rq?.[1],0,7)];s.sw=num(o.sw,0,3);s.sd=num(o.sd,0,1e6);
     s.pe=[num(o.pe?.[0],0,1e9),num(o.pe?.[1],0,31)];s.dd=[0,1,2,3,4].map(i=>num(o.dd?.[i],0,1e6));s.ac=[0,1].map(i=>num(o.ac?.[i],0,9));s.sk=num(o.sk,-1e6,1e8,0);s.tr=[0,1,2].map(i=>num(o.tr?.[i],0,1e6));
     s.rm=ROOMS.map((_,i)=>{const m=o.rm?.[i]||{};return{w:num(m.w,0,5),c:num(m.c,0,9),f:num(m.f,0,5),l:num(m.l,0,1)}});
     const ids=new Set;s.it=cut(o.it,11).map(t=>({u:t.slice(0,3),i:t.slice(3,5),r:+t[5],x:C36.indexOf(t[6]),y:C36.indexOf(t[7]),d:+t[8],c:+t[9],o:+t[10]?1:0})).filter(p=>/^[a-z0-9]{3}$/.test(p.u)&&Object.hasOwn(ITEMS,p.i)&&p.r>=0&&p.r<4&&p.x>=0&&p.x<SZ[p.r][0]&&p.y>=0&&p.y<SZ[p.r][1]&&p.d>=0&&p.d<4&&p.c>=0&&p.c<10&&!ids.has(p.u)&&ids.add(p.u)).slice(0,MAX*4);
@@ -369,6 +382,6 @@
     const l=s.it,ks=l.filter(p=>K(p.i)==='s');s.it=[];for(const p of [...l.filter(p=>K(p.i)!=='s'),...ks]){if(own>>p.r&1){if(can(s,p)==='')s.it.push(p);else s.inv.push([p.i,p.c])}}
     for(let r=1;r<4;r++)if(own>>r&1)s.coin+=[0,180,320,480][r];else for(const p of START(r))if(!can(s,p))s.it.push(p);
     for(const a of s.av)if(a.u&&!s.it.some(p=>p.u===a.u))a.u='';return s}
-  const API={OUT,FOOD,SHOP,DISH,deal,price,lack,ready,MEAT,side,FISH,SAND,PIECE,pearls,inSea,LOOK,PLACES,SEASON,WX,size,off,grid,world,morning,inBed,gm,OFF,SZ,LAND,DOORS,MAT,roomAt,pass,migrate,N,ROWS,MAX,COL,ROOMS,WALLS,FLOORS,YARDS,ITEMS,CATS,IDS,BRING,GUEST,MOM,K,O,dim,rect,hit,under,kids,can,carry,spot,solid,guestN,moment,dayOf,create,apply,pack,clean,rng};
+  const API={OUT,WILD,asks,FOOD,SHOP,DISH,deal,price,lack,ready,MEAT,side,FISH,SAND,PIECE,pearls,inSea,LOOK,PLACES,SEASON,WX,size,off,grid,world,morning,inBed,gm,OFF,SZ,LAND,DOORS,MAT,roomAt,pass,migrate,N,ROWS,MAX,COL,ROOMS,WALLS,FLOORS,YARDS,ITEMS,CATS,IDS,BRING,GUEST,MOM,K,O,dim,rect,hit,under,kids,can,carry,spot,solid,guestN,moment,dayOf,create,apply,pack,clean,rng};
   if(typeof module!=='undefined')module.exports=API;else G.CORE=API;
 })(typeof window==='undefined'?globalThis:window);

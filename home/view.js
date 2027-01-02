@@ -1,10 +1,11 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG,mix} from './models.js?v=13';
-import * as HS from './house.js?v=13';
-import * as SK from './sky.js?v=13';
-import * as TR from './trip.js?v=13';
-import * as RD from './world.js?v=13';
-import * as RI from './ride.js?v=13';
+import {T,item,remake,buddy,env,phase,HANG,mix} from './models.js?v=14';
+import * as HS from './house.js?v=14';
+import * as SK from './sky.js?v=14';
+import * as TR from './trip.js?v=14';
+import * as RD from './world.js?v=14';
+import * as RI from './ride.js?v=14';
+import * as WI from './wild.js?v=14';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -156,7 +157,7 @@ function roam(a,dt,t){const me=a.c===V.me,s=dt/1000,o=A[1-a.c];
   if(a.m===4){if(o.at===OUT&&o.m>0&&o.m<4&&o.g.visible){a.x=o.x;a.z=o.z;a.y=o.y;a.rot=o.rot;a.v=o.v;a.car=o}else a.car=null}
   else if(me){let [ix,iy]=V.mv||[0,0],n=Math.min(1,Math.hypot(ix,iy));if(n)V.to=null;else if(V.to){const dx=V.to[0]-a.x,dz=V.to[1]-a.z,d=Math.hypot(dx,dz);V.to[2]-=dt;if(d<(a.m?2.5:.5)||V.to[2]<0)V.to=null;else{ix=dx/d;iy=-dz/d;n=a.m?Math.min(1,d/9):1}}
     const L=RD.shore(a.x,a.z),e=RD.near(a.x,a.z),off=a.m===3&&!(e&&e.d<7)?.62:a.m&&!(e&&e.d<7)?.82:1;
-    if(!a.m){a.v=n*(V.run?10.5:6.8)*(L<-2?.62:1);if(n)a.rot=turn(a.rot,Math.atan2(ix,-iy),dt*.014)}
+    if(a.ac)n=0;if(!a.m){a.v=n*(V.run?10.5:6.8)*(L<-2?.62:1);if(n)a.rot=turn(a.rot,Math.atan2(ix,-iy),dt*.014)}
     else{const d=n?wrap(Math.atan2(ix,-iy)-a.rot):0,mx=RI.MAX[a.m]*n*off*(1-.72*Math.min(1,Math.abs(d)/1.7));a.rot=wrap(a.rot+cl(d,-1,1)*(a.m===3?3.1:4)*s*Math.min(1,.25+a.v/7));a.v+=cl(mx-a.v,-(n?22:13)*s,[0,9,14,12][a.m]*s);a.ln=(a.ln||0)+(cl(d,-.7,.7)*Math.min(1,a.v/9)-(a.ln||0))*Math.min(1,s*6)}
     if(a.v>.05){const dx=a.m?Math.sin(a.rot):ix/(Math.hypot(ix,iy)||1),dz=a.m?Math.cos(a.rot):-iy/(Math.hypot(ix,iy)||1);let D=a.v*s;const x0=a.x,z0=a.z;while(D>0){const q=Math.min(D,.3);D-=.3;const g=gate(a.x+dx*q,a.z+dz*q,dx,dz);if(g[0]===1){V.entered?.(g[1],g[2],g[3]);if(a.at!==OUT)return step1(a,dt,t)}
         if(g[0]<0){const gx=gate(a.x+dx*q,a.z,dx,0),gz=gate(a.x,a.z+dz*q,0,dz);if(gx[0]===0&&open4(a,a.x+dx*q,a.z,a.m))a.x+=dx*q;else if(gz[0]===0&&open4(a,a.x,a.z+dz*q,a.m))a.z+=dz*q;else break;continue}
@@ -173,7 +174,7 @@ const _q=new T.Vector3;function step1(a,dt,t){const o=a.car&&a.m===4?a.car:null,
   if(m){if(!o){if(a.vk!==m+''){a.vk=m+'';if(a.veh)sc.remove(a.veh);a.veh=RI.make(m,a.c);a.veh.rotation.order='YXZ';a.veh.traverse(q=>{if(q.isMesh)q.castShadow=false});sc.add(a.veh)}const g=a.veh,f=[Math.sin(a.rot),Math.cos(a.rot)],l=m===3?1.9:1,up=RD.h(a.x+f[0]*l,a.z+f[1]*l),dn=RD.h(a.x-f[0]*l,a.z-f[1]*l);g.visible=true;a.sl=(a.sl||0)+(Math.atan2(dn-up,l*2)-(a.sl||0))*Math.min(1,dt*.012);g.position.set(a.x+a.ox,a.y+.03+Math.abs(Math.sin(t*.03))*.02*Math.min(1,a.v/8),a.z+a.oz);g.rotation.set(a.sl,a.rot,(m===3?-.1:.55)*-(a.ln||0));for(const w of g.userData.w)w.rotation.x+=a.v*dt/1000/.56;g.updateMatrixWorld()}
     const g=(o||a).veh;if(a.veh&&o)a.veh.visible=false;a.pose='sit';a.walk=false;pose(a,t);a.pose='stand';const P=a.g.userData;if(!o){P.la.rotation.set(-1.25,0,m===3?0:.12);P.ra.rotation.set(-1.25,0,m===3?0:-.12);if(m===1){const w=(a.pd=(a.pd||0)+a.v*dt*.0009);P.ll.rotation.set(-1.05+Math.sin(w*6)*.38,0,.05);P.rl.rotation.set(-1.05-Math.sin(w*6)*.38,0,-.05)}}else if(m<3){P.la.rotation.set(-.9,0,.1);P.ra.rotation.set(-.9,0,-.1)}if(a.wave>t)P.ra.rotation.set(-2.7,0,.3+Math.sin(t*.016)*.35);
     if(g){_q.set(...RI.SEAT[m][o?1:0]);g.localToWorld(_q);a.g.position.copy(_q);a.g.rotation.copy(g.rotation);a.g.rotation.order='YXZ'}a.ty=1}
-  else{if(a.veh)a.veh.visible=false;pose(a,t);if(swim(a,t))paddle(a,t);a.g.position.set(a.x+(a.ox||0),a.y+a.gy,a.z+(a.oz||0));a.g.rotation.set(0,a.rot,0)}
+  else{if(a.veh)a.veh.visible=false;pose(a,t);if(swim(a,t))paddle(a,t);if(a.ac)doAct(a,t);a.g.position.set(a.x+(a.ox||0),a.y+a.gy,a.z+(a.oz||0));a.g.rotation.set(0,a.rot,0)}
   if(a.mr!==3){a.mr=3;a.g.traverse(q=>{if(q.isMesh)q.material=HS.MATS[3]})}}
 export const jump=(x,z)=>{const a=A[V.me];if(!Out())return;V.jump=1;V.fade?.(1);setTimeout(()=>{a.x=x;a.z=z;a.m=V.mode=0;a.v=0;a.y=0;V.to=null;oc.on=false;RD.open(x,z);V.jump=0;V.fade?.(0)},260)};
 // 늘 북쪽을 보는 카메라. 탈것이 빠를수록 조금 물러난다
@@ -188,7 +189,12 @@ let sk='';function sunAt(x,y,z,r){const k=[x,y,z,r,PL].join();if(k===sk)return;c
 function fade0(){const a=A[V.me],u=RD.U;if(!Out()){u.r.value=0;return}u.r.value=2.6;u.p.value.set(a.x,a.y+1.4,a.z);u.c.value.copy(cam.position);if(phase())pts[0].position.set(a.x,a.y+4,a.z+1);SK.sky.position.set(a.x,a.y,a.z-8)}
 // 상대가 보내온 자리: [x,z,속도,방향,탈것]
 export const signal=q=>{const a=A[1-V.me];a.rx={x:q[0],z:q[1],v:q[2],psi:q[3],m:q[4],t:last}};
-function nearOut(){const a=A[V.me],o=A[1-V.me];if(a.m)return{k:'off'};const i=RI.nearFolk(a.x,a.z);if(i>=0)return{k:'talk',i};if(o.g.visible&&o.at===OUT&&o.m>0&&o.m<4&&Math.hypot(o.x-a.x,o.z-a.z)<4.5)return{k:'with',m:o.m};if(TR.car.visible&&Math.hypot(a.x-6.5,a.z-17.4)<4.6)return{k:'drive'};return null}
+function nearOut(){const a=A[V.me],o=A[1-V.me];if(a.m)return{k:'off'};const i=RI.nearFolk(a.x,a.z);if(i>=0)return{k:'talk',i};if(o.g.visible&&o.at===OUT&&o.m>0&&o.m<4&&Math.hypot(o.x-a.x,o.z-a.z)<4.5)return{k:'with',m:o.m};if(a.ac)return null;const g=WI.nearest(a.x,a.z);if(g)return{k:'wild',o:g};if(TR.car.visible&&Math.hypot(a.x-6.5,a.z-17.4)<4.6)return{k:'drive'};return null}
+// 잠자리채나 삽을 휘두르고, 얻은 것을 머리 위로 들어 보인다
+export const wild=WI,tool=(c,t)=>{const a=A[c];a.wave=0;a.ac?.g?.parent?.remove(a.ac.g);a.ac={s:performance.now(),t,k:-1};if(c===V.me){V.mv=V.to=null}},lift=(c,k)=>{const a=A[c];if(a.ac?.g)a.ac.g.parent?.remove(a.ac.g);a.ac={s:performance.now(),t:'',k}};
+function doAct(a,t){const q=a.ac,P=a.g.userData,e=(t-q.s)/1000,out=()=>{q.g?.parent?.remove(q.g);a.ac=null};if(a.at!==OUT||a.m||e>(q.k<0?1.1:2.3))return out();
+  if(q.k<0){const k=Math.min(1,e/.38);if(q.t!=='g'&&q.t!=='t'){if(!q.g){q.g=(q.t==='b'?WI.net:WI.shovel).clone();q.g.position.set(.09,-.42,.05);P.ra.add(q.g)}if(q.t==='d'){const u=Math.sin(Math.min(1,e/1)*Math.PI*3);P.ra.rotation.set(-.55-u*.35,0,0);P.la.rotation.set(-.7-u*.3,0,.2)}else P.ra.rotation.set(-2.5+k*k*2.1,0,0)}else if(q.t==='g'){P.root.rotation.x=Math.sin(Math.min(1,e/.9)*Math.PI)*.45;P.ra.rotation.x=-1.1*Math.sin(Math.min(1,e/.9)*Math.PI)}else{P.ra.rotation.x=-2.7;P.la.rotation.x=-2.7}}
+  else{if(!q.g){q.g=WI.model(q.k);q.g.scale.setScalar(1.35);a.g.add(q.g)}a.rot=turn(a.rot,0,.3);P.la.rotation.set(-2.85,0,-.12);P.ra.rotation.set(-2.85,0,.12);q.g.position.set(0,2.3+Math.min(1,e*5)*.5,.1);q.g.rotation.set(.35,Math.sin(e*2.4)*.5,0)}}
 function pickOut(){const r={u:'',who:null,spot:0,gift:false,stall:-1,floor:null,door:null,roof:false,out:null};for(const a of A)if(a.g.visible&&a.c!==V.me&&ray.intersectObject(a.g,true).length)r.who=a.c;let p=ray.ray.origin,d=ray.ray.direction;for(let k=4;k<220;k+=.8){const x=p.x+d.x*k,y=p.y+d.y*k,z=p.z+d.z*k;if(y<Math.max(-.3,RD.h(x,z))){r.out=[x,z];break}}return r}
 export const walkTo=(x,z)=>{const a=A[V.me];V.to=[x,z,Math.hypot(x-a.x,z-a.z)/(a.m?9:5)*1000+900]};
 export const folkHead=i=>{const a=RI.folkAt(i);if(!a.g?.visible)return null;const [x,z]=RD.org(PL);v3.set(a.x-x,a.y+2.75,a.z-z).project(cam);return v3.z>1?null:[(v3.x+1)/2*W,(1-v3.y)/2*HH]};
@@ -223,7 +229,7 @@ function frame(t){
   // 화면이 밀리면 그리는 크기를 조금씩 줄여 부드럽게 유지한다
   if(V.adapt&&alive&&raw<160){slow+=raw;if(++ns>=45){const q=slow/ns;ns=slow=0;if(q>27&&PR>.5){PR=Math.max(.5,PR*.82);size()}}}
   // 가만히 있을 때는 천천히 그려 배터리를 아낀다
-  {const e=eye(),w=V.edit?null:RD.step(e[0],e[1],t,V.now?.()||Date.now());V.more=!!w?.more;V.carHit=w?.hit;if(w)RI.folk(e[0],e[1],t,V.now?.()||Date.now(),dt,pose)}step(dt,t);fly(dt);V.ch=chase(dt);SK.step(t);if(PL)TR.step(t);const rf=HS.roofStep(dt),[dm,snd]=HS.swing(A,t,dt);if(snd)V.sound?.(snd);let an=false;if(rf){shade=true}sights();
+  {const e=eye(),w=V.edit?null:RD.step(e[0],e[1],t,V.now?.()||Date.now());V.more=!!w?.more;V.carHit=w?.hit;if(w)WI.step(e[0],e[1],t,V.now?.()||Date.now(),dt,A[V.me].v||0);if(w)RI.folk(e[0],e[1],t,V.now?.()||Date.now(),dt,pose)}step(dt,t);fly(dt);V.ch=chase(dt);SK.step(t);if(PL)TR.step(t);const rf=HS.roofStep(dt),[dm,snd]=HS.swing(A,t,dt);if(snd)V.sound?.(snd);let an=false;if(rf){shade=true}sights();
   V.hang=false;for(const m of map.values()){const i=m.o.i,mv=m.g.userData.mv;if(mv){const n=A.filter(a=>a.g.visible&&a.pose==='sit'&&!a.path.length&&!a.jump&&S.av[a.c].u===m.o.u).length,to=n?i==='sw'?.14+n*.1:.07+n*.05:0;m.am=(m.am||0)+(to-(m.am||0))*(1-Math.exp(-dt*.0016));if(m.am<.004&&!n)m.am=0;m.an=m.am*Math.sin(t*(i==='sw'?.0021:.0024));mv.rotation.x=m.an;if(m.am)V.hang=true}
     if(m.fresh){const k=Math.min(1,(t-m.t)/380);m.g.scale.setScalar(k<1?1+Math.sin(k*9)*(1-k)*.35-(1-k)**3:1);if(k===1)m.fresh=false;an=true}
     else if(i==='ca'||i==='dg')m.g.scale.y=1+Math.sin(t*.0025+m.o.x)*.035;else if(i==='fn'&&m.o.o)m.g.rotation.y=m.o.d*Q+Math.sin(t*.0009)*.6}
@@ -231,7 +237,7 @@ function frame(t){
   gl.render(sc,cam);for(const a of A)a.g.visible=a.P;if(dirty&&!an)dirty--;V.onframe?.()}
 export const beach=(m,k)=>{if(S)TR.beach(PL,S.sc,m,k)};export const mine=()=>A[V.me];export const wake=()=>{shade=true;size();redraw()};
 export function start(){size();new ResizeObserver(size).observe(cv.parentElement);requestAnimationFrame(frame)}
-export function head(c){const a=A[c];if(!a.g.visible||a.at===0&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x+(a.ox||0),a.y+(a.gy||0)+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z+(a.oz||0)).project(cam);if(v3.z>1)return null;return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
+export function head(c){const a=A[c];if(!a.g.visible||a.ac?.k>=0||a.at===0&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x+(a.ox||0),a.y+(a.gy||0)+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z+(a.oz||0)).project(cam);if(v3.z>1)return null;return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
 export function orbit(dx,dy){if(Out())return;if(V.lock)return slide(dx,dy);if(tw)tw.e=undefined;V.az-=dx*.007;V.el=Math.max(.12,Math.min(1.45,V.el+dy*.006));redraw(false)}
 export function zoom(k){if(Out()){V.oz=cl((V.oz||1)*k,.55,1.9);return}tw=null;V.zt=0;V.z=cl(V.z*k,.16,1.25);redraw(false)}
 export function slide(dx,dy){if(Out())return;tw=null;V.fol=null;const k=2*D*V.z*Math.tan(13*Math.PI/180)/HH,s=Math.sin(V.az),c=Math.cos(V.az),v=dy/Math.sin(Math.max(.35,V.el));look.x=cl(look.x+(-dx*c-v*s)*k,-19,19);look.z=cl(look.z+(dx*s-v*c)*k,-14,15);redraw(false)}
@@ -270,7 +276,7 @@ export function through(d,a){if(d.gate){d.hold=performance.now()+2600;redraw();r
 let tr,ts,tcam;const TH=new Map;
 export function thumb(i,c){const k=i+c;if(TH.has(k))return TH.get(k);
   if(!tr){tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(132,132,false);tr.outputColorSpace=T.SRGBColorSpace;ts=new T.Scene;ts.add(new T.HemisphereLight('#fff','#f1d9c4',2));const d=new T.DirectionalLight('#fff',2);d.position.set(2,6,5);ts.add(d);tcam=new T.PerspectiveCamera(24,1,.1,90)}
-  const g=item(i,c,1);ts.add(g);const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3),r=b.getSize(new T.Vector3).length()/2,w=C.K(i)==='w',f=C.K(i)==='r';
+  const g=i[0]==='@'?WI.model(+i.slice(1)):item(i,c,1);ts.add(g);const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3),r=b.getSize(new T.Vector3).length()/2,w=i[0]!=='@'&&C.K(i)==='w',f=i[0]==='@'||C.K(i)==='r';
   tcam.position.set(w?.25:.62,w?.12:f?1.1:.55,1).normalize().multiplyScalar(r/Math.sin(.205)*.93).add(m);tcam.lookAt(m);tr.render(ts,tcam);ts.remove(g);const u=tr.domElement.toDataURL();TH.set(k,u);return u}
 // 캐릭터 그림: 얼굴(작게)이나 온몸(크게)
 const FC=new Map;export function face(l,big){const k=l+(big?1:0);if(FC.has(k))return FC.get(k);thumb('so',0);const g=buddy(l);ts.add(g);if(big)tr.setSize(360,400,false);tcam.aspect=big?.9:1;tcam.updateProjectionMatrix();const y=big?1.25:1.58;tcam.position.set(big?1.6:.4,y+(big?.45:.1),big?7:4.3);tcam.lookAt(0,y,0);tr.render(ts,tcam);ts.remove(g);g.traverse(o=>o.geometry?.dispose());const u=tr.domElement.toDataURL();tr.setSize(132,132,false);tcam.aspect=1;tcam.updateProjectionMatrix();if(FC.size>60)FC.clear();FC.set(k,u);return u}

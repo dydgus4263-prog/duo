@@ -1,7 +1,7 @@
 // 우리 집 꾸미기의 탈것과 동네 주민. 탈것은 앞이 +z, 주민의 자리는 서버 시각으로 정해져 두 화면에서 같다
-import {T,B,LIT,GLOW,buddy} from './models.js?v=13';
-import {carOf} from './trip.js?v=13';
-import * as RD from './world.js?v=13';
+import {T,B,LIT,GLOW,buddy} from './models.js?v=14';
+import {carOf} from './trip.js?v=14';
+import * as RD from './world.js?v=14';
 const Q=Math.PI/2,INK='#3b333d',GY='#b9bcc8';
 const part=f=>{const b=new B;f(b);const g=new T.Group,m=new T.Mesh(B.merge(b.a),LIT);g.add(m);if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
 const COLS=[['#73c6ba','#4f9f95'],['#f2a0b5','#d2708c']];

@@ -47,6 +47,7 @@ https://dydgus4263-prog.github.io/duo/
 - 캐릭터 겉모습은 `LOOK` 차례대로 한 글자씩 이은 문자열이다. 새 항목과 새 모양은 맨 뒤에만 붙인다.
 - 시험할 때 `HOME.fix={h,sn,wx,sd}`를 넣으면 시각, 계절, 날씨가 고정된다.
 - `home/world.js`: 제주를 닮은 섬. 높이 `h`, 바닷가 `shore`, 길 `LINES`, 지역 `zone`이 모두 함수라 두 화면이 같다. `LOT`이 집과 근교 네 곳, `SPOT`이 이름난 곳이다. 60칸 조각을 가까운 것부터 만들고, 먼 곳은 성긴 땅 하나로 보인다. 나무와 돌담에 부딪히는지는 `hitAt`.
+- `home/wild.js`: 곤충, 줍는 것, 땅속 보물의 모양과 나오는 자리(서버 시각과 좌표로 정해져 두 화면이 같다). 목록과 값은 `core.js`의 `WILD`이고 번호로 저장되므로 새것은 맨 뒤에만 붙인다. 하루 부탁 셋은 `asks(날)`.
 - `home/ride.js`: 자전거, 오토바이, 차와 동네 주민(`FOLK`). 주민의 자리는 서버 시각으로 정해진다.
 - 밖에 있을 때 `av.r`은 7, `x`와 `y`는 세계 좌표에 1000을 더한 값, `s`는 탈것이다. 곳을 드나드는 것은 `out`과 `in`, 바로 가기는 `trip`. 움직이는 동안의 자리는 `/a` 신호 `w`로 보낸다(`view.js`의 `roam`, `ui.js`의 `V.roamed`).
 - `home/stage.js`, `home/kit.js`, `home/play.js`: 가까이 보는 화면(시장 가게, 부엌, 밥상, 불판, 낚시터, 모래성). `stage.js`는 같은 캔버스에 그리는 작은 무대, `kit.js`는 재료와 요리 모양, `play.js`는 단추와 작은 놀이. 무엇을 사고 만들 수 있는지는 `core.js`의 `FOOD`, `SHOP`, `DISH`.
@@ -55,5 +56,5 @@ https://dydgus4263-prog.github.io/duo/
 - `home/sync.js`: 저장. 둘이 한판 방 링크(`?r=`)를 같이 쓰고, 방 번호를 SHA-256으로 바꾼 `rooms/<바꾼 번호>1`에 둔다. 0번에는 방을 하나씩 늘리던 첫 모양이 남아 있을 수 있고, 처음 열 때 `CORE.migrate`로 옮긴다. 데이터베이스 규칙은 그대로다. 저장 한 번은 6000자까지라 물건은 11글자로 줄인다(방마다 60개까지).
 - 집 잠금: 둘의 자리가 다 차면 모르는 기기는 바로 못 들어오고 `/a` 신호로 문을 두드린다(`SYNC.knock`). 안에 있는 기기가 허락하면 `allow`로 기기 번호가 들어간다. 화면에서 막는 것이고, 데이터베이스 규칙으로 막는 것은 아니다.
 - `home/three.js`: three.js 0.188.0에서 쓰는 것만 esbuild로 묶은 파일(MIT, `home/three-license.txt`).
-- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=13/?v=14/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
+- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=14/?v=15/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
 - 시험: `test/home.js` 맨 위 설명.

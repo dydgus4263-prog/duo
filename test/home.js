@@ -116,6 +116,20 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await B.click('[data-tk="2"]');await auto(B);await same('붓기');await A.click('[data-tk="3"]');await auto(A);s=await same('완성');assert(!s.ck&&s.ds.length===1&&s.mo.cook);
   for(const p of [A,B]){await p.click('[data-bite]');await w(400)}await shot(B,35);s=await same('먹기');assert(s.mo.eat&&!s.ds.length);for(const p of [A,B])await p.click('[data-out]');assert.equal(await A.evaluate(()=>HOME.PY.on()),false);
   }
+  if(PART===9){
+  // 자연: 잡고 줍고 캐고 따서 도감을 채우고, 부탁을 들어주고, 시장에서 판다
+  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false;HOME.fix={h:12,sn:0,wx:0,sd:1};HOME.tickClock()});
+  await act(A,'out',{x:1040,y:1022,s:0});await act(B,'out',{x:1036,y:1024,s:0});await same('밖');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.place()===7&&!HOME.W.busy());
+  const vw=p=>p.evaluate(()=>JSON.parse(JSON.stringify(SYNC.view)));const find=(p,t)=>p.evaluate(async t=>{const V=HOME.W,a=V.mine();for(const [x,z] of [[40,22],[-60,34],[-130,-60],[-420,-76],[-170,-150],[100,-90]]){a.x=x;a.z=z;while(V.world.build(x,z,6));for(let n=0;n<40;n++){await new Promise(r=>setTimeout(r,120));const o=V.wild.list().find(o=>o.t===t&&!o.fl&&Math.hypot(o.X-x,o.Z-z)<60);if(o){a.x=o.X;a.z=o.Z+1;await new Promise(r=>setTimeout(r,600));if(V.near()?.k==='wild'&&V.near().o.t===t)return V.near().o.k}}}return-1},t);
+  for(const t of ['g','d','b']){let k=-1;for(let n=0;n<4&&!(k>=0&&(await vw(A)).ct[k]>'0');n++){k=await find(A,t);assert(k>=0,'찾기 '+t);await A.evaluate(()=>document.querySelector('#act').click());await w(t==='d'?700:250);if(t==='d')await shot(A,50);await w(1500)}s=await same('얻기 '+t);assert.equal(s.ct[k],'1');assert.equal(s.bk[k],'1');await shot(A,51+'gdb'.indexOf(t))}
+  await B.click('#nav [data-o=wild]');await w(600);await shot(B,54);await B.click('#x');
+  // 부탁: 물건이 없으면 말만 하고, 있으면 건넨다. 같은 부탁은 한 번만
+  const ask=await A.evaluate(()=>CORE.asks(SYNC.view.day)[0]),c0=(await vw(A)).coin;const had=+(await vw(A)).ct[ask[1]];if(!had)await act(A,'take',{k:ask[1]});await same('부탁 물건');
+  const c1=(await vw(A)).coin,n1=+(await vw(A)).ct[ask[1]];const fk=await A.evaluate(i=>HOME.W.ride.FOLK[i][2],ask[0]);await A.evaluate(([x,z])=>{const a=HOME.W.mine();a.x=x;a.z=z;while(HOME.W.world.build(x,z,6));},fk);await w(900);await A.evaluate(i=>{const f=HOME.W.ride.folkAt(i),a=HOME.W.mine();a.x=f.x+1;a.z=f.z+1},ask[0]);await A.waitForFunction(()=>HOME.W.near()?.k==='talk');await w(500);await shot(A,55);await A.click('#act');s=await same('부탁');assert.equal(s.coin,c1+ask[2]);assert.equal(+s.ct[ask[1]],n1-1);assert.equal(s.rq[1],1);await shot(A,56);
+  const r2=await A.evaluate(()=>SYNC.act('give',{i:0}).ok);assert.equal(r2,false);
+  // 시장이 아니면 못 팔고, 시장에서는 모두 판다
+  assert.equal(await A.evaluate(()=>SYNC.act('sell',{k:-1}).ok),false);await act(A,'trip',{r:6,w:1});await same('시장');await A.waitForFunction(()=>HOME.W.place()===6&&!HOME.W.busy());const sum=await A.evaluate(()=>[...SYNC.view.ct].reduce((t,n,i)=>t+n*CORE.WILD[i][2],0)),c2=(await vw(A)).coin;assert(sum>0);await A.click('#nav [data-o=wild]');await shot(A,57);await A.click('[data-sell]');s=await same('팔기');assert.equal(s.coin,c2+sum);assert(!/[1-9]/.test(s.ct));
+  }
   if(PART===8){
   // 계곡: 고기를 같이 굽고 먹여 주고, 낚시한다. 바다: 모래성을 같이 짓고 조개를 줍는다
   for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false;HOME.W.V.quick=true});const at=async k=>{for(const p of [A,B])await p.waitForFunction(k=>HOME.W.place()===k&&!HOME.W.busy(),k,{timeout:20000})};

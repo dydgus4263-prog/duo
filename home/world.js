@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 바깥: 제주를 닮은 섬 하나. 집, 바다, 계곡, 시장이 모두 이 위에 있고 걸어서, 자전거로, 오토바이로, 차로 어디든 간다.
 // 좌표는 집의 좌표와 같다(집이 0,0, 북쪽이 -z). 높이, 바닷가, 길은 모두 함수로 정해져 있어 두 화면이 같다
-import {T,B,LIT,GLOW,mix,env,phase} from './models.js?v=13';
+import {T,B,LIT,GLOW,mix,env,phase} from './models.js?v=14';
 const Q=Math.PI/2,WD='#b98556',DW='#7d5338',WH='#fbf7ef',INK='#3b333d',BS=['#4b484d','#57535a','#403d43','#625e63'];
 export const root=new T.Group;root.visible=false;
 const CH=60,CL=4,SEE=205;
@@ -67,7 +67,7 @@ const raw=(x,z)=>{const L=shore(x,z);if(L<0)return-5.5*Math.min(1,-L/18)-.35*Mat
   {const q=hyp(x-ISL[0],(z-ISL[1])*1.4);if(q<56)y+=25*.5*(1+Math.cos(Math.PI*q/56))-4*sm(14,0,q)}
   return y};
 export function h(x,z,e=near(x,z)){if(!e)return raw(x,z);const W=e.w===2?9:2.6,F=e.w===2?27:9;if(e.d>F)return raw(x,z);const a=raw(e.x,e.z);return e.d<W?a:a+(raw(x,z)-a)*sm(W,F,e.d)}
-const inLot=(x,z,m=0)=>{for(const i in LOT){const [a,b]=LOT[i].o;if(Math.abs(x-a)<(i==='0'?19.4:i==='4'?18:i==='6'?30:18)+m&&z>b-(i==='0'?14.6:i==='6'?19:13)-m&&z<b+(i==='0'?14.5:i==='6'?23:13)+m)return+i||.5}return 0};
+export const inLot=(x,z,m=0)=>{for(const i in LOT){const [a,b]=LOT[i].o;if(Math.abs(x-a)<(i==='0'?19.4:i==='4'?18:i==='6'?30:18)+m&&z>b-(i==='0'?14.6:i==='6'?19:13)-m&&z<b+(i==='0'?14.5:i==='6'?23:13)+m)return+i||.5}return 0};
 /* ---------- 지역: 무엇이 자라고 누가 사는 곳인지 ---------- */
 // h 한라산 숲, c 감귤밭, y 유채꽃, t 녹차밭, v 마을, s 모래밭, o 오름과 목장
 export const zone=(x,z)=>{x+=9*Math.sin(z/23)+5*Math.sin(x/17);z+=8*Math.sin(x/29+2);const r=hyp(x-HL[0],z-HL[1]);if(r<212)return'h';if(Math.abs(x+330)<118&&z<-512&&z>-680)return's';if(hyp(x+215,z+200)<66)return'h';if(x>-430&&x<-262&&z>-300&&z<-176)return't';if(hyp(x-190,z+556)<95||hyp(x,z)<62)return'v';if(x>585||hyp(x+440,z+92)<78||x>470&&z>-180)return'y';if(z>-128&&Math.abs(x)<560)return hs(Math.floor(x/120)+9,Math.floor(z/90)+3)>.72?'v':'c';if(z<-470)return hs(Math.floor(x/110),7)>.5?'v':'c';return'o'};
@@ -124,11 +124,11 @@ function turbine(b,x,y,z){b.cyl(x,y,z,.95,26,WH,.5,{},12);b.box(x,y+25.6,z+.4,1.
 /* ---------- 조각 하나 채우기 ---------- */
 export const spin=[];                                              // 풍력발전기 날개 자리
 function fill(b,i,j,col){const r=rng(i*977+j*131+7),X0=i*CH,Z0=j*CH,Z=zone(X0+30,Z0+30);
-  const solid=(x,z,q)=>col.push([x,z,q]),okay=(x,z,m=9,l=8,sl=.7)=>{const e=near(x,z);if(e&&e.d<(e.w===2?m:Math.min(m,3.6)))return null;const L=shore(x,z);if(L<l||inLot(x,z,3.4))return null;if(z>12&&z<44&&Math.abs(x)<30||Math.abs(x-190)<34&&z>-545&&z<-508)return null;const y=h(x,z,e),s=hyp(h(x+1,z)-y,h(x,z+1)-y);return s>sl?null:{y,e,L,s}};
+  const solid=(x,z,q,k)=>col.push([x,z,q,k]),okay=(x,z,m=9,l=8,sl=.7)=>{const e=near(x,z);if(e&&e.d<(e.w===2?m:Math.min(m,3.6)))return null;const L=shore(x,z);if(L<l||inLot(x,z,3.4))return null;if(z>12&&z<44&&Math.abs(x)<30||Math.abs(x-190)<34&&z>-545&&z<-508)return null;const y=h(x,z,e),s=hyp(h(x+1,z)-y,h(x,z+1)-y);return s>sl?null:{y,e,L,s}};
   const put=(n,f,m,l,sl)=>{for(let q=0;q<n;q++){const x=X0+r()*CH,z=Z0+r()*CH,v=r(),o=okay(x,z,m,l,sl);if(o)f(x,o.y,z,v,q,o)}},G=GRASS(),g0=mix(G[1],'#2f4f2a',.1),face=(x,z,e)=>e?Math.atan2(e.x-x,e.z-z):0,tr=(x,y,z,s,n,p)=>{tree(b,x,y,z,s,n,p);solid(x,z,.5*s)};
   const plot=(a0,b0,w,d,kind)=>{const n=Math.round(w/1.25),m=Math.round(d/1.25),edge=(x,z,k)=>{const o=okay(x,z,8.6,11,.55);if(!o)return;for(let q=0;q<2;q++)b.add(CUBE,x+(hs(k,q)-.5)*.3,o.y+.22+q*.46,z+(hs(q,k)-.5)*.3,1.05+hs(k,q+5)*.35,.52,.8,BS[(k*3+q)&3],{y:hs(k,q+9)*1.2,z:(hs(k,3)-.5)*.3});solid(x,z,.62)};
     for(let k=0;k<=n;k++)if(Math.abs(k-n/2)>3){edge(a0+k*w/n,b0,k+i*31);edge(a0+k*w/n,b0+d,k+j*17+9)}for(let k=1;k<m;k++)if(Math.abs(k-m/2)>3){edge(a0,b0+k*d/m,k+55);edge(a0+w,b0+k*d/m,k+77)}
-    if(kind==='c')for(let u=4;u<w-2;u+=5.2)for(let v=4;v<d-2;v+=5.2){const x=a0+u+r()*.6,z=b0+v+r()*.6,o=okay(x,z,10,11);if(o){citrus(b,x,o.y,z,1.15+r()*.25,u+v|0);solid(x,z,.8)}}
+    if(kind==='c')for(let u=4;u<w-2;u+=5.2)for(let v=4;v<d-2;v+=5.2){const x=a0+u+r()*.6,z=b0+v+r()*.6,o=okay(x,z,10,11);if(o){citrus(b,x,o.y,z,1.15+r()*.25,u+v|0);solid(x,z,.8,'c')}}
     else if(kind==='y')for(let u=1.6;u<w-1;u+=1.05)for(let v=1.6;v<d-1;v+=1.05){const x=a0+u+r()*.5,z=b0+v+r()*.5,o=okay(x,z,9,11);if(!o)continue;const y=o.y,s=.8+r()*.4,c=env.s===0?'#f8d92e':env.s===1?'#8fc45a':env.s===2?'#fbf4ee':'#e9efe9';b.blade(x,y,z,.3,1*s,r()*6,g0,'#86b64a',.1,.1);for(let k=0;k<3;k++)b.leaf(OCT,x+(r()-.5)*.95,y+(.72+r()*.42)*s,z+(r()-.5)*.95,.3*s,.24*s,.3*s,k?c:mix(c,'#c9a516',.25),{y:r()*6,k:.35})}
     else for(let v=2.4;v<d-1;v+=2.1)for(let u=1.8;u<w-1;u+=1.3){const x=a0+u,z=b0+v,o=okay(x,z,9,11);if(o)b.leaf(LOW,x,o.y+.16,z,.5,.34,.42,env.s===3?'#dfe8e0':u*3%2>1?'#6fae4e':'#5c9c48',{y:u,k:.03})}};
   const homeAt=(n,f=house)=>put(n,(x,y,z,q,k,o)=>{if(o.s>.25||col.some(c=>c.big&&hyp(c[0]-x,c[1]-z)<15))return;const a=o.e?Math.abs(Math.sin(face(x,z,o.e)))>.8?0:face(x,z,o.e):0;f(b,x,y,z,Math.cos(a)<-.2?0:a*.25,(q*99|0)+k);const c=[x,z,4.3];c.big=1;col.push(c);for(const u of [-3.4,3.4])solid(x+u,z,2.7)},17,16,.3);

@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 화면과 조작
-import * as W from './view.js?v=3';
-import {wallTex,floorTex} from './models.js?v=3';
+import * as W from './view.js?v=4';
+import {wallTex,floorTex} from './models.js?v=4';
 const C=CORE,S=SYNC,V=W.V,$=i=>document.getElementById(i),ls=S.ls,IT=C.ITEMS,N=C.N;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const bat=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:/[013678lmnr]$/i.test(w)?1:0};

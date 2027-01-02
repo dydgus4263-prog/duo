@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 나들이: 자동차와 근교 세 곳(바다, 숲속 계곡, 읍내 시장). 걷는 칸과 앉는 곳은 core.js의 PLACES와 맞춘다
-import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=3';
-import {tree} from './house.js?v=3';
+import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=4';
+import {tree} from './house.js?v=4';
 const Q=Math.PI/2,WD='#c98f5c',DW='#94643f',WH='#fbf7ef',GOLD='#f2c14b',INK='#3b333d';
 const solid=(f,cast=true)=>{const b=new B;f(b);const g=new T.Group,m=new T.Mesh(B.merge(b.a),LIT);m.castShadow=cast;m.receiveShadow=true;g.add(m);if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
 const lam=(c,map)=>new T.MeshLambertMaterial({color:c,map:map||null});

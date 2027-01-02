@@ -1,8 +1,8 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=3';
-import * as HS from './house.js?v=3';
-import * as SK from './sky.js?v=3';
-import * as TR from './trip.js?v=3';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=4';
+import * as HS from './house.js?v=4';
+import * as SK from './sky.js?v=4';
+import * as TR from './trip.js?v=4';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -148,13 +148,13 @@ function camera(a=W/HH,d=D*V.z){aimAt(a,d);if(a===W/HH&&(V.edit||a<.9)){cam.setV
 export function focus(f,now,el=V.el){const p={x:look.x,z:look.z,d:D*V.z},e0=V.el;V.fol=null;V.focus=f;V.el=el;const [x,z]=f<0?[0,.5]:f>3?[0,.5]:ctr(f);const c=[look.x,look.z];look.set(x,f<0?1:1.5,z);const d=fitD();V.z=1;D=d;if(!now)tw={t:0,x0:p.x,z0:p.z,d0:p.d,x,z,d,e0,e:el};if(!now)V.el=e0;if(tw)look.set(c[0],look.y,c[1]);if(S)lights();redraw()}
 function fly(dt){if(!tw)return false;tw.t=Math.min(1,tw.t+dt/520);const k=1-(1-tw.t)**3;look.x=tw.x0+(tw.x-tw.x0)*k;look.z=tw.z0+(tw.z-tw.z0)*k;V.z=(tw.d0+(tw.d-tw.d0)*k)/D;if(tw.e!==undefined)V.el=tw.e0+(tw.e-tw.e0)*k;if(tw.t===1){V.z=1;tw=null}return true}
 function frame(t){
-  requestAnimationFrame(frame);const raw=t-rq;rq=t;if(!S||!W||document.hidden)return;const dt=Math.min(60,t-last);
+  requestAnimationFrame(frame);const raw=t-rq;rq=t;if(!S||!W||document.hidden)return;const gap=Math.min(500,t-last),dt=Math.min(60,gap);
   HS.ext.userData.n=0;auto();const hang=S.av.some(a=>{const m=a.u&&map.get(a.u);return m&&m.g.userData.mv})||V.hang,alive=tw||V.mv||drive||hang||V.fol&&V.ch||HS.R.t!==HS.R.to||HS.doors.some(d=>d.t>0)||A.some(a=>a.g.visible&&(a.path.length||a.end||a.dance||a.wave>t));
   const soft=!V.edit&&(SK.falling()||PL);if(!dirty&&!alive&&t-last<(soft?30:66))return;last=t;
   // 화면이 밀리면 그리는 크기를 조금씩 줄여 부드럽게 유지한다
   if(V.adapt&&alive&&raw<160){slow+=raw;if(++ns>=45){const q=slow/ns;ns=slow=0;if(q>27&&PR>.5){PR=Math.max(.5,PR*.82);size()}}}
   // 가만히 있을 때는 천천히 그려 배터리를 아낀다
-  driving(dt,t);step(dt,t);fly(dt);V.ch=chase(dt);SK.step(t);if(PL)TR.step(t);const rf=HS.roofStep(dt),[dm,snd]=HS.swing(A,t,dt);if(snd)V.sound?.(snd);let an=false;if(rf)shade=true;
+  driving(gap,t);step(dt,t);fly(dt);V.ch=chase(dt);SK.step(t);if(PL)TR.step(t);const rf=HS.roofStep(dt),[dm,snd]=HS.swing(A,t,dt);if(snd)V.sound?.(snd);let an=false;if(rf)shade=true;
   V.hang=false;for(const m of map.values()){const i=m.o.i,mv=m.g.userData.mv;if(mv){const n=A.filter(a=>a.g.visible&&a.pose==='sit'&&!a.path.length&&!a.jump&&S.av[a.c].u===m.o.u).length,to=n?i==='sw'?.14+n*.1:.07+n*.05:0;m.am=(m.am||0)+(to-(m.am||0))*(1-Math.exp(-dt*.0016));if(m.am<.004&&!n)m.am=0;m.an=m.am*Math.sin(t*(i==='sw'?.0021:.0024));mv.rotation.x=m.an;if(m.am)V.hang=true}
     if(m.fresh){const k=Math.min(1,(t-m.t)/380);m.g.scale.setScalar(k<1?1+Math.sin(k*9)*(1-k)*.35-(1-k)**3:1);if(k===1)m.fresh=false;an=true}
     else if(i==='ca'||i==='dg')m.g.scale.y=1+Math.sin(t*.0025+m.o.x)*.035;else if(i==='fn'&&m.o.o)m.g.rotation.y=m.o.d*Q+Math.sin(t*.0009)*.6}

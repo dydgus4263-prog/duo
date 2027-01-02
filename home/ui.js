@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 화면과 조작
-import * as W from './view.js?v=1';
-import {wallTex,floorTex} from './models.js?v=1';
+import * as W from './view.js?v=2';
+import {wallTex,floorTex} from './models.js?v=2';
 const C=CORE,S=SYNC,V=W.V,$=i=>document.getElementById(i),ls=S.ls,IT=C.ITEMS,N=C.N;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const bat=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:/[013678lmnr]$/i.test(w)?1:0};
@@ -13,6 +13,7 @@ let tt;const toast=t=>{if(!t)return;$('ts').textContent=t;$('ts').hidden=false;c
 const P=(d,w=6)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,ic=h=>`<svg viewBox="0 0 64 64" aria-hidden="true">${h}</svg>`;
 const I={home:P('M8 30 32 10l24 20M14 26v28h36V26'),book:P('M12 10h34q6 0 6 6v38H18q-6 0-6-6ZM14 44h36')+'<path d="M32 36C20 28 23 18 28 19c3 0 4 4 4 4s1-4 4-4c5-1 8 9-4 17Z" fill="#d2355a"/>',set:P('M12 18h40M12 32h40M12 46h40'),
   edit:P('M8 34v16M56 34v16M8 44h48M14 34V20q0-6 6-6h24q6 0 6 6v14M14 30h36v10H14Z',5),day:P('M10 24h44v32H10ZM10 24l6-12h32l6 12M32 24v32',5),say:P('M10 12h44v30H32L20 54V42H10Z',5),cam:P('M8 20h12l4-8h16l4 8h12v32H8Z',5)+'<circle cx="32" cy="35" r="9" fill="none" stroke="currentColor" stroke-width="5"/>',
+  roof:P('M4 30 32 10l28 20M12 28v26h40V28M28 54V40h9v14',5),
   lamp:P('M22 42q-10-8-8-20A18 18 0 0 1 50 22q2 12-8 20v4H22ZM25 55h14',5),eye:P('M14 40A19 19 0 1 0 16 20M14 8v14h14',5)};
 const HEART=ART.svg('0 0 64 64',ART.heart(32,32,2.2,'#ff5f8d')),coin='<i class="co"></i>';
 // 소리
@@ -21,20 +22,23 @@ const beep=(f,d=.08,w='triangle',v=.12,at=0)=>{if(mute)return;try{ac=ac||new Aud
 const tune=a=>a.forEach((f,i)=>beep(f,.2,'triangle',.12,i*.1)),thud=()=>{beep(170,.13,'sine',.3);beep(520,.05,'triangle',.06)};
 // 레코드를 켜면 나오는 잔잔한 음악: 코드 네 개를 돌며 그 자리에서 만든다
 const CH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];let beat=0;
-setInterval(()=>{const s=S.view;if(!s||S.seat<0||mute||!ac||document.hidden||!s.it.some(o=>o.i==='lp'&&o.o&&o.r===V.room))return;const c=CH[beat++%4];beep(c[0]/2,2,'sine',.09);c.forEach((f,i)=>beep(f,1.7,'triangle',.022,.03*i));for(let i=0;i<4;i++)if(Math.random()<.6)beep(c[Math.random()*4|0]*2,.5,'sine',.035,i*.55+(i%2)*.06)},2200);
+setInterval(()=>{const s=S.view;if(!s||S.seat<0||mute||!ac||document.hidden||!s.it.some(o=>o.i==='lp'&&o.o&&(V.focus<0||o.r===V.focus)))return;const c=CH[beat++%4];beep(c[0]/2,2,'sine',.09);c.forEach((f,i)=>beep(f,1.7,'triangle',.022,.03*i));for(let i=0;i<4;i++)if(Math.random()<.6)beep(c[Math.random()*4|0]*2,.5,'sine',.035,i*.55+(i%2)*.06)},2200);
 
 /* ---------- 둘레 ---------- */
 let mode='live',cat='',sel=null,undo=[],hint='',hintT=0;
 const say=(t,ms=4200)=>{hint=t;$('hint').textContent=$('bar').hidden?t:'';clearTimeout(hintT);if(ms)hintT=setTimeout(()=>{hint='';$('hint').textContent=''},ms)};
+const lit=()=>S.view.rm.some((m,r)=>r<3&&(V.focus<0||V.focus===r)&&m.l);
 const today=()=>{const s=S.view,t=s.td;return(!t.pr&&t.pk[S.seat]<0?1:0)+(!t.gd&&C.guestN(s)>=C.GUEST[t.g][3]?1:0)};
+// 바뀐 것이 있을 때만 다시 그린다. 누르는 도중에 단추가 새것으로 바뀌면 눌리지 않는다
+const put=(e,h)=>{if(e.h===h)return false;e.h=h;e.innerHTML=h;return true};
 function draw(){
   const s=S.view;if(!s||S.seat<0)return;const o=1-S.seat;
   $('top').hidden=$('nav').hidden=$('side').hidden=false;
   $('hn').textContent=hn();$('hs').textContent=!s.u[o].d.length?'상대가 아직 안 왔어요':live(o)?`${nim(o)} 접속 중`:`${nim(o)} ${S.p[o]?ago(S.p[o])+' 다녀감':'기다리는 중'}`;
   $('cn').innerHTML=coin+s.coin;
-  $('rooms').innerHTML=C.ROOMS.map(([n],r)=>{const have=s.own>>r&1,h=[0,1].filter(c=>s.av[c].r===r&&s.u[c].d.length&&r!==V.room);return`<button data-r="${r}" class="${have?'':'no'}" aria-pressed="${r===V.room}">${have?n:'+ '+n}${h.map(c=>ART.head(c).replace('<svg','<svg class="h'+c+'"')).join('')}</button>`}).join('');
-  $('lamp').classList.toggle('on',!!s.rm[V.room].l);$('lamp').hidden=V.room===3||mode==='edit';
-  if(mode==='live'){const n=today();$('nav').innerHTML=`<div class="main"><button class="p" data-m="edit">${ic(I.edit)}꾸미기</button><button data-o="day" class="${n?'dot':''}">${ic(I.day)}오늘</button><button data-o="say">${ic(I.say)}한마디</button><button data-o="photo">${ic(I.cam)}사진</button></div>`}
+  const rf=W.roofOn();put($('rooms'),[['전체',-1],...C.ROOMS.map((n,r)=>[n,r])].map(([n,r])=>{const h=r<0?[]:[0,1].filter(c=>s.av[c].r===r&&s.u[c].d.length);return`<button data-r="${r}" aria-pressed="${r===V.focus&&!rf}">${n}${h.map(c=>ART.head(c).replace('<svg','<svg class="h'+c+'"')).join('')}</button>`}).join(''));
+  $('lamp').classList.toggle('on',lit());$('lamp').hidden=mode==='edit'||V.focus===3||rf;$('roof').classList.toggle('on',rf);$('roof').hidden=mode==='edit';
+  if(mode==='live'){const n=today();put($('nav'),`<div class="main"><button class="p" data-m="edit">${ic(I.edit)}꾸미기</button><button data-o="day" class="${n?'dot':''}">${ic(I.day)}오늘</button><button data-o="say">${ic(I.say)}한마디</button><button data-o="photo">${ic(I.cam)}사진</button></div>`)}
   else tray();
   tags();
 }
@@ -51,17 +55,17 @@ const hearts=(n,c=S.seat)=>{const p=W.head(c)||[$('sc').clientWidth/2,$('sc').cl
 let sc0={};
 const have=i=>S.view.inv.filter(v=>v[0]===i);
 function tray(){
-  const s=S.view,own=s.inv.length,cs=[['box','창고'+(own?' '+own:'')],['style',V.room===3?'바닥':'벽과 바닥'],...C.CATS];if(!cat)cat=own?'box':'sit';
+  const s=S.view,own=s.inv.length,cs=[['box','창고'+(own?' '+own:'')],['style',V.focus===3?'마당 바닥':'벽과 바닥'],...C.CATS];if(!cat)cat=own?'box':'sit';
   const cx=$('nav').querySelector('.cats')?.scrollLeft||0,old=$('nav').querySelector('.tray');if(old)sc0[old.dataset.c]=old.scrollLeft;
   let h='';
   if(cat==='style')h=style();
   else{const l=cat==='box'?[...new Set(s.inv.map(v=>v[0]))]:C.IDS.filter(i=>IT[i][1]===cat);
     h=l.map(i=>{const v=have(i),q=IT[i][3],c=v[0]?v[0][1]:IT[i][6];return`<button data-i="${i}" class="${v.length?'hv':''}"><img src="${W.thumb(i,c)}" alt="">${v.length>1||cat==='box'&&v.length?`<em>${v.length}</em>`:''}<b>${IT[i][2]}</b>${v.length?'<span>창고에 있음</span>':`<span class="${s.coin<q?'low':''}">${coin}${q}</span>`}</button>`}).join('')||'<p>창고가 비었어요. 오른쪽 갈래에서 골라 보세요.</p>'}
-  $('nav').innerHTML=`<div class="cats"><button class="p" data-m="live">다 했어요</button>${cs.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cat}">${n}</button>`).join('')}</div><div class="tray" data-c="${cat}">${h}</div>`;
+  if(!put($('nav'),`<div class="cats"><button class="p" data-m="live">다 했어요</button>${cs.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cat}">${n}</button>`).join('')}</div><div class="tray" data-c="${cat}">${h}</div>`))return;
   $('nav').querySelector('.cats').scrollLeft=cx;$('nav').querySelector('.tray').scrollLeft=sc0[cat]||0;
 }
 const swc=new Map,sw=(k,f)=>{if(!swc.has(k)){const t=f();const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(t.image,0,0,t.image.width*.5,t.image.height*.5,0,0,96,96);swc.set(k,c.toDataURL());t.dispose()}return swc.get(k)};
-function style(){const s=S.view,m=s.rm[V.room],y=V.room===3;
+function style(){const s=S.view,r=V.focus,m=s.rm[r],y=r===3;if(!m)return'<p>위에서 방을 먼저 골라 주세요.</p>';
   const fl=(y?C.YARDS:C.FLOORS).map((n,i)=>`<button data-fl="${i}" aria-pressed="${m.f===i}"><div class="sw" style="background-image:url(${sw('f'+y+i,()=>floorTex(i,y))})"></div>${n}</button>`).join('');if(y)return fl;
   return C.COL.map(([n],i)=>`<button data-wc="${i}" aria-pressed="${m.c===i}"><div class="sw" style="background-image:url(${sw('w'+m.w+i,()=>wallTex(m.w,i))})"></div>${n} 벽</button>`).join('')+'<i class="gap"></i>'+C.WALLS.map((n,i)=>`<button data-wp="${i}" aria-pressed="${m.w===i}"><div class="sw" style="background-image:url(${sw('w'+i+m.c,()=>wallTex(i,m.c))})"></div>${n}</button>`).join('')+'<i class="gap"></i>'+fl}
 // sel: {o 물건, neu 새로 놓는 중, drag}
@@ -70,21 +74,21 @@ function bar(){
   const o=sel.o,q=IT[o.i],free=have(o.i).length,why=sel.why;
   b.innerHTML=`<p class="${why?'bad':''}">${why?esc(why):sel.neu?`${q[2]}${free?'':` <span>${coin.replace('co"','co" style="width:14px;height:14px;border-width:2px;vertical-align:-1px"')} ${q[3]}</span>`}: 끌어서 자리를 정해요`:q[2]}</p><div class="sws">${C.COL.map(([n,h],i)=>`<button data-c="${i}" style="background:${h}" aria-label="${n}" aria-pressed="${o.c===i}"></button>`).join('')}</div><div class="bt">${sel.neu?`<button class="b" data-b="x">취소</button>${q[0]==='w'||q[4]===q[5]&&q[0]==='r'?'':'<button class="b" data-b="turn">돌리기</button>'}<button class="b r" data-b="put" ${why?'disabled':''}>여기 놓기</button>`:`${q[0]==='w'?'':'<button class="b" data-b="turn">돌리기</button>'}${q[7].on?`<button class="b" data-b="tog">${o.o?'끄기':'켜기'}</button>`:''}<button class="b" data-b="store">창고에 넣기</button><button class="b p" data-b="x">됐어요</button>`}</div>`}
 function check(){if(!sel)return;const s=S.view,o=sel.o;
-  if(!sel.neu){const p=s.it.find(q=>q.u===o.u);if(!p||p.r!==V.room){sel=null;toast('상대가 방금 치웠어요.');V.hide='';W.sync(s);return bar()}
+  if(!sel.neu){const p=s.it.find(q=>q.u===o.u);if(!p){sel=null;toast('상대가 방금 치웠어요.');V.hide='';W.sync(s);return bar()}
     if(!sel.drag)sel.o={...p};else{sel.kids=C.carry(s,p,o);sel.why=C.can(s,o,sel.kids.map(k=>k.u));W.ghost(o,sel.why,sel.kids);return bar()}
     W.ghost(null);W.peer(p.u,S.seat);return bar()}
   sel.why=C.can(s,o);if(!sel.why&&!have(o.i).length&&s.coin<IT[o.i][3])sel.why=`코인이 ${IT[o.i][3]-s.coin}개 모자라요.`;W.ghost(o,sel.why);bar()}
-function choose(i){const s=S.view,c=have(i)[0]?.[1]??IT[i][6];if(C.K(i)==='w'&&V.room===3)return toast('마당에는 벽이 없어요.');
-  const near=W.centre(),d=C.K(i)==='w'?W.front():0,p=C.spot(s,i,V.room,d,near)||{x:4,y:C.K(i)==='w'?1:4,d};
-  sel={neu:1,o:{u:'',i,r:V.room,...p,c,o:1}};beep(660);check()}
+function choose(i){const s=S.view,c=have(i)[0]?.[1]??IT[i][6],wl=C.K(i)==='w';let r=V.focus<0?s.av[S.seat].r:V.focus;if(wl&&r===3){r=0;W.focus(0);draw()}
+  const near=W.centre(r),d=wl?0:0,p=C.spot(s,i,r,d,near,wl?W.fronts(r):undefined)||(wl?C.spot(s,i,r,0):null)||{x:4,y:wl?1:4,d};
+  sel={neu:1,o:{u:'',i,r,...p,c,o:1}};beep(660);check()}
 function grab(u){const p=S.view.it.find(q=>q.u===u);if(!p)return;sel={o:{...p}};S.poke('e'+u);beep(600);check()}
 function drop0(){sel=null;V.hide='';W.ghost(null);W.peer('');W.sync(S.view);bar()}
 const uid=()=>{let u;do u=S.rnd(3);while(S.view.it.some(p=>p.u===u));return u};
 function back(f){undo.push(f);undo=undo.slice(-20)}
-function turn(){const o=sel.o,[w,h]=C.dim(o.i,o.d),n=(o.d+1)&3,x=Math.max(0,Math.min(N-h,o.x+((w-h)>>1))),y=Math.max(0,Math.min(N-w,o.y+((h-w)>>1)));
+function turn(){const o=sel.o,[RW,RH]=C.SZ[o.r],[w,h]=C.dim(o.i,o.d),n=(o.d+1)&3,x=Math.max(0,Math.min(RW-h,o.x+((w-h)>>1))),y=Math.max(0,Math.min(RH-w,o.y+((h-w)>>1)));
   if(sel.neu){Object.assign(o,{d:n,x,y});beep(500);return check()}
   // 그 자리에서 안 돌아가면 가까운 곳을 찾는다
-  const s=S.view,p=s.it.find(q=>q.u===o.u);for(let k=1;k<4;k++)for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const e=(o.d+k)&3,[W2,H2]=C.dim(o.i,e),t={...p,d:e,x:Math.max(0,Math.min(N-W2,(k&1?x:o.x)+a)),y:Math.max(0,Math.min(N-H2,(k&1?y:o.y)+b))};if(!C.can(s,t,C.carry(s,p,t).map(q=>q.u)))return move(t)}
+  const s=S.view,p=s.it.find(q=>q.u===o.u);for(let k=1;k<4;k++)for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const e=(o.d+k)&3,[W2,H2]=C.dim(o.i,e),t={...p,d:e,x:Math.max(0,Math.min(RW-W2,(k&1?x:o.x)+a)),y:Math.max(0,Math.min(RH-H2,(k&1?y:o.y)+b))};if(!C.can(s,t,C.carry(s,p,t).map(q=>q.u)))return move(t)}
   toast('좁아서 돌릴 수 없어요.')}
 function move(t){const p={...S.view.it.find(q=>q.u===t.u)},r=S.act('move',{u:t.u,r:t.r,x:t.x,y:t.y,d:t.d});if(!r.ok){toast(r.why);return check()}thud();back(()=>S.act('move',{u:p.u,r:p.r,x:p.x,y:p.y,d:p.d}));check()}
 $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;const o=sel.o;
@@ -93,25 +97,27 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;const
   if(k==='tog'){S.act('tog',{u:o.u});beep(880);check()}
   if(k==='store'){const r=S.act('store',{u:o.u});if(r.ok){beep(330);const q={...o};back(()=>S.act('put',{u:uid(),i:q.i,r:q.r,x:q.x,y:q.y,d:q.d,k:q.c}));drop0();toast(`${J(IT[o.i][2],'을','를')} 창고에 넣었어요.`)}else toast(r.why)}
   if(k==='put'){const u=uid(),r=S.act('put',{u,i:o.i,r:o.r,x:o.x,y:o.y,d:o.d,k:o.c});if(!r.ok){toast(r.why);return check()}thud();back(()=>S.act('store',{u}));drop0();if(r.bought)beep(1180,.18,'triangle',.08,.08)}};
-function setMode(m){mode=m;V.edit=m==='edit';sel=null;V.hide='';W.ghost(null);W.peer('');cat='';W.sync(S.view);bar();draw();$('cam0').innerHTML=ic(I.eye);if(m==='edit')say('놓인 물건을 누르고 끌면 옮길 수 있어요.');else{say('')}edge()}
-const edge=()=>{const e=mode==='edit';$('lamp').hidden=e||V.room===3;$('cam0').setAttribute('aria-label',e?'되돌리기':'처음 시점으로')};
-$('cam0').onclick=()=>{if(mode==='live')return W.resetCam();const f=undo.pop();if(!f)return toast('되돌릴 것이 없어요.');const r=f();sel=null;V.hide='';toast(r&&!r.ok?'이제는 되돌릴 수 없어요.':'되돌렸어요.');W.sync(S.view);W.peer('');bar()};
-$('lamp').onclick=()=>{S.act('lamp',{r:V.room});beep(900)};
+function setMode(m){mode=m;if(W.roofOn())W.roof(false);V.edit=m==='edit';sel=null;V.hide='';W.ghost(null);W.peer('');cat='';W.sync(S.view);bar();draw();$('cam0').innerHTML=ic(I.eye);if(m==='edit')say('물건을 누르고 끌면 옮겨요. 방과 마당 사이로도 옮길 수 있어요.');else{say('')}edge()}
+const edge=()=>{const e=mode==='edit';$('lamp').hidden=e||V.focus===3;$('cam0').setAttribute('aria-label',e?'되돌리기':'처음 시점으로')};
+$('cam0').onclick=()=>{if(mode==='live'){W.resetCam();return draw()}const f=undo.pop();if(!f)return toast('되돌릴 것이 없어요.');const r=f();sel=null;V.hide='';toast(r&&!r.ok?'이제는 되돌릴 수 없어요.':'되돌렸어요.');W.sync(S.view);W.peer('');bar()};
+$('lamp').onclick=()=>{S.act('lamp',{r:V.focus,v:lit()?0:1});beep(900)};
+$('roof').onclick=()=>{const on=!W.roofOn();W.roof(on);beep(on?300:520,.2,'sine',.2);draw()};
+V.sound=k=>k==='open'?(beep(240,.16,'sine',.16),beep(330,.1,'triangle',.05,.07)):beep(140,.12,'sine',.22);
 
 /* ---------- 손가락과 마우스 ---------- */
 const pt=new Map;let g=null;const cv=$('cv'),at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 cv.addEventListener('pointerdown',e=>{if(!S.view||S.seat<0)return;try{cv.setPointerCapture(e.pointerId)}catch{}const p=at(e);pt.set(e.pointerId,p);if(pt.size>1){if(g?.item)cancelDrag();g={two:1};return}
   g={p,t:performance.now(),moved:0,slide:e.button===2||e.shiftKey};
-  if(mode==='edit'&&!g.slide){const h=W.pick(...p);if(sel?.neu){const q=W.drop(...p,sel.o),[w,k]=C.dim(sel.o.i,sel.o.d);if(q&&q.d===sel.o.d&&Math.abs(q.x-sel.o.x)<=Math.max(1,w/2)&&Math.abs(q.y-sel.o.y)<=Math.max(1,k/2))g.item=1}else if(h.u){g.hit=h.u;if(sel&&sel.o.u===h.u)g.item=1}if(g.item){const q=W.drop(...p,sel.o);g.off=q&&q.d===sel.o.d?[sel.o.x-q.x,sel.o.y-q.y]:[0,0]}}});
+  if(mode==='edit'&&!g.slide){const h=W.pick(...p);if(sel?.neu){const q=W.drop(...p,sel.o),[w,k]=C.dim(sel.o.i,sel.o.d);if(q&&q.d===sel.o.d&&q.r===sel.o.r&&Math.abs(q.x-sel.o.x)<=Math.max(1,w/2)&&Math.abs(q.y-sel.o.y)<=Math.max(1,k/2))g.item=1}else if(h.u){g.hit=h.u;if(sel&&sel.o.u===h.u)g.item=1}if(g.item){const q=W.drop(...p,sel.o);g.off=q&&q.d===sel.o.d&&q.r===sel.o.r?[sel.o.x-q.x,sel.o.y-q.y]:[0,0]}}});
 function cancelDrag(){if(sel&&!sel.neu){sel.drag=0;V.hide='';W.sync(S.view);check()}}
 cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o||!g)return;const p=at(e);
   if(pt.size>1){const q=[...pt].find(([k])=>k!==e.pointerId)[1],a=Math.hypot(o[0]-q[0],o[1]-q[1]),b=Math.hypot(p[0]-q[0],p[1]-q[1]);if(a>5&&b>5)W.zoom(a/b);W.slide((p[0]-o[0])/2,(p[1]-o[1])/2);pt.set(e.pointerId,p);return}
   pt.set(e.pointerId,p);if(g.two)return;if(!g.moved&&Math.hypot(p[0]-g.p[0],p[1]-g.p[1])<7)return;
   if(!g.moved){g.moved=1;o[0]=p[0];o[1]=p[1];
     // 고르지 않은 가구도 꾹 누르지 않고 바로 끌 수 있다
-    if(mode==='edit'&&!sel&&g.hit){grab(g.hit);if(sel){g.item=1;const q=W.drop(...g.p,sel.o);g.off=q&&q.d===sel.o.d?[sel.o.x-q.x,sel.o.y-q.y]:[0,0]}}
+    if(mode==='edit'&&!sel&&g.hit){grab(g.hit);if(sel){g.item=1;const q=W.drop(...g.p,sel.o);g.off=q&&q.d===sel.o.d&&q.r===sel.o.r?[sel.o.x-q.x,sel.o.y-q.y]:[0,0]}}
     if(g.item&&sel&&!sel.neu){sel.drag=1;const ks=C.kids(S.view,sel.o);V.hide=sel.o.u;V.hk=ks;W.peer('');W.sync(hidden(S.view,ks))}}
-  if(g.item&&sel){const q=W.drop(...p,sel.o);if(q){const [w,h]=C.dim(sel.o.i,q.d),m=C.K(sel.o.i)==='w'?C.ROWS:N,f=q.d===sel.o.d?g.off:[0,0],x=Math.max(0,Math.min(N-w,q.x+f[0])),y=Math.max(0,Math.min(m-h,q.y+f[1]));if(x!==sel.o.x||y!==sel.o.y||q.d!==sel.o.d){if(q.d!==sel.o.d)g.off=[0,0];Object.assign(sel.o,{x,y,d:q.d});beep(300,.02,'square',.02);check()}}return}
+  if(g.item&&sel){const q=W.drop(...p,sel.o);if(q){const [w,h]=C.dim(sel.o.i,q.d),[RW,RH]=C.SZ[q.r],m=C.K(sel.o.i)==='w'?C.ROWS:RH,f=q.d===sel.o.d&&q.r===sel.o.r?g.off:[0,0],x=Math.max(0,Math.min(RW-w,q.x+f[0])),y=Math.max(0,Math.min(m-h,q.y+f[1]));if(x!==sel.o.x||y!==sel.o.y||q.d!==sel.o.d||q.r!==sel.o.r){if(q.d!==sel.o.d||q.r!==sel.o.r)g.off=[0,0];Object.assign(sel.o,{x,y,d:q.d,r:q.r});beep(300,.02,'square',.02);check()}}return}
   if(g.slide)W.slide(p[0]-o[0],p[1]-o[1]);else W.orbit(p[0]-o[0],p[1]-o[1])});
 const hidden=(s,ks)=>({...s,it:s.it.filter(o=>!ks.some(k=>k.u===o.u))});
 const up=e=>{const p=pt.get(e.pointerId);pt.delete(e.pointerId);if(!p||!g)return;const q=g;if(pt.size)return;g=null;if(q.two)return;
@@ -121,33 +127,31 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.a
 cv.addEventListener('wheel',e=>{e.preventDefault();W.zoom(e.deltaY>0?1.08:.93)},{passive:false});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!S.view)return;if(e.key==='Escape'){if(!$('sh').hidden)close();else if(sel)drop0()}if(sel&&mode==='edit'&&$('sh').hidden){if(e.key==='r')turn();if(e.key==='Delete'&&!sel.neu)$('bar').querySelector('[data-b=store]').click()}});
 function tap(x,y){
-  const h=W.pick(x,y),s=S.view;
+  const h=W.pick(x,y),s=S.view;if(h.roof){W.roof(false);beep(520);return draw()}
   if(mode==='edit'){if(sel?.neu){const q=W.drop(x,y,sel.o);if(q){const [w,k]=C.dim(sel.o.i,q.d);Object.assign(sel.o,q);check()}return}if(h.u&&h.u!==sel?.o.u)return grab(h.u);return sel&&h.u!==sel.o.u?drop0():0}
   if(h.who!==null){hearts(5,h.who);W.wave(h.who);tune([660,880]);S.poke('h'+h.who);return}
   const o=h.u&&s.it.find(p=>p.u===h.u);
   if(o){const q=C.O(o.i);
-    if(q.seat&&!(s.av[S.seat].u===o.u&&q.on)){let b=0,bd=1e9;q.seat.forEach((_,k)=>{if(s.av[1-S.seat].u===o.u&&s.av[1-S.seat].s===k)return;const e=W.seat(o,k),d=Math.hypot(e.x-h.at.x,e.z-h.at.z,(e.y-h.at.y)*1.5);if(d<bd){bd=d;b=k}});return go({u:o.u,s:b,x:o.x,y:o.y})}
+    if(q.seat&&!(s.av[S.seat].u===o.u&&q.on)){let b=0,bd=1e9;q.seat.forEach((_,k)=>{if(s.av[1-S.seat].u===o.u&&s.av[1-S.seat].s===k)return;const e=W.seat(o,k),d=Math.hypot(e.x-h.at.x,e.z-h.at.z,(e.y-h.at.y)*1.5);if(d<bd){bd=d;b=k}});return go({u:o.u,s:b,r:o.r,x:o.x,y:o.y})}
     if(q.on){const r=S.act('tog',{u:o.u});beep(o.o?520:900);if(r.ok)after(r);return}
     if(o.i==='ca')return beep(880,.25,'sine',.1),beep(1180,.2,'sine',.08,.1),toast('야옹.');if(o.i==='dg')return beep(330,.1,'square',.06),beep(330,.1,'square',.06,.18),toast('멍멍!');
     if(o.i==='pn')return}
-  if(h.floor)go({x:Math.floor(h.floor[0]+N/2),y:Math.floor(h.floor[1]+N/2)})}
-function go(x){const r=S.act('go',{r:V.room,...x});if(!r.ok)return toast(r.why);beep(420,.05,'triangle',.06);pend=r.mo!==undefined?r:null}
+  if(h.door)return go(W.through(h.door,S.seat));
+  if(h.floor)go(h.floor)}
+function go(x){const r=S.act('go',x);if(!r.ok)return toast(r.why);beep(420,.05,'triangle',.06);pend=r.mo!==undefined?r:null}
 // 둘의 순간은 걸어가서 앉았을 때 보여 준다
 let pend=null,lastMo='';
-V.arrive=(c,u)=>{const s=S.view,k=C.moment(s);if(k<0){lastMo='';return}if(s.av.some(a=>a.r!==V.room))return;const key=k+JSON.stringify(s.av);if(key===lastMo)return;lastMo=key;hearts(6,0);hearts(6,1);const m=C.MOM[k];if(pend?.first){pend=null;tune([523,659,784,1047]);big(`<h1>${m[1]}</h1><p>처음 생긴 둘의 순간이에요. 일지에 남겼고 코인 25개를 받았어요.</p><button class="b r">좋아요</button>`)}else{pend=null;toast(m[1])}};
+V.arrive=(c,u)=>{const s=S.view,k=C.moment(s);if(k<0){lastMo='';return}const key=k+JSON.stringify(s.av);if(key===lastMo)return;lastMo=key;hearts(6,0);hearts(6,1);const m=C.MOM[k];if(pend?.first){pend=null;tune([523,659,784,1047]);big(`<h1>${m[1]}</h1><p>처음 생긴 둘의 순간이에요. 일지에 남겼고 코인 25개를 받았어요.</p><button class="b r">좋아요</button>`)}else{pend=null;toast(m[1])}};
 function after(r){if(r.mo!==undefined&&r.first){tune([523,659,784,1047]);toast(`${C.MOM[r.mo][1]}! 코인 25개를 받았어요.`);hearts(6,0);hearts(6,1)}}
 
 /* ---------- 단추 ---------- */
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.m)return setMode(d.m);if(d.o)return open(d.o);if(d.k){cat=d.k;beep(500,.04);return tray()}if(d.i)return choose(d.i);
-  const m=S.view.rm[V.room],was={...m},r=V.room,w=(a,c)=>{const q=S.act('wall',{r,w:a,k:c});if(q.ok){beep(600);back(()=>S.act('wall',{r,w:was.w,k:was.c}))}};
+  if(d.m)return setMode(d.m);if(d.o)return open(d.o);if(d.k){cat=d.k;beep(500,.04);if(cat==='style'&&V.focus<0){if(sel)drop0();W.focus(S.view.av[S.seat].r);return draw()}return tray()}if(d.i)return choose(d.i);
+  const m=S.view.rm[V.focus],was={...m},r=V.focus,w=(a,c)=>{const q=S.act('wall',{r,w:a,k:c});if(q.ok){beep(600);back(()=>S.act('wall',{r,w:was.w,k:was.c}))}};
   if(d.wc)w(m.w,+d.wc);if(d.wp)w(+d.wp,m.c);if(d.fl){S.act('floor',{r,f:+d.fl});beep(600);back(()=>S.act('floor',{r,f:was.f}))}};
-$('rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r,s=S.view;if(!(s.own>>r&1))return buyRoom(r);if(r===V.room)return;enter(r)};
-function enter(r){if(sel)drop0();W.peer('');W.setRoom(r);beep(440);if(mode==='live'&&S.view.av[S.seat].r!==r){const p=freeCell(r);S.act('go',{r,x:p[0],y:p[1]})}edge();draw()}
-const freeCell=r=>{const g=C.solid(S.view,r);let b=[6,7],bd=1e9;for(let i=0;i<N*N;i++)if(!g[i]){const d=Math.hypot(i%N-(S.seat?7:5),(i/N|0)-7);if(d<bd){bd=d;b=[i%N,i/N|0]}}return b};
-function buyRoom(r){const [n,q]=C.ROOMS[r],s=S.view,T=['','둘이 누워도 남는 침대를 둘 방이에요.','같이 밥해 먹을 방이에요.','모닥불도 피우고 나무도 심을 수 있는 마당이에요.'];sheet('room',n+' 늘리기',`<p>${T[r]}</p><p>${coin} ${q}개가 들어요. 지금 ${s.coin}개 있어요.</p>${s.coin<q?'<p class="mu">코인은 매일 들르기, 오늘의 가구 같이 고르기, 손님 부탁, 둘의 순간으로 모아요.</p>':''}<button class="b r" data-a="room" data-r="${r}" ${s.coin<q?'disabled':''}>${s.coin<q?`${q-s.coin}개 더 모으면 돼요`:'늘리기'}</button>`)}
+$('rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(W.roofOn())W.roof(false);W.focus(+b.dataset.r);beep(440);edge();draw()};
 for(const b of document.querySelectorAll('#top [data-o]'))b.onclick=()=>open(b.dataset.o);$('nm').onclick=()=>open('set');
-$('home').innerHTML=ic(I.home);document.querySelector('[data-o=book]').innerHTML=ic(I.book);document.querySelector('[data-o=set]').innerHTML=ic(I.set);$('lamp').innerHTML=ic(I.lamp);$('cam0').innerHTML=ic(I.eye);
+$('home').innerHTML=ic(I.home);document.querySelector('[data-o=book]').innerHTML=ic(I.book);document.querySelector('[data-o=set]').innerHTML=ic(I.set);$('lamp').innerHTML=ic(I.lamp);$('roof').innerHTML=ic(I.roof);$('cam0').innerHTML=ic(I.eye);
 
 /* ---------- 판 ---------- */
 let cur='';const sheet=(k,t,h)=>{cur=k;$('sh').hidden=false;document.querySelector('#sheet h2').textContent=t;$('bd').innerHTML=h};
@@ -155,7 +159,7 @@ const close=()=>{cur='';$('sh').hidden=true;$('bd').innerHTML=''};$('x').onclick
 const open=k=>{if(mode==='edit'&&sel)drop0();PG[k]()};
 const QK=['사랑해','뽀뽀','같이 눕자','배고파','여기 어때?','잘했다!','나 씻고 올게','잘 자'];
 const day=d=>{const x=new Date(d*864e5);return x.getUTCMonth()+1+'월 '+x.getUTCDate()+'일'};
-function line(l){const a=l[3],n=IT[a]?.[2],G=C.GUEST;return{put:()=>`${J(n,'을','를')} 놓았어요`,move:()=>`${J(n,'을','를')} 옮겼어요`,store:()=>`${J(n,'을','를')} 창고에 넣었어요`,paint:()=>`${n} 색을 바꿨어요`,wall:()=>'벽을 새로 칠했어요',floor:()=>'바닥을 바꿨어요',home:()=>'집 이름을 지었어요',bring:()=>`${J(n,'을','를')} 가져왔어요`,room:()=>`${J(C.ROOMS[a]?.[0]||'방','을','를')} 늘렸어요`,mo:()=>`둘의 순간 '${C.MOM[a]?.[1]}'`,guest:()=>`${G[a]?.[0]}의 부탁을 들어줬어요`,same:()=>`마음이 통해 ${J(n,'을','를')} 받았어요`,diff:()=>`제비뽑기로 ${J(n,'이','가')} 왔어요`}[l[2]]?.()||''}
+function line(l){const a=l[3],n=IT[a]?.[2],G=C.GUEST;return{put:()=>`${J(n,'을','를')} 놓았어요`,move:()=>`${J(n,'을','를')} 옮겼어요`,store:()=>`${J(n,'을','를')} 창고에 넣었어요`,paint:()=>`${n} 색을 바꿨어요`,wall:()=>'벽을 새로 칠했어요',floor:()=>'바닥을 바꿨어요',home:()=>'집 이름을 지었어요',bring:()=>`${J(n,'을','를')} 가져왔어요`,mo:()=>`둘의 순간 '${C.MOM[a]?.[1]}'`,guest:()=>`${G[a]?.[0]}의 부탁을 들어줬어요`,same:()=>`마음이 통해 ${J(n,'을','를')} 받았어요`,diff:()=>`제비뽑기로 ${J(n,'이','가')} 왔어요`}[l[2]]?.()||''}
 const PG={
   day(){const s=S.view,t=s.td,c=S.seat,mine=t.pk[c],his=t.pk[1-c],G=C.GUEST[t.g],n=C.guestN(s);
     const pick=t.pr?`<h3>${t.pr[1]?'마음이 통했어요!':'서로 달랐어요'}</h3><p>${t.pr[1]?`둘 다 ${J(IT[t.pr[0]][2],'을','를')} 골랐어요. 가구는 공짜, 코인도 40개 받았어요.`:`제비뽑기로 ${esc(J(nim(t.pr[2]),'이','가'))} 고른 ${J(IT[t.pr[0]][2],'이','가')} 왔어요.`} 창고에 있어요.</p>`:mine<0?`<h3>오늘의 가구, 뭐가 좋아?</h3><p>서로 모르게 하나씩 골라요. 같은 걸 고르면 공짜에 코인 40개, 다르면 제비뽑기로 하나가 와요.${his>=0?` ${esc(J(nim(1-c),'은','는'))} 벌써 골랐어요.`:''}</p>`:`<h3>골랐어요!</h3><p>${esc(J(nim(1-c),'이','가'))} 고르면 결과가 나와요. 무엇을 골랐는지는 비밀!</p>`;
@@ -170,7 +174,7 @@ const PG={
     beep(1400,.05,'square',.05);beep(900,.06,'square',.05,.07);fin()}
 };
 let shot=null;
-async function share(){const u=location.origin+location.pathname+'?r='+S.R;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'우리 같이 살 방 꾸미자!',url:u});return}catch(e){if(e.name==='AbortError')return}}
+async function share(){const u=location.origin+location.pathname+'?r='+S.R;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'우리 같이 살 집 꾸미자!',url:u});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(u);toast('링크를 복사했어요. 상대에게 붙여 넣어 보내세요.')}catch{sheet('link','링크',`<p>길게 눌러 복사하세요.</p><input readonly value="${esc(u)}">`);$('bd').querySelector('input').select()}}
 $('bd').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.p){const r=S.act('pick',{k:+d.p,day:S.view.td&&S.view.day});if(!r.ok)toast(r.why);else if(r.pr)S.view.td.pr[1]?tune([523,659,784,1047]):tune([392,523]);else beep(700);return PG.day()}
@@ -181,7 +185,6 @@ $('bd').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const 
     case'names':{const h=$('hm').value.trim(),m=$('my').value.trim();if(h!==S.view.nm)S.act('home',{x:h});if(m&&m!==S.view.u[S.seat].n)S.act('claim',{d:S.me,n:m});close();return toast('저장했어요.')}
     case'share':return share();
     case'mute':mute=!mute;ls.set('home:mute',mute);return PG.set();
-    case'room':{const r=+d.r,x=S.act('room',{r});if(!x.ok)return toast(x.why);close();tune([392,523,659,784]);enter(r);return toast(`${J(C.ROOMS[r][0],'이','가')} 생겼어요!`)}
     case'x':return close();
     case'shot':shot.toBlob(async f=>{const F=new File([f],'우리집.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[F]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[F]});return}catch(x){if(x.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='우리집.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/jpeg',.92)
   }};
@@ -216,16 +219,18 @@ function news(){const k='home:seen:'+S.R,t=ls.get(k)||0,l=S.view.lg.filter(x=>x[
 const In=h=>{$('in').innerHTML=`<div>${h}</div>`},hero='<img class="hero" src="home/icon.png" alt="">';
 async function run(R,seat,s){
   ls.set('pet:room',R);history.replaceState(null,'',location.pathname+'?r='+R);$('home').href='index.html?r='+R;await S.open(R,seat,s);
-  tickClock();V.room=S.view.av[seat].r;prev=JSON.parse(JSON.stringify(S.view));ready=true;W.start();W.sync(S.view);$('in').innerHTML='';draw();
+  tickClock();prev=JSON.parse(JSON.stringify(S.view));ready=true;W.start();W.sync(S.view);W.roof(true,1);$('in').innerHTML='';draw();openUp();
   ls.set('home:last',{R});
   S.pet().then(p=>{if(p?.pet?.st>0)W.setPet(ART.svg('10 0 220 220',ART.pet(p.pet,{face:'happy',hat:p.eq?.h})))}).catch(()=>{});
 }
+// 들어오면 집 겉모습을 잠깐 보여 준 다음 지붕이 열린다
+const openUp=()=>{const t=setInterval(()=>{if($('in').innerHTML)return;clearInterval(t);setTimeout(()=>{if(W.roofOn()){W.roof(false);draw()}},1500)},200)};
 function bring(){const s=S.view;if(s.br[S.seat])return news(),arrive();
   In(`<h1>뭘 가져갈까?</h1><p>이사 갈 때 내가 들고 갈 물건 하나를 골라요. 공짜예요.</p><div class="gr">${C.BRING.map(i=>`<button data-i="${i}"><img src="${W.thumb(i,IT[i][6])}" alt=""><b>${IT[i][2]}</b></button>`).join('')}</div>`);
-  $('in').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.act('bring',{i:b.dataset.i});$('in').innerHTML='';$('in').onclick=null;arrive();say("바닥을 누르면 걸어가고, 침대를 누르면 누워요. '꾸미기'에서 가구를 놓아 보세요.",9000)}}
+  $('in').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.act('bring',{i:b.dataset.i});$('in').innerHTML='';$('in').onclick=null;arrive();say("바닥이나 문을 누르면 걸어가고, 소파를 누르면 앉아요. 두 손가락으로 크게 볼 수 있어요.",9000)}}
 function intro(R,seat,had){
   let nm='';try{nm=JSON.parse(ls.get('duo:'+R).s.couple1).names[seat]}catch{}if(ANI.includes(nm))nm='';
-  In(`${hero}<h1>우리 집 꾸미기</h1><p>둘이 같이 살 방을 함께 꾸며요. 같이 있을 때도, 따로 들를 때도 우리 집은 그대로 이어져요.</p><input id="my" maxlength="8" placeholder="내 이름" aria-label="내 이름" value="${esc(nm)}"><button class="b r" id="st0">이사하기</button><p class="mu" style="color:inherit">로그인은 없어요. 이사한 다음 링크를 보내면 상대도 같이 꾸며요.</p>`);
+  In(`${hero}<h1>우리 집 꾸미기</h1><p>마당 있는 집 한 채를 둘이 함께 꾸며요. 같이 있을 때도, 따로 들를 때도 우리 집은 그대로 이어져요.</p><input id="my" maxlength="8" placeholder="내 이름" aria-label="내 이름" value="${esc(nm)}"><button class="b r" id="st0">이사하기</button><p class="mu" style="color:inherit">로그인은 없어요. 이사한 다음 링크를 보내면 상대도 같이 꾸며요.</p>`);
   const g=$('st0'),my=$('in').querySelector('#my');my.onkeydown=e=>{if(e.key==='Enter')g.click()};
   g.onclick=async()=>{const n=my.value.trim();if(!n){my.focus();return toast('내 이름을 적어 주세요.')}g.disabled=true;
     try{const r=await S.create(R,seat,n,had);await run(r,seat);

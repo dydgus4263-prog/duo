@@ -5,7 +5,13 @@
   const dayOf=t=>Math.floor((t+9*36e5)/DAY);                // 한국 시간 자정에 하루가 바뀐다
   const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const COL=[['흰색','#f7f1e6'],['나무색','#c98f5c'],['분홍','#f59ab4'],['빨강','#d2455a'],['노랑','#f6c945'],['초록','#6fb57f'],['파랑','#5a86d6'],['하늘색','#9ed2ea'],['보라','#a98bd6'],['검정','#45404d']];
-  const ROOMS=[['거실',0],['침실',180],['부엌',320],['마당',480]];
+  // 한 땅에 놓인 방들. OFF는 땅에서의 자리, SZ는 크기. 방 안의 좌표는 방마다 0부터다. 땅은 가로 36칸, 세로 26칸.
+  const ROOMS=['거실','침실','부엌','마당'],OFF=[[12,0],[24,0],[0,0],[0,12]],SZ=[[N,N],[N,N],[N,N],[36,14]],LAND=[36,26];
+  const roomAt=(x,y)=>x<0||y<0||x>=36||y>=26?-1:y>=12?3:[2,0,1][x/12|0];
+  // 문: [벽 쪽 방, 벽, 벽에서의 칸]. 문은 두 칸 너비. 같은 문을 양쪽 방에서 본 것
+  const DOORS=[[0,1,2],[2,3,8],[0,3,8],[1,1,2],[0,2,5]];
+  // 문 앞 칸(땅 좌표): 바닥 물건을 놓지 못한다
+  const MAT=[[11,8,13,10],[23,8,25,10],[17,11,19,13]];
   const WALLS=['민무늬','줄무늬','물방울','나무 띠','벽돌','체크'],FLOORS=['밝은 마루','진한 마루','헤링본','타일','카펫','장판'],YARDS=['잔디','나무 데크','흙길','돌바닥','눈밭','모래'];
   // 종류: f 바닥에 놓는 것, r 깔개, s 어디든 올려놓는 작은 것, w 벽에 거는 것(가로 칸, 세로 줄)
   // [종류, 갈래, 이름, 값, 가로, 세로, 처음 색, {top 위에 물건을 올릴 높이, seat 앉는 곳 [x,z,높이,자세,방향], on 켜고 끄기, tag}]
@@ -93,7 +99,6 @@
     rm:['r','rug','발 매트',10,2,1,5,{}],
     wn:['w','wall','창문',20,3,3,0,{}],
     wb:['w','wall','큰 창',45,5,4,1,{}],
-    do:['w','wall','현관문',15,3,5,1,{}],
     pi:['w','wall','풍경 그림',15,2,2,1,{}],
     fo:['w','wall','사진 벽',22,3,2,0,{tag:'photo'}],
     cl:['w','wall','벽시계',18,2,2,3,{}],
@@ -114,9 +119,9 @@
   const kids=(s,o)=>K(o.i)!=='f'?[]:s.it.filter(p=>p.r===o.r&&K(p.i)==='s'&&hit(rect(o),rect(p)));
   // 놓을 수 있으면 '', 아니면 까닭
   function can(s,o,skip=[]){
-    const k=K(o.i),b=rect(o);if(!(s.own>>o.r&1))return'아직 없는 방이에요.';
-    if(k==='w'){if(o.r===3)return'마당에는 벽이 없어요.';if(o.x<0||o.y<0||b[2]>N||b[3]>ROWS)return'벽 밖이에요.'}
-    else if(o.x<0||o.y<0||b[2]>N||b[3]>N)return'방 밖이에요.';
+    const k=K(o.i),b=rect(o);if(!SZ[o.r])return'방 밖이에요.';const [W,H]=SZ[o.r];
+    if(k==='w'){if(o.r===3)return'마당에는 벽이 없어요.';if(o.x<0||o.y<0||b[2]>N||b[3]>ROWS)return'벽 밖이에요.';if(DOORS.some(([q,d,x])=>q===o.r&&d===o.d&&b[0]<x+2&&b[2]>x&&b[1]<5))return'문이 있는 자리예요.'}
+    else{if(o.x<0||o.y<0||b[2]>W||b[3]>H)return'방 밖이에요.';const [u,v]=OFF[o.r];if(k!=='r'&&MAT.some(m=>hit(m,[b[0]+u,b[1]+v,b[2]+u,b[3]+v])))return'문 앞은 비워 둬야 해요.'}
     for(const p of s.it){if(p.r!==o.r||p.u===o.u||skip.includes(p.u))continue;const q=K(p.i);
       if(k==='w'||k==='r'){if(q===k&&(k==='r'||p.d===o.d)&&hit(b,rect(p)))return k==='w'?'이미 걸린 것과 겹쳐요.':'깔개끼리 겹쳐요.'}
       else if(q==='w'||q==='r')continue;
@@ -126,11 +131,14 @@
   }
   // 가구를 옮기면 위에 올린 것도 따라간다
   function carry(s,o,to){const ks=kids(s,o),t=(to.d-o.d)&3;return ks.map(p=>{let i=p.x-o.x,j=p.y-o.y,[w,h]=dim(o.i,o.d);for(let n=0;n<t;n++){[i,j]=[j,w-1-i];[w,h]=[h,w]}return{...p,r:to.r,x:to.x+i,y:to.y+j}})}
-  function spot(s,i,r,d=0,near=[N/2,N/2]){   // 가까운 빈자리
-    let best=null,bd=1e9;const ds=K(i)==='w'?[0,1,2,3].map(k=>k+d&3):[d];
-    for(const e of ds){for(let x=0;x<N;x++)for(let y=0;y<N;y++){const [w,h]=dim(i,e),c=K(i)==='w'?Math.abs(x+w/2-6)+Math.abs(y+h/2-3.5):Math.hypot(x+w/2-near[0],y+h/2-near[1]);if(c<bd&&!can(s,{u:'',i,r,x,y,d:e})){bd=c;best={x,y,d:e}}}if(best)break}
+  function spot(s,i,r,d=0,near=SZ[r].map(v=>v/2),walls=[0,1,2,3].map(k=>k+d&3)){const [W,H]=SZ[r];   // 가까운 빈자리
+    let best=null,bd=1e9;const ds=K(i)==='w'?walls:[d];
+    for(const e of ds){for(let x=0;x<W;x++)for(let y=0;y<H;y++){const [w,h]=dim(i,e),c=K(i)==='w'?Math.abs(x+w/2-6)+Math.abs(y+h/2-3.5):Math.hypot(x+w/2-near[0],y+h/2-near[1]);if(c<bd&&!can(s,{u:'',i,r,x,y,d:e})){bd=c;best={x,y,d:e}}}if(best)break}
     return best}
-  const solid=(s,r)=>{const g=new Uint8Array(N*N);for(const p of s.it)if(p.r===r&&(K(p.i)==='f'||K(p.i)==='s')){const b=rect(p);for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++)g[y*N+x]=1}return g};
+  // 땅 전체에서 막힌 칸
+  const solid=s=>{const g=new Uint8Array(36*26);for(const p of s.it)if(K(p.i)==='f'||K(p.i)==='s'){const b=rect(p),[u,v]=OFF[p.r];for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++)g[(y+v)*36+x+u]=1}return g};
+  // 이웃한 두 칸 사이를 지나갈 수 있는지: 방이 바뀔 때는 문으로만
+  const pass=(x,y,X,Y)=>{const a=roomAt(x,y),b=roomAt(X,Y);if(b<0)return false;if(a===b)return true;if(x!==X&&y!==Y)return false;return MAT.some(m=>hit(m,[x,y,x+1,y+1])&&hit(m,[X,Y,X+1,Y+1]))};
 
   /* ---------- 손님: 지금 집을 보고 맞는지 센다 ---------- */
   const near=(a,b,n)=>{const p=rect(a),q=rect(b);return a.r===b.r&&Math.max(p[0]-q[2],q[0]-p[2])<n&&Math.max(p[1]-q[3],q[1]-p[3])<n};
@@ -151,7 +159,7 @@
     ['수집가 까치','탁자나 선반 위에 작은 물건을 네 개 올려 주세요.',s=>s.it.filter(o=>K(o.i)==='s'&&on(s,o)).length,4],
     ['차가운 발 펭귄','소파나 안락의자 밑에 깔개가 있으면 발이 따뜻하겠어요.',s=>s.it.filter(o=>['so','sl','ac','rk','bb'].includes(o.i)&&s.it.some(p=>p.r===o.r&&K(p.i)==='r'&&hit(rect(p),rect(o)))).length,1],
     ['깔맞춤 공작','한 방에 같은 색 물건이 여섯 개 있는 걸 보고 싶어요.',s=>{const n={};for(const o of s.it){const k=o.r*10+o.c;n[k]=(n[k]||0)+1}return Math.max(0,...Object.values(n))},6],
-    ['춤추는 두더지','춤출 거예요. 어느 방이든 다섯 칸 곱하기 다섯 칸만 비워 주세요.',s=>{let m=0;for(let r=0;r<4;r++)if(s.own>>r&1&&s.it.filter(o=>o.r===r).length>=6){const g=solid(s,r),d=new Uint8Array(N*N);for(let i=0;i<N*N;i++)if(!g[i]){const x=i%N;d[i]=x&&i>=N?Math.min(d[i-1],d[i-N],d[i-N-1])+1:1;m=Math.max(m,d[i])}}return m},5],
+    ['춤추는 두더지','춤출 거예요. 가구가 여섯 개 넘는 방에 다섯 칸 곱하기 다섯 칸만 비워 주세요.',s=>{let m=0;const G=solid(s);for(let r=0;r<3;r++)if(s.it.filter(o=>o.r===r&&K(o.i)!=='w').length>=6){const d=new Uint8Array(N*N);for(let i=0;i<N*N;i++)if(!G[i%N+OFF[r][0]+(i/N|0)*36]){const x=i%N;d[i]=x&&i>=N?Math.min(d[i-1],d[i-N],d[i-N-1])+1:1;m=Math.max(m,d[i])}}return m},5],
     ['감성 부엉이','소파 가까이에 식물을 두면 완벽해요.',s=>pairs(s,sofa,o=>O(o.i).tag==='plant',1),1],
     ['살림꾼 비버','수납 가구가 세 개는 있어야 마음이 놓여요.',s=>s.it.filter(o=>ITEMS[o.i][1]==='store').length,3],
     ['알록달록 카멜레온','서로 다른 색 여덟 가지를 찾을 거예요.',s=>new Set(s.it.map(o=>o.c)).size,8],
@@ -190,16 +198,16 @@
     let g=0;for(let k=0;k<8;k++){g=r()*GUEST.length|0;if(s.td?.g!==g&&GUEST[g][2](s)<GUEST[g][3])break}
     s.td={v:[0,0],pk:[-1,-1],op,pr:null,g,gd:0};
   }
+  const C36='0123456789abcdefghijklmnopqrstuvwxyz';
   const mk=(u,i,r,x,y,d,c=ITEMS[i][6],o=1)=>({u,i,r,x,y,d,c,o});
+  // 처음부터 놓여 있는 것
+  const START=r=>[[['wn',1,2,0],['wn',8,2,0],['so',4,1,0],['bx',8,1,0],['bx',9,4,0],['fl',2,1,0]],[['wn',4,2,0],['mt',4,1,0],['nt',3,1,0]],[['wn',5,2,0],['kc',1,0,0],['ko',4,0,0],['fr',7,0,0],['tr',4,6,0],['ch',5,5,0],['ch',5,9,2]],[['ap',3,4,0],['fb',20,1,0],['fb',23,1,0],['fb',8,1,0],['pt',28,3,0],['bn',29,9,0]]][r].map(([i,x,y,d],k)=>mk('a'+r+C36[k],i,r,x,y,d));
   function create(at,seed){
-    const s={v:1,u:[{n:'',d:[]},{n:'',d:[]}],nm:'',born:dayOf(at),day:0,td:null,coin:300,own:1,
-      rm:ROOMS.map((_,i)=>({w:i===2?3:0,c:[0,7,4,0][i],f:[0,0,3,0][i],l:1})),
-      it:[mk('a0a','do',0,1,0,1),mk('a0b','wn',0,5,2,0),mk('a0c','mt',0,1,1,0),mk('a0d','bx',0,8,1,0),mk('a0e','bx',0,9,4,0),mk('a0f','fl',0,6,1,0),
-        mk('a1a','wn',1,5,2,0),mk('a1b','do',1,1,0,1),mk('a2a','wn',2,5,2,0),mk('a2b','do',2,1,0,1)],
+    const s={v:2,u:[{n:'',d:[]},{n:'',d:[]}],nm:'',born:dayOf(at),day:0,td:null,coin:500,
+      rm:[[0,0,0],[0,7,0],[3,4,3],[0,0,0]].map(([w,c,f])=>({w,c,f,l:1})),it:[0,1,2,3].flatMap(START),
       inv:[],av:[{r:0,x:5,y:8,u:'',s:0},{r:0,x:7,y:8,u:'',s:0}],say:[['',0],['',0]],br:[0,0],mo:{},gs:0,lg:[],ops:[]};
     day(s,at,rng(seed));return s}
   const OK=(x={})=>({ok:true,...x}),NO=why=>({ok:false,why});
-  const C36='0123456789abcdefghijklmnopqrstuvwxyz';
   function apply(s,o){
     if(s.ops.includes(o.id))return NO('');const r=rng(o.sd),c=o.c,find=u=>s.it.find(p=>p.u===u);day(s,o.at,r);
     const log=(t,a='')=>{const m=Math.floor(o.at/6e4),l=s.lg[0];if(l&&l[1]===c&&l[2]===t&&l[3]===a&&m-l[0]<30)l[0]=m;else s.lg.unshift([m,c,t,a]);s.lg=s.lg.slice(0,24)};
@@ -220,16 +228,15 @@
         if(o.r!==p.r&&s.it.filter(q=>q.r===o.r).length+1+ks.length>MAX)return NO('그 방은 꽉 찼어요.');
         const w=can(s,to,ids);if(w)return NO(w);Object.assign(p,to);for(const k of ks)Object.assign(find(k.u),k);if(o.r!==s.av[0].r&&s.av[0].u===p.u)s.av[0].r=o.r;if(o.r!==s.av[1].r&&s.av[1].u===p.u)s.av[1].r=o.r;log('move',p.i);return done()}
       case'store':{const p=find(o.u);if(!p)return NO('');const all=[p,...kids(s,p)];if(s.inv.length+all.length>120)return NO('창고가 꽉 찼어요.');
-        for(const q of all)s.inv.push([q.i,q.c]);s.it=s.it.filter(q=>!all.includes(q));for(const a of s.av)if(a.u===p.u){a.u='';a.x=Math.min(N-1,p.x);a.y=Math.min(N-1,p.y)}log('store',p.i);return done()}
+        for(const q of all)s.inv.push([q.i,q.c]);s.it=s.it.filter(q=>!all.includes(q));for(const a of s.av)if(a.u===p.u){a.u='';a.x=p.x;a.y=p.y}log('store',p.i);return done()}
       case'paint':{const p=find(o.u);if(!p||!COL[o.k])return NO('');p.c=o.k;log('paint',p.i);return done()}
       case'tog':{const p=find(o.u);if(!p||!O(p.i).on)return NO('');p.o=p.o?0:1;return done(seen({}))}
-      case'wall':if(!(s.own>>o.r&1)||!WALLS[o.w]||!COL[o.k])return NO('');s.rm[o.r].w=o.w;s.rm[o.r].c=o.k;log('wall');return done();
-      case'floor':if(!(s.own>>o.r&1)||!FLOORS[o.f])return NO('');s.rm[o.r].f=o.f;log('floor');return done();
-      case'lamp':s.rm[o.r].l=s.rm[o.r].l?0:1;return done();
-      case'room':{const q=ROOMS[o.r]?.[1];if(!q||s.own>>o.r&1)return NO('이미 있는 방이에요.');if(s.coin<q)return NO(`코인이 ${q-s.coin}개 모자라요.`);s.coin-=q;s.own|=1<<o.r;log('room',o.r);return done()}
-      case'go':{if(!(s.own>>o.r&1))return NO('');const a=s.av[c],b=s.av[1-c];let u='',k=0;
+      case'wall':if(!s.rm[o.r]||!WALLS[o.w]||!COL[o.k])return NO('');s.rm[o.r].w=o.w;s.rm[o.r].c=o.k;log('wall');return done();
+      case'floor':if(!s.rm[o.r]||!FLOORS[o.f])return NO('');s.rm[o.r].f=o.f;log('floor');return done();
+      case'lamp':for(const q of [0,1,2])if(o.r<0||o.r===q)s.rm[q].l=o.v?1:0;return done();
+      case'go':{if(!SZ[o.r])return NO('');const a=s.av[c],b=s.av[1-c];let u='',k=0;
         if(o.u){const p=find(o.u),z=p&&O(p.i).seat;if(!z)return NO('');u=o.u;k=o.s|0;if(b.u===u&&b.s===k){k=z.findIndex((_,i)=>i!==b.s);if(k<0)return NO('자리가 하나뿐이에요.')}if(!z[k])return NO('')}
-        Object.assign(a,{r:o.r,x:Math.max(0,Math.min(N-1,o.x|0)),y:Math.max(0,Math.min(N-1,o.y|0)),u,s:k});return done(seen({}))}
+        Object.assign(a,{r:o.r,x:Math.max(0,Math.min(SZ[o.r][0]-1,o.x|0)),y:Math.max(0,Math.min(SZ[o.r][1]-1,o.y|0)),u,s:k});return done(seen({}))}
       case'say':s.say[c]=[String(o.x||'').slice(0,40),Math.floor(o.at/6e4)];return done();
       case'pick':{const t=s.td;if(t.pr||t.pk[c]>=0||!(o.k>=0&&o.k<3))return NO('');if(o.day!==s.day)return NO('날이 바뀌었어요. 새로 골라 주세요.');t.pk[c]=o.k;if(t.pk[1-c]<0)return done();
         const m=t.pk[0]===t.pk[1]?1:0,w=m?0:r()<.5?0:1,i=t.op[t.pk[w]];t.pr=[i,m,w];s.inv.push([i,ITEMS[i][6]]);if(m)s.coin+=40;log(m?'same':'diff',i);return done({pr:1,coin:m?40:0})}
@@ -244,17 +251,24 @@
   const num=(v,a,b,d=a)=>Number.isFinite(v)?Math.max(a,Math.min(b,Math.floor(v))):d,arr=v=>Array.isArray(v)?v:[],str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
   // 믿을 수 없는 저장값도 안전한 모양으로 바꾼다
   function clean(o){
-    const s=create(0,1),T=o.td||{},own=num(o.own,1,15)|1,cut=(t,n)=>str(t,6000).match(new RegExp(`.{${n}}`,'gs'))||[];
-    s.own=own;s.nm=str(o.nm,12);s.born=num(o.born,0,1e6);s.day=num(o.day,0,1e6);s.coin=num(o.coin,0,1e7);s.gs=num(o.gs,0,1e6);
-    for(const c of [0,1]){s.u[c]={n:str(o.u?.[c]?.n,8),d:arr(o.u?.[c]?.d).map(x=>str(x,20)).slice(-6)};const a=o.av?.[c]||{};s.av[c]={r:num(a.r,0,3),x:num(a.x,0,N-1),y:num(a.y,0,N-1),u:/^[a-z0-9]{3}$/.test(a.u)?a.u:'',s:num(a.s,0,3)};s.say[c]=[str(o.say?.[c]?.[0],40),num(o.say?.[c]?.[1],0,1e9)];s.br[c]=BRING.includes(o.br?.[c])?o.br[c]:0}
+    const s=create(0,1),T=o.td||{},cut=(t,n)=>str(t,6000).match(new RegExp(`.{${n}}`,'gs'))||[];
+    s.nm=str(o.nm,12);s.born=num(o.born,0,1e6);s.day=num(o.day,0,1e6);s.coin=num(o.coin,0,1e7);s.gs=num(o.gs,0,1e6);
+    for(const c of [0,1]){s.u[c]={n:str(o.u?.[c]?.n,8),d:arr(o.u?.[c]?.d).map(x=>str(x,20)).slice(-6)};const a=o.av?.[c]||{};s.av[c]={r:num(a.r,0,3),x:num(a.x,0,SZ[num(a.r,0,3)][0]-1),y:num(a.y,0,SZ[num(a.r,0,3)][1]-1),u:/^[a-z0-9]{3}$/.test(a.u)?a.u:'',s:num(a.s,0,3)};s.say[c]=[str(o.say?.[c]?.[0],40),num(o.say?.[c]?.[1],0,1e9)];s.br[c]=BRING.includes(o.br?.[c])?o.br[c]:0}
     s.rm=ROOMS.map((_,i)=>{const m=o.rm?.[i]||{};return{w:num(m.w,0,5),c:num(m.c,0,9),f:num(m.f,0,5),l:num(m.l,0,1)}});
-    const ids=new Set;s.it=cut(o.it,11).map(t=>({u:t.slice(0,3),i:t.slice(3,5),r:+t[5],x:C36.indexOf(t[6]),y:C36.indexOf(t[7]),d:+t[8],c:+t[9],o:+t[10]?1:0})).filter(p=>/^[a-z0-9]{3}$/.test(p.u)&&Object.hasOwn(ITEMS,p.i)&&p.r>=0&&p.r<4&&p.x>=0&&p.x<N&&p.y>=0&&p.y<N&&p.d>=0&&p.d<4&&p.c>=0&&p.c<10&&!ids.has(p.u)&&ids.add(p.u)).slice(0,MAX*4);
+    const ids=new Set;s.it=cut(o.it,11).map(t=>({u:t.slice(0,3),i:t.slice(3,5),r:+t[5],x:C36.indexOf(t[6]),y:C36.indexOf(t[7]),d:+t[8],c:+t[9],o:+t[10]?1:0})).filter(p=>/^[a-z0-9]{3}$/.test(p.u)&&Object.hasOwn(ITEMS,p.i)&&p.r>=0&&p.r<4&&p.x>=0&&p.x<SZ[p.r][0]&&p.y>=0&&p.y<SZ[p.r][1]&&p.d>=0&&p.d<4&&p.c>=0&&p.c<10&&!ids.has(p.u)&&ids.add(p.u)).slice(0,MAX*4);
     for(const a of s.av)if(a.u){const p=s.it.find(q=>q.u===a.u);if(!p||!O(p.i).seat?.[a.s])a.u='';else a.r=p.r}
     s.inv=cut(o.inv,3).map(t=>[t.slice(0,2),+t[2]]).filter(v=>Object.hasOwn(ITEMS,v[0])&&v[1]>=0&&v[1]<10).slice(0,140);
     s.mo={};for(const m of MOM)if(o.mo?.[m[0]])s.mo[m[0]]=num(o.mo[m[0]],0,1e6);
     const op=arr(T.op).filter(i=>Object.hasOwn(ITEMS,i)).slice(0,3);if(op.length===3)s.td={v:[num(T.v?.[0],0,1),num(T.v?.[1],0,1)],pk:[num(T.pk?.[0],-1,2),num(T.pk?.[1],-1,2)],op,pr:Array.isArray(T.pr)&&Object.hasOwn(ITEMS,T.pr[0])?[T.pr[0],num(T.pr[1],0,1),num(T.pr[2],0,1)]:null,g:num(T.g,0,GUEST.length-1),gd:num(T.gd,0,1)};
     s.lg=arr(o.lg).slice(0,24).map(l=>[num(l?.[0],0,1e9),num(l?.[1],0,1),str(l?.[2],6),typeof l?.[3]==='number'?num(l[3],0,99):str(l?.[3],3)]);
     s.ops=cut(o.ops,5).slice(-40);return s}
-  const API={N,ROWS,MAX,COL,ROOMS,WALLS,FLOORS,YARDS,ITEMS,CATS,IDS,BRING,GUEST,MOM,K,O,dim,rect,hit,under,kids,can,carry,spot,solid,guestN,moment,dayOf,create,apply,pack,clean,rng};
+  // 방을 하나씩 늘리던 첫 모양(v1)을 전원주택 한 채로 옮긴다. 자리가 안 맞는 물건은 창고로, 방을 늘리며 쓴 코인은 돌려준다
+  function migrate(o){
+    const own=num(o.own,1,15)|1,fix=t=>{const r=+t[5];return r===3?t.slice(0,6)+C36[C36.indexOf(t[6])+12]+C36[C36.indexOf(t[7])+2]+t.slice(8):t};
+    const s=clean({...o,it:(str(o.it,6000).match(/.{11}/gs)||[]).map(fix).join(''),av:arr(o.av).map(a=>a?.r===3?{...a,x:a.x+12,y:a.y+2}:a)});
+    const l=s.it,ks=l.filter(p=>K(p.i)==='s');s.it=[];for(const p of [...l.filter(p=>K(p.i)!=='s'),...ks]){if(own>>p.r&1){if(can(s,p)==='')s.it.push(p);else s.inv.push([p.i,p.c])}}
+    for(let r=1;r<4;r++)if(own>>r&1)s.coin+=[0,180,320,480][r];else for(const p of START(r))if(!can(s,p))s.it.push(p);
+    for(const a of s.av)if(a.u&&!s.it.some(p=>p.u===a.u))a.u='';return s}
+  const API={OFF,SZ,LAND,DOORS,MAT,roomAt,pass,migrate,N,ROWS,MAX,COL,ROOMS,WALLS,FLOORS,YARDS,ITEMS,CATS,IDS,BRING,GUEST,MOM,K,O,dim,rect,hit,under,kids,can,carry,spot,solid,guestN,moment,dayOf,create,apply,pack,clean,rng};
   if(typeof module!=='undefined')module.exports=API;else G.CORE=API;
 })(typeof window==='undefined'?globalThis:window);

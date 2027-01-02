@@ -1,10 +1,10 @@
 // 시험: 우리 집 꾸미기. 브라우저 두 개가 따로, 또 동시에 꾸밀 때 집이 하나로 모이는지 본다.
-// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 네 부분을 함께 돌린다: for i in 1 2 3 4; do PART=$i node test/home.js & done; wait
+// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 다섯 부분을 함께 돌린다: for i in 1 2 3 4 5; do PART=$i node test/home.js & done; wait
 const {chromium}=require('/opt/node22/lib/node_modules/playwright'),assert=require('assert');
 const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/',errs=[],PART=+process.env.PART||1;
 (async()=>{
   const b=await chromium.launch({args:['--no-proxy-server','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const mk=async(w,h,t)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errs.push(t+e.message+e.stack));p.on('console',x=>x.type()==='error'&&!/status of 40[13]|DISCONNECTED/.test(x.text())&&errs.push(t+x.text()));return p};
+  const mk=async(w,h,t)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>errs.push(t+e.message+e.stack));p.on('console',x=>x.type()==='error'&&!/status of 40[13]|DISCONNECTED/.test(x.text())&&errs.push(t+x.text()));return p};
   const A=await mk(390,844,'A '),B=await mk(375,667,'B '),w=ms=>A.waitForTimeout(ms),shot=(p,n)=>p.screenshot({path:O+'h'+n+'.png'});
   const st=p=>p.evaluate(()=>CORE.pack(SYNC.view)),act=(p,t,x)=>p.evaluate(([t,x])=>{const r=SYNC.act(t,x);return r.ok?'ok':r.why},[t,x]);
   const same=async m=>{for(let i=0;i<50;i++){if(await A.evaluate(()=>SYNC.pend.length)+await B.evaluate(()=>SYNC.pend.length)===0&&await st(A)===await st(B))return JSON.parse(await A.evaluate(()=>JSON.stringify(SYNC.view)));await w(100)}assert.equal(await st(A),await st(B),m)};
@@ -40,7 +40,7 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await act(A,'wall',{r:0,w:3,k:5});s=await same('가구');
   await act(A,'go',{r:0,x:0,y:0,u:'s01',s:0});await act(B,'go',{r:0,x:0,y:0,u:'s01',s:1});await act(B,'say',{x:'오늘 영화 뭐 봐?'});s=await same('영화');assert(s.mo.movie);await w(4200);
   for(const p of [A,B])if(await p.locator('#in .b').count())await p.click('#in .b');await shot(A,5);await shot(B,6);
-  const U=i=>s.it.find(o=>o.i===i).u;const room=(p,r)=>p.click(`#rooms [data-r="${r}"]`),hour=(p,h)=>p.evaluate(h=>{HOME.W.clock(h,10)},h);
+  const U=i=>s.it.find(o=>o.i===i).u;const room=(p,r)=>p.click(`#rooms [data-r="${r}"]`),hour=(p,h)=>p.evaluate(h=>{HOME.fix={h:h+1/6,sn:1,wx:0,sd:1};HOME.tickClock()},h);
   await A.click('#roof');await w(2200);await hour(A,13);await w(300);await shot(A,15);await hour(A,21);await w(300);await shot(A,16);await A.click('#roof');for(const p of [A,B])await room(p,3);await act(A,'go',{r:3,x:0,y:0,u:U('cf'),s:0});await act(B,'go',{r:3,x:0,y:0,u:U('cf'),s:1});s=await same('불멍');assert(s.mo.fire);await w(6500);for(const p of [A,B])if(await p.locator('#in .b').count())await p.click('#in .b');await hour(A,21);await w(300);await shot(A,7);
   await room(A,-1);await w(900);await hour(A,21);await w(300);await shot(A,14);for(const p of [A,B])await room(p,1);await act(A,'go',{r:1,x:0,y:0,u:U('bd'),s:0});await act(B,'go',{r:1,x:0,y:0,u:U('bd'),s:1});await act(A,'lamp',{r:1,v:0});s=await same('잠');assert(s.mo.sleep);await w(6500);for(const p of [A,B])if(await p.locator('#in .b').count())await p.click('#in .b');await hour(A,22);await w(300);await shot(A,8);
   await A.click('#nav [data-o=photo]');await A.waitForSelector('#pic');await w(300);await shot(A,9);await A.click('#x');await A.click('#top [data-o=book]');await shot(A,10);await A.click('#x');await A.click('#top [data-o=set]');await shot(A,11);await A.click('#x');
@@ -65,6 +65,24 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   if(PART===4){
   // 넓은 화면
   await B.close();  const D=await mk(1280,800,'D ');await D.goto(link);await D.click('.pick >> nth=0');await D.waitForSelector('#top:not([hidden])');await w(4200);await shot(D,13);await D.click('#rooms [data-r="0"]');await D.click('[data-m=edit]');await D.click('[data-k=style]');await w(700);await shot(D,12);
+  }
+  if(PART===5){
+  // 겉모습 고르기가 상대에게도 보인다
+  const fix=(p,h,sn,wx)=>p.evaluate(f=>{HOME.fix=f;HOME.tickClock()},{h,sn,wx,sd:1});for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});
+  await A.click('#nav [data-o=look]');await A.click('[data-lk="0,8"]');await A.click('[data-lt="1"]');await A.click('[data-lk="1,4"]');await A.click('[data-lk="2,2"]');await A.click('[data-lt="5"]');await A.click('[data-lk="5,5"]');await shot(A,20);await A.click('[data-a=look]');s=await same('겉모습');assert.equal(s.u[0].l,'84200530000');assert.equal(await act(A,'look',{l:'9'}),'');
+  // 키보드로 문을 지나 마당까지 걷기: 벽은 지나가지 못한다
+  await w(3500);await A.evaluate(()=>{HOME.W.V.az=0});const av=p=>p.evaluate(()=>SYNC.view.av[0]);await A.keyboard.down('s');for(let i=0;i<60&&(await av(A)).r!==3;i++)await w(150);await w(500);await shot(A,21);await A.keyboard.up('s');s=await same('걷기');assert.equal(s.av[0].r,3);
+  await A.keyboard.down('d');await w(1500);await A.keyboard.up('d');await A.keyboard.down('w');await w(3500);await A.keyboard.up('w');s=await same('벽');assert(s.av[0].r===3&&s.av[0].y<3,'벽 앞에서 멈춘다 '+JSON.stringify(s.av[0]));await w(1300);assert.equal(await A.evaluate(()=>HOME.W.roofOn()),true,'마당에서는 지붕이 덮인다');
+  // 조이스틱
+  const j=await B.locator('#joy').boundingBox(),b0=JSON.stringify(s.av[1]);await B.mouse.move(j.x+58,j.y+58);await B.mouse.down();await B.mouse.move(j.x+20,j.y+58);await w(1800);await B.mouse.up();s=await same('조이스틱');assert.notEqual(JSON.stringify(s.av[1]),b0);
+  // 흔들그네: 타면 흔들린다
+  await A.evaluate(()=>{SYNC.base.coin=SYNC.view.coin=900;SYNC.act('home',{x:'그네집'})});await same('돈');assert.equal(await act(A,'put',{u:'sw1',i:'sw',r:3,x:10,y:6,d:0,k:3}),'ok');await same('그네');await act(A,'go',{r:3,x:0,y:0,u:'sw1',s:0});await act(B,'go',{r:3,x:0,y:0,u:'sw1',s:1});s=await same('타기');assert(s.mo.swing);await w(7000);if(await A.locator('#in .b').count())await A.click('#in .b');assert(await A.evaluate(()=>HOME.W.V.hang));await fix(A,13,0,2);await A.click('#rooms [data-r="3"]');await w(1200);await shot(A,22);
+  // 차 타고 둘이 바다로: 상대 화면도 같이 간다
+  await A.evaluate(()=>HOME.W.free());await act(A,'trip',{r:4,w:1});s=await same('바다');assert.deepEqual(s.av.map(a=>a.r),[4,4]);await w(1100);await shot(A,23);await w(6500);assert.equal(await B.evaluate(()=>HOME.W.place()),4);assert.equal(await act(A,'go',{r:0,x:1,y:1}),'거기는 차를 타고 가야 해요.');
+  await act(A,'go',{r:4,s:1,x:0,y:0});await act(B,'go',{r:4,s:2,x:0,y:0});s=await same('파도');assert(s.mo.sea);assert.equal(await act(A,'gift'),'ok');await same('줍기');assert.notEqual(await act(B,'gift'),'ok');await fix(A,18,1,0);await w(4500);if(await A.locator('#in .b').count())await A.click('#in .b');await shot(A,24);await B.reload();await B.waitForSelector('#top:not([hidden])');await w(1200);assert.equal(await B.evaluate(()=>HOME.W.place()),4);await shot(B,25);
+  await A.click('#nav [data-o=home]');await A.click('[data-tr="0,1"]');s=await same('집으로');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await w(6500);assert.equal(await A.evaluate(()=>HOME.W.place()),0);
+  // 같이 누우면 다음 날 아침이 된다
+  const mt=s.it.find(o=>o.i==='mt').u;await act(A,'go',{r:1,x:0,y:0,u:mt,s:0});await same('눕기');const d0=await A.evaluate(()=>CORE.world(SYNC.view,SYNC.now()).d);assert.match(await act(A,'night',{both:1,m:await A.evaluate(()=>CORE.morning(SYNC.view,SYNC.now()))}),/누우면/);await act(B,'go',{r:1,x:0,y:0,u:mt,s:1});await same('둘 다');await A.evaluate(()=>{HOME.fix=null});assert.equal(await act(A,'night',{both:1,m:await A.evaluate(()=>CORE.morning(SYNC.view,SYNC.now()))}),'ok');await same('아침');const W1=await B.evaluate(()=>CORE.world(SYNC.view,SYNC.now()));assert.equal(W1.d,d0+1);assert(W1.h>=7&&W1.h<7.5);await w(600);await shot(A,26);
   }
   console.log(PART,'errs',errs,'크기',(await st(A)).length);await b.close();if(errs.length)process.exit(1);
 })().catch(e=>{console.error(e,errs);process.exit(1)});

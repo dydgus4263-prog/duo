@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 전원주택: 방 세 개의 벽과 바닥, 문, 지붕 덮인 겉모습, 돌담과 대문, 뒷산
 // 땅의 가운데가 (0,0). 땅 좌표(칸)에서 x는 18, z는 13을 뺀다.
-import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase} from './models.js?v=2';
+import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=3';
 const C=CORE,H=6,Q=Math.PI/2,WH=6.5;
 export const house=new T.Group,ext=new T.Group,around=new T.Group;
 const shells=[new T.Group,new T.Group,new T.Group,new T.Group],yardG=new T.Group;house.add(...shells,yardG);
@@ -14,7 +14,7 @@ const box=(g,x0,x1,y0,y1,z0,z1,m,cast)=>{const q=new T.Mesh(new T.BoxGeometry(x1
 const face=(g,x0,x1,y0,y1,z,m)=>{const p=new T.PlaneGeometry(x1-x0,y1-y0),u=p.attributes.uv,a=p.attributes.position;for(let i=0;i<4;i++)u.setXY(i,(a.getX(i)+(x0+x1)/2+6)/12,(a.getY(i)+(y0+y1)/2)/WH);const q=new T.Mesh(p,m);q.position.set((x0+x1)/2,(y0+y1)/2,z);q.receiveShadow=true;g.add(q)};
 const drop=g=>{g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});g.clear()};
 export function shell(s){
-  for(let r=0;r<4;r++){const R=s.rm[r],k=[R.w,R.c,R.f].join();if(keys[r]===k)continue;keys[r]=k;const G=shells[r],[cx,cz]=ctr(r),[W,D]=C.SZ[r];drop(G);tint[r].length=0;G.position.set(cx,0,cz);
+  for(let r=0;r<4;r++){const R=s.rm[r],k=[R.w,R.c,R.f,r===3&&R.f===0?env.s:''].join();if(keys[r]===k)continue;keys[r]=k;const G=shells[r],[cx,cz]=ctr(r),[W,D]=C.SZ[r];drop(G);tint[r].length=0;G.position.set(cx,0,cz);
     const t=floorTex(R.f,r===3);if(r===3)t.repeat.set(9,3.5);const fl=new T.Mesh(new T.PlaneGeometry(W,D),lam('#fff',t,r));fl.rotation.x=-Q;fl.receiveShadow=true;G.add(fl);if(r===3)continue;
     for(let i=walls.length-1;i>=0;i--)if(walls[i].r===r)walls.splice(i,1);
     const mat=lam('#fff',wallTex(R.w,R.c),r),hex=wallHex(R.c),cap=lam('#fffaf1',null,r),out=lam('#f3ead9',null,r),wd=lam('#dcb083',null,r),wd2=lam('#b98556',null,r);
@@ -59,9 +59,11 @@ export function swing(av,now,dt){let mv=false,sound=null;for(const d of doors){c
 /* ---------- 지붕 덮인 겉모습 ---------- */
 export const pane=new T.MeshLambertMaterial({color:'#a9cfe0'});   // 밤에 집 안 불이 켜져 있으면 노랗게 빛난다
 const roof=new T.Group,skin=new T.Group;ext.add(skin,roof);
+// 눈 쌓인 지붕: 처마 쪽만 기와가 보인다
+const snow=sh=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(sh.image,0,0);x.fillStyle='#f7fbff';x.beginPath();x.moveTo(0,0);x.lineTo(256,0);x.lineTo(256,214);for(let i=7;i>=0;i--)x.quadraticCurveTo(i*32+16,i%2?244:226,i*32,i%8?[204,218,210][i%3]:214);x.fill();const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;return t};
 const own=(f,g)=>{const m=solid(f);g.add(m);return m};
 const shingle=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#94714f';x.fillRect(0,0,256,256);for(let j=0;j<8;j++)for(let i=-1;i<8;i++){x.fillStyle=['#b28c66','#a98259','#bb9670','#a67d58'][(i*5+j*3+20)%4];x.fillRect(i*36+(j%2)*18+1,j*32+2,34,29)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t})();
-const slope=(g,w,l,x,y,z,ry,a)=>{const t=shingle.clone();t.repeat.set(w/4,l/4);const q=new T.Group,m=new T.Mesh(new T.BoxGeometry(w,.24,l),new T.MeshLambertMaterial({map:t}));m.castShadow=m.receiveShadow=true;m.position.z=l/2;q.add(m);const h=new T.Group;h.position.set(x,y,z);h.rotation.y=ry;q.rotation.x=a;h.add(q);g.add(h)};
+const snowy=snow(shingle),slopes=[],slope=(g,w,l,x,y,z,ry,a)=>{const t=shingle.clone(),t2=snowy.clone();t.repeat.set(w/4,l/4);t2.repeat.set(w/8,1);const q=new T.Group,m=new T.Mesh(new T.BoxGeometry(w,.24,l),new T.MeshLambertMaterial({map:t}));slopes.push([m.material,t,t2]);m.castShadow=m.receiveShadow=true;m.position.z=l/2;q.add(m);const h=new T.Group;h.position.set(x,y,z);h.rotation.y=ry;q.rotation.x=a;h.add(q);g.add(h)};
 {
   const W='#f6eedf',K='#4a4147',glass=[];
   const win=(b,x,y,w,h,z=-.66,n=2)=>{b.box(x,y-.12,z,w+.24,h+.24,.12,K,.02);glass.push([x,y+h/2,z+.05,w,h]);for(let i=1;i<n;i++)b.box(x-w/2+w/n*i,y,z+.1,.1,h,.05,K,.01);for(const i of [-1,1])b.box(x+i*(w/2-.3),y,z+.085,.5,h,.01,'#fbf7ee',0)};
@@ -78,17 +80,23 @@ const slope=(g,w,l,x,y,z,ry,a)=>{const t=shingle.clone();t.repeat.set(w/4,l/4);c
   const a=Math.atan2(4.85,7),l=Math.hypot(4.85,7)+.12;slope(roof,38.2,l,0,10.7,-7,0,a);slope(roof,38.2,l,0,10.7,-7,Math.PI,a);
   const p=Math.atan2(2.55,3.6),k=Math.hypot(2.55,3.6)+.08;for(const i of [-1,1])slope(roof,8.6,k,0,8.15,-2.3,i*Q,p);
 }
+// 겨울에는 담과 지붕에 눈이 쌓인다
+const caps=solid(b=>{const W='#f6fbff';for(const x of [-18.9,18.9])b.box(x,1.34,6.2,.86,.2,15,W,.09);for(const i of [-1,1]){b.box(i*10.6,1.34,13.95,17.2,.2,.86,W,.09);b.box(i*1.95,2.27,13.95,.6,.14,.6,W,.06)}for(const [x,z] of [[-4.4,15.1],[-6.2,15],[-15,15.1],[-17.4,15],[5.2,15.1],[11,15],[16.6,15.1],[-20,10],[-20.1,4],[20.1,8],[20,1]])b.ball(x,.86,z,.8,.28,.62,W)});house.add(caps);
+export function season(){const w=env.s===3;caps.visible=w;for(const [m,a,b] of slopes){m.map=w?b:a}gm.color.set(['#a9d888','#9fcf86','#cdb673','#eef4f9'][env.s]);for(const g of groups)grow(g)}
 export const R={t:1,to:1};
 export function roofStep(dt){if(R.t===R.to&&!R.now)return false;R.now=false;R.t=R.to>R.t?Math.min(1,R.t+dt/900):Math.max(0,R.t-dt/900);const k=R.t*R.t*(3-2*R.t);ext.visible=R.t>0;roof.position.y=(1-k)*26;roof.scale.setScalar(.2+.8*k);skin.scale.y=Math.max(.001,k);skin.visible=k>.06;return true}
 
 /* ---------- 담 밖 풍경 ---------- */
 const gm=new T.MeshLambertMaterial({color:'#9fcf86'}),groups=[];
-{const g=new T.Mesh(new T.CylinderGeometry(170,170,.2,48),gm);g.position.y=-.16;g.receiveShadow=true;around.add(g);
-  const t=floorTex(2,true);t.repeat.set(26,1.3);const road=new T.Mesh(new T.PlaneGeometry(110,5),new T.MeshLambertMaterial({map:t}));road.rotation.x=-Q;road.position.set(0,-.045,19);road.receiveShadow=true;around.add(road);
-  const put=(x,z,f)=>{const m=solid(f);m.position.set(x,0,z);m.children[0].castShadow=false;around.add(m);groups.push([m,x,z])};
-  const tree=(b,x,z,s,c)=>{b.cyl(x,0,z,.28*s,1.6*s,'#94643f',.2*s);b.ball(x,2.9*s,z,1.35*s,1.5*s,1.3*s,c);b.ball(x+.7*s,2.3*s,z+.3*s,.9*s,.85*s,.9*s,mix(c,'#2c6a44',.18));b.ball(x-.6*s,2.4*s,z-.2*s,.95*s,.95*s,.9*s,mix(c,'#ffffff',.1))};
-  const G=['#6fb064','#5c9f5d','#86bb62','#4f9160'];
-  for(const [cx,cz,l] of [[-12,-19,[[-6,0,1.4],[-1,-2,1.8],[4,1,1.2]]],[10,-20,[[-5,1,1.3],[0,-1,1.9],[5,1,1.5],[9,-3,1.7]]],[-27,-5,[[0,-6,1.7],[-2,0,1.3],[1,6,1.5]]],[27,-4,[[0,-7,1.5],[3,-1,1.8],[0,5,1.25]]],[-28,24,[[0,0,1.3],[-4,3,1.6]]],[28,25,[[0,0,1.5],[5,2,1.3]]]])put(cx,cz,b=>l.forEach(([x,z,s],i)=>tree(b,x,z,s,G[(i+Math.abs(cx))%4])));
-  for(let i=0;i<14;i++){const a=i/14*6.283+.1,r=86+(i%3)*9;put(Math.sin(a)*r,-10+Math.cos(a)*r,b=>{b.ball(0,-2,0,30+(i%4)*4,17+(i*5%7)*1.9,20,G[i%4]);b.ball(14,-2,6,18,11+(i%3)*2,15,G[(i+1)%4]);})}
+// 계절마다 나무와 산의 색이 바뀐다
+const TREE=[['#8ecb6f','#f8bcd0','#7dbf66','#fad0de'],['#6fb064','#5c9f5d','#86bb62','#4f9160'],['#e0913f','#cf6238','#e6b84a','#b9803c'],['#eef4f9','#dfeaf2','#f6fafc','#d3e0ea']],HILL=[['#93cc78','#82c070','#a6d581','#78b568'],TREE[1],['#c9a052','#b98545','#d3ac5a','#a88a4a'],['#e6eef4','#d9e5ed','#f0f5f9','#cfdde8']];
+export const tree=(b,x,z,s,i)=>{const c=TREE[env.s][i%4],dk=['#3f8057','#2c6a44','#8a4a26','#a9bccb'][env.s];b.cyl(x,0,z,.28*s,1.6*s,'#94643f',.2*s);b.ball(x,2.9*s,z,1.35*s,1.5*s,1.3*s,c);b.ball(x+.7*s,2.3*s,z+.3*s,.9*s,.85*s,.9*s,mix(c,dk,.18));b.ball(x-.6*s,2.4*s,z-.2*s,.95*s,.95*s,.9*s,mix(c,'#ffffff',.1))};
+const grow=g=>{const q=solid(g[3]),m=g[0];m.children[0]?.geometry.dispose();m.clear();q.children[0].castShadow=false;m.add(q.children[0])};
+export const near=new T.Group,hills=new T.Group;around.add(near,hills);
+{const g=new T.Mesh(new T.CylinderGeometry(170,170,.2,48),gm);g.position.y=-.16;g.receiveShadow=true;hills.add(g);
+  const t=floorTex(2,true);t.repeat.set(26,1.3);const road=new T.Mesh(new T.PlaneGeometry(110,5),new T.MeshLambertMaterial({map:t}));road.rotation.x=-Q;road.position.set(0,-.045,19);road.receiveShadow=true;near.add(road);
+  const put=(x,z,f)=>{const m=new T.Group;m.position.set(x,0,z);(Math.hypot(x,z)>60?hills:near).add(m);groups.push([m,x,z,f]);grow(groups[groups.length-1])};
+  for(const [cx,cz,l] of [[-12,-19,[[-6,0,1.4],[-1,-2,1.8],[4,1,1.2]]],[10,-20,[[-5,1,1.3],[0,-1,1.9],[5,1,1.5],[9,-3,1.7]]],[-27,-5,[[0,-6,1.7],[-2,0,1.3],[1,6,1.5]]],[27,-4,[[0,-7,1.5],[3,-1,1.8],[0,5,1.25]]],[-28,24,[[0,0,1.3],[-4,3,1.6]]],[28,25,[[0,0,1.5],[5,2,1.3]]]])put(cx,cz,b=>l.forEach(([x,z,s],i)=>tree(b,x,z,s,i+Math.abs(cx))));
+  for(let i=0;i<14;i++){const a=i/14*6.283+.1,r=86+(i%3)*9;put(Math.sin(a)*r,-10+Math.cos(a)*r,b=>{b.ball(0,-2,0,30+(i%4)*4,17+(i*5%7)*1.9,20,HILL[env.s][i%4]);b.ball(14,-2,6,18,11+(i%3)*2,15,HILL[env.s][(i+1)%4]);})}
 }
 export function scenery(cam){const l=Math.hypot(cam.x,cam.z)||1;for(const [m,x,z] of groups){const far=Math.hypot(x,z);m.visible=(x*cam.x+z*cam.z)/l/far<(far>60?.35:.55)}}

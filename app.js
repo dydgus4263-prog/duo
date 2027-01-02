@@ -12,7 +12,7 @@ window.APP=(()=>{
   if(!game)return A;
 
   // 둘의 이름을 모든 게임에 똑같이
-  const own={alkkagi:'alkkagi1',omok:'omok1',mini:'mini1',dino:'dino1',peng:'peng1',hockey:'hockey1',land:'land1'}[game];
+  const own={alkkagi:'alkkagi1',omok:'omok1',mini:'mini1',dino:'dino1',peng:'peng1',hockey:'hockey1',land:'land1',tank:'tank1'}[game];
   const names=load().names;
   if(own)try{const v=JSON.parse(localStorage.getItem(own))||{};v.names=game==='omok'&&v.names&&[...v.names].sort().join()===[...names].sort().join()?v.names:[...names];localStorage.setItem(own,JSON.stringify(v))}catch{}
   const mark=f=>{const s=load(),r=s.g[game]||(s.g[game]={p:0,w:[0,0],best:0});r.p++;(s.days[day()]||(s.days[day()]={}))[game]=1;f(s,r);save(s)};
@@ -44,8 +44,8 @@ window.APP=(()=>{
   const ib=(k,l,f)=>{const b=document.createElement('button');b.className='ib';b.type='button';b.setAttribute('aria-label',l);b.innerHTML='<svg viewBox="0 0 24 24">'+I[k]+'</svg>';b.onclick=()=>{b.blur();f()};return b};
   const key=(c,d)=>document.body.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,key:c,bubbles:true,cancelable:true}));
   const home=()=>{if(parent!==window)parent.postMessage({app:'home'},'*');else location.href='../index.html'};
-  const PAD={dino:['lr','점프'],duo:['lr','점프'],chick:['lr'],boat:['row'],peng:['st','돌진'],cook:['st','집기'],hockey:['st','치기'],land:['st','돌진']}[game];
-  const HOW={dino:['화살표로 이동','점프로 바위 넘기'],duo:['화살표로 이동','점프 단추로 뛰기'],chick:['화살표로 이동','담요를 맞잡아요'],boat:['젓기 단추를 톡톡','뒤로도 저을 수 있어요'],peng:['동그란 스틱으로 이동','돌진 단추로 밀기'],cook:['동그란 스틱으로 이동','집기 단추로 집고 놓기'],hockey:['동그란 스틱으로 이동','치기 단추로 세게 치기'],land:['동그란 스틱으로 이동','돌진 단추로 부딪치기']}[game];
+  const PAD={dino:['lr','점프'],duo:['lr','점프'],chick:['lr'],boat:['row'],peng:['st','돌진'],cook:['st','집기'],hockey:['st','치기'],land:['st','돌진'],shoot:['st','폭탄'],run:['st','점프'],tank:['st','발사']}[game];
+  const HOW={dino:['화살표로 이동','점프로 바위 넘기'],duo:['화살표로 이동','점프 단추로 뛰기'],chick:['화살표로 이동','담요를 맞잡아요'],boat:['젓기 단추를 톡톡','뒤로도 저을 수 있어요'],peng:['동그란 스틱으로 이동','돌진 단추로 밀기'],cook:['동그란 스틱으로 이동','집기 단추로 집고 놓기'],hockey:['동그란 스틱으로 이동','치기 단추로 세게 치기'],land:['동그란 스틱으로 이동','돌진 단추로 부딪치기'],shoot:['동그란 스틱으로 이동','폭탄 단추로 모두 펑'],run:['스틱으로 달리고 위로 쏘기','점프 단추로 뛰기'],tank:['동그란 스틱으로 이동','발사 단추로 쏘기']}[game];
   function pads(){
     if(!PAD||$('#pads'))return;
     const box=document.createElement('div');box.id='pads';

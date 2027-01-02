@@ -1,5 +1,5 @@
 // 시험: 우리 집 꾸미기. 브라우저 두 개가 따로, 또 동시에 꾸밀 때 집이 하나로 모이는지 본다.
-// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 여섯 부분을 세 개씩 돌린다: for i in 1 2 3; do PART=$i node test/home.js & done; wait
+// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 일곱 부분을 세 개씩 돌린다: for i in 1 2 3; do PART=$i node test/home.js & done; wait
 const {chromium}=require('/opt/node22/lib/node_modules/playwright'),assert=require('assert');
 const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/',errs=[],PART=+process.env.PART||1;
 (async()=>{
@@ -104,6 +104,16 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await act(B,'trip',{r:0,w:1});await same('돌아가기');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());assert((await R(B)).mine);await w(1200);await park(B,0);s=await same('집 앞');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await shot(B,30);
   // 바로 도착
   await act(A,'trip',{r:6,w:1});await same('시장');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await A.click('#db [data-d=skip]');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.place()===6&&!HOME.W.busy(),null,{timeout:20000});await same('시장 도착');
+  }
+  if(PART===7){
+  // 장을 봐 와서 둘이 일을 나눠 요리하고 같이 먹는다
+  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false;HOME.W.V.quick=true});const at=async k=>{for(const p of [A,B])await p.waitForFunction(k=>HOME.W.place()===k&&!HOME.W.busy(),k,{timeout:20000})};
+  await act(A,'want',{k:4});await act(A,'trip',{r:6,w:1});await same('시장');await at(6);for(const [p,k,i] of [[A,2,12],[B,3,16]]){await p.click('#nav [data-o=job]');await p.click(`[data-sk="${k}"]`);await p.click(`[data-buy="${i}"]`);await w(300);if(p===A)await shot(A,32);await p.click('#stx')}s=await same('장보기');assert(s.fr[12]&&s.fr[16]);
+  await act(B,'trip',{r:0,w:1});await same('집');await at(0);await A.click('#nav [data-o=job]');await A.click('[data-ck="4"]');await same('요리 시작');await B.click('#nav [data-o=job]');
+  const auto=p=>p.evaluate(()=>new Promise(r=>{const f=()=>{const P=HOME.PY,g=P.game;if(!g)return r();if(g.ty==='c'||g.ty==='f')P.press(!g.hold&&g.x>g.z+.03&&g.x<g.z+g.zw-.03);else P.press(g.ty==='h'?g.lv+g.v*.35<g.z+g.zw/2:g.lv<g.tg-.012);setTimeout(f,12)};f()}));
+  await A.click('[data-tk="0"]');await B.waitForSelector('[data-tk="0"]:disabled');await B.click('[data-tk="1"]');await w(900);await shot(A,33);await shot(B,34);await Promise.all([auto(A),auto(B)]);s=await same('썰기');assert.match(s.ck[1],/^[123]{2}/);
+  await B.click('[data-tk="2"]');await auto(B);await same('붓기');await A.click('[data-tk="3"]');await auto(A);s=await same('완성');assert(!s.ck&&s.ds.length===1&&s.mo.cook);
+  for(const p of [A,B]){await p.click('[data-bite]');await w(400)}await shot(B,35);s=await same('먹기');assert(s.mo.eat&&!s.ds.length);for(const p of [A,B])await p.click('[data-out]');assert.equal(await A.evaluate(()=>HOME.PY.on()),false);
   }
   console.log(PART,'errs',errs,'크기',(await st(A)).length);await b.close();if(errs.length)process.exit(1);
 })().catch(e=>{console.error(e,errs);process.exit(1)});

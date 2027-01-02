@@ -1,0 +1,69 @@
+// 우리 집 꾸미기의 먹을거리와 놀거리 모양: 재료, 요리, 고기, 물고기, 모래성 조각. 번호는 core.js의 FOOD, DISH, MEAT, FISH, PIECE와 맞춘다
+import {T,B,LIT,GLOW,mix} from './models.js?v=10';
+const Q=Math.PI/2,WH='#fbf7ef',GR='#5f9a4c',RD='#d8432f',YL='#f6c945',INK='#3b333d',SAND='#e6cc8f',SD='#d6b672';
+export const solid=(f,cast=true)=>{const b=new B;f(b);const g=new T.Group;if(b.a.length){const m=new T.Mesh(B.merge(b.a),LIT);m.castShadow=cast;m.receiveShadow=true;g.add(m)}if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
+/* ---------- 재료: 바닥이 y에 놓이고 폭은 1 안팎 ---------- */
+export const FC=['#e0452f','#c99a5f','#e3b06a','#8cc06a','#ee8a34','#e23a4e','#e9bd7f','#f7e3c4','#f4f7fb','#f8cf4a','#f0929a','#8fb0c9','#c8553d','#fbf8ef','#f5e6b8','#d8432f','#fdf3ea','#fdf8ea'];
+export const FI=['#f47a5c','#f3dc96','#fbeeda','#dcefc0','#f8b065','#f7a1a6','#fbe8c8','#ffc933','#fff','#fbe08a','#fbd3cf','#f4d9cf','#eaa08a','#fff','#f5e6b8','#e8694c','#fff','#fff'];
+const F=[
+  (b,x,y,z,k)=>{b.ball(x,y+.3*k,z,.34*k,.3*k,.34*k,RD);for(let i=0;i<5;i++)b.ball(x+Math.cos(i*1.26)*.1*k,y+.58*k,z+Math.sin(i*1.26)*.1*k,.1*k,.025*k,.05*k,GR,{y:-i*1.26});b.cyl(x,y+.57*k,z,.025*k,.1*k,GR)},
+  (b,x,y,z,k)=>{b.ball(x,y+.25*k,z,.38*k,.26*k,.29*k,FC[1]);for(const [u,v] of [[-.15,.1],[.1,.16],[.2,0]])b.ball(x+u*k,y+(.42-Math.abs(u)*.35)*k,z+v*k,.03*k,.02*k,.03*k,'#9a6f3c')},
+  (b,x,y,z,k)=>{b.ball(x,y+.28*k,z,.33*k,.29*k,.33*k,FC[2]);b.cyl(x,y+.52*k,z,.08*k,.18*k,'#c98d48',.02*k);b.ball(x,y+.28*k,z,.31*k,.3*k,.34*k,'#edc587',{y:.6})},
+  (b,x,y,z,k)=>{for(const i of [-1,0,1]){b.cyl(x-.42*k,y-.11*k+Math.abs(i)*.02,z+i*.13*k,.07*k,.42*k,'#fbfbf2',.07*k,{z:-Q},10);b.cyl(x+.14*k,y-.27*k+Math.abs(i)*.02,z+i*.13*k,.07*k,.74*k,i?'#5fa35a':'#79b866',.05*k,{z:-Q},10)}},
+  (b,x,y,z,k)=>{for(const i of [-1,1]){b.cyl(x+.02*k,y-.24*k,z+i*.15*k,.13*k,.74*k,FC[4],.03*k,{z:Q+.02},12);for(const j of [-1,0,1])b.ball(x+.48*k,y+(.16+.05*(1-Math.abs(j)))*k,z+(i*.15+j*.06)*k,.14*k,.03*k,.03*k,GR,{z:.3})}},
+  (b,x,y,z,k)=>{for(const [u,v] of [[-.18,.1],[.18,.12],[0,-.16]]){b.ball(x+u*k,y+.17*k,z+v*k,.17*k,.2*k,.17*k,FC[5]);b.ball(x+u*k,y+.35*k,z+v*k,.12*k,.03*k,.12*k,GR);for(let i=0;i<4;i++)b.ball(x+u*k+Math.cos(i*1.4)*.15*k,y+(.14+i%2*.07)*k,z+v*k+Math.sin(i*1.4)*.15*k,.014*k,.02*k,.014*k,'#ffe98a')}},
+  (b,x,y,z,k)=>{b.box(x,y,z,.84*k,.42*k,.44*k,'#d99a54',.1*k);b.ball(x,y+.42*k,z,.43*k,.17*k,.24*k,'#c9803e');b.box(x+.42*k,y+.03*k,z,.03*k,.4*k,.38*k,'#fbe8c8',.08*k)},
+  (b,x,y,z,k)=>{b.box(x,y,z,.84*k,.14*k,.5*k,'#b9a68e',.05*k);for(let i=0;i<6;i++)b.ball(x+(i%3-1)*.25*k,y+.2*k,z+((i/3|0)-.5)*.22*k,.105*k,.145*k,.105*k,i%2?'#f6e2c4':'#eecfa6')},
+  (b,x,y,z,k)=>{b.box(x,y,z,.38*k,.62*k,.38*k,WH,.02*k);b.box(x,y+.16*k,z+.005,.385*k,.22*k,.385*k,'#6fa8dc',.02*k);b.tri(x,y+.61*k,z-.19*k,.38*k,.2*k,.38*k,WH);b.box(x,y+.76*k,z,.05*k,.1*k,.38*k,'#6fa8dc',.01)},
+  (b,x,y,z,k)=>{b.tri(x,y,z-.2*k,.84*k,.5*k,.42*k,FC[9]);for(const [u,v,r] of [[-.12,.14,.06],[.1,.2,.05],[.04,.07,.04]])b.ball(x+u*k,y+v*k,z+.22*k,r*k,r*k,.015*k,'#dba92a')},
+  (b,x,y,z,k)=>{for(let i=0;i<3;i++){const Y=y+i*.13*k;b.box(x+i*.03*k,Y,z,.8*k,.12*k,.44*k,'#f0929a',.05*k);b.box(x+i*.03*k,Y+.03*k,z+.005,.81*k,.035*k,.45*k,'#fdeceb',.01);b.box(x+i*.03*k,Y+.085*k,z+.005,.81*k,.02*k,.45*k,'#fdeceb',.01)}},
+  (b,x,y,z,k)=>{b.ball(x,y+.17*k,z,.46*k,.17*k,.13*k,FC[11]);b.ball(x+.02*k,y+.12*k,z+.02*k,.4*k,.11*k,.125*k,'#eef4f8');b.tri(x+.5*k,y+.17*k,z-.02*k,.34*k,.2*k,.05*k,'#6f92ad',{z:Q});b.ball(x-.32*k,y+.2*k,z+.1*k,.035*k,.035*k,.02*k,INK);b.tri(x,y+.3*k,z-.02*k,.26*k,.12*k,.04*k,'#6f92ad')},
+  (b,x,y,z,k)=>{for(let i=0;i<4;i++){const X=x+(i%2?.2:-.2)*k,Z=z+(i/2|0?.14:-.1)*k;b.cyl(X,y+.1*k,Z,.1*k,.28*k,FC[12],.1*k,{z:Q});for(const s of [-1,1])b.ball(X+s*.14*k,y+.24*k,Z,.09*k,.1*k,.1*k,FC[12])}},
+  (b,x,y,z,k)=>{b.box(x,y,z,.6*k,.56*k,.36*k,'#f0e2c4',.12*k);b.cyl(x,y+.5*k,z,.14*k,.14*k,'#e0cda3',.22*k);b.ring(x,y+.53*k,z,.13*k,.03*k,RD,{x:Q});b.ball(x,y+.27*k,z+.17*k,.15*k,.15*k,.03*k,WH);b.ball(x,y+.28*k,z+.19*k,.06*k,.08*k,.02*k,YL)},
+  (b,x,y,z,k)=>{for(let i=0;i<9;i++)b.cyl(x+(i%3-1)*.07*k,y+(-.3+(i/3|0)*.07)*k,z-.0,.034*k,.8*k,i%2?'#f5e6b8':'#ecd79c',.034*k,{x:Q,y:0},6);b.box(x,y,z,.3*k,.27*k,.16*k,'#d2455a',.05*k)},
+  (b,x,y,z,k)=>{b.cyl(x,y,z,.28*k,.36*k,'#7a4b35',.31*k);b.cyl(x,y+.1*k,z,.302*k,.08*k,'#96604a',.31*k);for(let i=0;i<7;i++)b.ball(x+Math.cos(i*.9)*.16*k,y+.38*k,z+Math.sin(i*.9)*.16*k,.14*k,.07*k,.1*k,i%3?RD:'#f2d9a8',{y:i,z:.3})},
+  (b,x,y,z,k)=>{for(let i=0;i<7;i++)b.cyl(x+((i%4)-1.5+(i>3?.5:0))*.17*k,y+(.0+(i>3?.14:0))*k-.3*k+.37*k,z,.078*k,.54*k,i%2?'#fffaf2':'#f7ece0',.078*k,{x:Q},10)},
+  (b,x,y,z,k)=>{b.box(x,y,z,.72*k,.3*k,.5*k,'#fdf8ea',.04*k);b.box(x,y-.0,z,.82*k,.07*k,.6*k,'#9fc4d8',.03*k)}];
+export const food=(b,i,x,y,z,k=1)=>F[i](b,x,y,z,k);
+/* ---------- 요리: 접시까지, 폭 2 안팎 ---------- */
+const plate=(b,c='#ffffff',r=1)=>{b.cyl(0,0,0,.55*r,.08,mix(c,'#000000',.06),.7*r);b.cyl(0,.07,0,.7*r,.1,c,1*r,{},30);b.cyl(0,.165,0,.84*r,.012,mix(c,'#d8c8b8',.25),.84*r,{},30)};
+const bowl=(b,c,soup,h=.55)=>{b.cyl(0,0,0,.4,.1,c,.46);b.cyl(0,.08,0,.5,h,c,1,{},30);b.ring(0,.08+h,0,.96,.05,mix(c,'#ffffff',.35),{x:Q});b.cyl(0,h+.05,0,.9,.05,soup,.93,{},30);return h+.1};
+const pot=(b,soup)=>{b.cyl(0,0,0,.86,.55,'#3d3a42',.95,{},30);b.ring(0,.55,0,.94,.05,'#57525f',{x:Q});for(const i of [-1,1])b.box(i*1.08,.34,0,.3,.1,.34,'#57525f',.05);b.cyl(0,.53,0,.88,.05,soup,.88,{},30);return .59};
+const scat=(n,r,f)=>{for(let i=0;i<n;i++){const a=i*2.4,q=Math.sqrt((i+.5)/n)*r;f(Math.cos(a)*q,Math.sin(a)*q,i,1-q/r)}};
+const D=[
+  b=>{plate(b,'#9ed2ea');scat(46,.66,(x,z,i,h)=>b.ball(x,.24+h*.34,z,.12,.07,.09,i%5===0?'#7fb85c':i%4===0?'#ffc933':'#fbe6a4',{y:i,z:.3}));b.ball(0,.6,0,.34,.09,.3,'#fffdf5');b.ball(.03,.67,0,.15,.1,.15,'#ffb62e')},
+  b=>{const y=pot(b,'#cf4327');scat(7,.6,(x,z,i)=>i%2?b.box(x,y-.04,z,.34,.14,.28,'#fdf8ea',.03,{y:i}):b.ball(x,y+.02,z,.24,.08,.16,i%4?'#e77a68':'#e0523a',{y:i}));scat(8,.5,(x,z,i)=>b.cyl(x,y+.05,z,.07,.05,'#8cc06a',.07,{x:.3*i%1}))},
+  b=>{plate(b);scat(15,.48,(x,z,i,h)=>b.ring(x*.8,.24+h*.24,z*.8,.3-.01*i,.045,i%2?'#f6d98a':'#efc96a',{x:Q+.35*Math.sin(i),y:.4*Math.cos(i*2)}));b.ball(0,.52,0,.42,.14,.4,RD);b.ball(.12,.62,.05,.14,.08,.12,'#e8694c');for(const i of [-1,1])b.ball(i*.1,.7,0,.14,.03,.08,GR,{y:i*.6,z:i*.3})},
+  b=>{plate(b,'#f7e7b8');b.ball(-.34,.28,0,.44,.3,.56,'#fffdf5');scat(14,.34,(x,z,i)=>b.ball(-.34+x,.52-Math.hypot(x,z)*.35,z*1.2,.06,.035,.035,'#ffffff',{y:i}));b.ball(.34,.2,0,.5,.13,.66,'#b5702c');scat(7,.34,(x,z,i)=>b.box(.36+x,.24,z*1.3,.18,.14,.18,i%2?'#ee8a34':'#f3dc96',.04,{y:i}))},
+  b=>{plate(b,'#8fcf9f');b.cyl(0,.17,0,.8,.07,'#cf3a22',.74,{},28);scat(11,.58,(x,z,i)=>b.cyl(x,.2,z,.1,.44,i%3?'#f4a98c':'#f7c3a8',.1,{z:Q,y:i*1.1},10));scat(5,.44,(x,z,i)=>b.cyl(x,.38,z,.13,.09,'#c8553d',.13));scat(7,.5,(x,z,i)=>b.ring(x,.45,z,.07,.03,'#79b866',{x:Q}))},
+  b=>{b.cyl(0,0,0,.3,.3,WH,.16);b.cyl(0,.28,0,1.02,.06,WH,1.06,{},30);b.cyl(0,.34,0,.78,.24,'#f3cf9a',.78,{},30);b.cyl(0,.58,0,.79,.09,'#fb8fa4',.79,{},30);b.cyl(0,.67,0,.78,.22,'#f3cf9a',.78,{},30);b.cyl(0,.88,0,.82,.12,'#fffaf2',.8,{},30);for(let i=0;i<8;i++){const a=i*.785;b.ball(Math.cos(a)*.62,1.05,Math.sin(a)*.62,.13,.11,.13,'#ffffff');F[5]}for(const [x,z] of [[0,0],[-.24,.14],[.24,.14],[0,-.26]]){b.ball(x,1.14,z,.16,.2,.16,FC[5]);b.ball(x,1.3,z,.1,.03,.1,GR)}},
+  b=>{plate(b,'#ffd1de');for(const i of [0,1]){const X=-.2+i*.34,Y=.17+i*.16;b.box(X,Y,i*.1,.92,.16,.86,'#d99a54',.07,{z:i*.16});b.box(X,Y+.14,i*.1,.84,.05,.78,'#fbe0a0',.02,{z:i*.16});b.box(X,Y+.18,i*.1,.9,.05,.84,'#ffc933',.02,{z:i*.16});b.box(X+.3,Y-.02,.46+i*.1,.2,.28,.05,'#ffc933',.02)}},
+  b=>{plate(b,'#cfe0ea',1.12);b.ball(-.1,.3,.1,.78,.17,.3,'#c98d48',{y:.25});b.ball(-.1,.36,.14,.66,.13,.25,'#e3b06a',{y:.25});for(let i=0;i<4;i++)b.box(-.45+i*.24,.44,.2-i*.06,.04,.05,.34,'#7a4a24',.01,{y:.5});b.tri(.72,.3,-.14,.42,.3,.07,'#a86f35',{z:Q+.1,y:.25});b.ball(-.66,.38,.36,.05,.05,.04,INK);b.cyl(.34,.18,-.52,.2,.2,'#fff',.26);b.ball(.34,.38,-.52,.24,.13,.24,'#fffdf5');b.cyl(-.5,.18,-.5,.2,.04,'#ffe15a',.2)},
+  b=>{const y=bowl(b,'#5f8fc0','#f2dca6');scat(16,.5,(x,z,i)=>b.ring(x*.8,y-.02,z*.8,.3,.035,'#fffaf0',{x:Q+.25*Math.sin(i)}));for(const [a,c] of [[0,'#ffc933'],[1.57,'#79b866'],[3.14,'#ee8a34'],[4.7,'#d8432f']])for(let i=-2;i<3;i++)b.box(Math.cos(a)*.3,y+.06,Math.sin(a)*.3+i*.07,.42,.05,.045,c,.01,{y:-a+i*.08})},
+  b=>{const y=bowl(b,'#e9a13b','#fff0d2');scat(8,.62,(x,z,i)=>b.box(x,y-.06,z,.22,.17,.2,['#ee8a34','#f3dc96','#7fb85c'][i%3],.05,{y:i}));b.ball(.1,y+.02,-.1,.2,.02,.1,'#ffffff',{y:.6})},
+  b=>{plate(b,'#8fcf9f',1.05);b.box(0,.17,0,1.15,.2,1.1,'#d99a54',.09);b.box(0,.34,0,1.04,.05,.99,'#d8432f',.02);scat(14,.44,(x,z,i)=>b.ball(x,.4,z,.16,.04,.12,i%2?'#ffe08a':'#ffd35a',{y:i}));scat(6,.38,(x,z,i)=>b.cyl(x,.41,z,.13,.05,'#c8553d',.13));scat(4,.3,(x,z,i)=>b.ring(-x,.46,-z,.08,.03,GR,{x:Q}))},
+  b=>{const y=pot(b,'#d6552c');scat(7,.58,(x,z,i)=>i%2?b.cyl(x,y-.02,z,.14,.09,'#c8553d',.14):b.box(x,y-.04,z,.3,.12,.26,'#fdf8ea',.03,{y:i}));scat(8,.34,(x,z,i)=>b.ring(x,y+.05,z,.22,.035,'#f5d27a',{x:Q+.3*Math.sin(i)}));b.box(.1,y+.12,.1,.36,.03,.36,'#ffc933',.01,{y:.5})}];
+export const dish=(b,k)=>D[k](b);
+/* ---------- 불판에 올리는 것: 위아래 두 쪽을 따로 물들인다 ---------- */
+const MT=[(b,s)=>{b.box(0,s<0?-.07:0,0,.94,.075,.4,'#f4a3a6',.03);for(const z of [-.1,.06])b.box(0,s<0?-.072:.004,z,.945,.075,.07,'#fde6e2',.01)},(b,s)=>{for(const z of [-.13,.13]){b.cyl(0,s*.02-.3,z,.115,.6,'#e0664c',.115,{z:Q});for(const x of [-.36,.36])b.ball(x,s*.02,z,.11,.1,.11,'#e0664c');for(const x of [-.18,0,.18])b.box(x,s>0?.13:-.17,z,.03,.03,.15,'#a83f2c',.01,{y:.5})}},
+  (b,s)=>{s>0?b.ball(0,.05,0,.34,.2,.34,'#d9b48a'):b.cyl(0,-.17,0,.13,.24,'#f6ead7',.16);if(s>0)for(let i=0;i<5;i++)b.ball(Math.cos(i*1.26)*.17,.2,Math.sin(i*1.26)*.17,.045,.02,.045,'#f6ead7')},(b,s)=>{for(let i=0;i<7;i++)for(let j=0;j<4;j++)b.ball(-.36+i*.12,s*(.05+(j%3?.07:0)),-.14+j*.095,.07,.07,.06,'#ffd75a');b.cyl(.42,-.05,0,.05,.22,'#9cc26a',.03,{z:-Q})},
+  (b,s)=>{for(const x of [-.24,.24])b.cyl(x,s>0?.0:-.13,0,.19,.14,'#fffaf4',.19);if(s<0)b.box(0,-.02,0,1.15,.03,.03,'#c98f5c',.01)}];
+export const meat=i=>{const g=new T.Group;g.half=[-1,1].map(s=>{const b=new B;MT[i](b,s);const q=new T.Mesh(B.merge(b.a),new T.MeshLambertMaterial({vertexColors:true}));q.castShadow=true;g.add(q);return q});return g};
+const BR=[new T.Color('#ffffff'),new T.Color('#c98a4e'),new T.Color('#7a4526'),new T.Color('#2c2422')];
+export const brown=(m,k)=>{const a=k<1?[0,1,k*.8]:k<2.3?[1,1,0]:k<3.6?[1,2,(k-2.3)/1.3]:[2,3,Math.min(1,(k-3.6)/1.2)];m.color.copy(BR[a[0]]).lerp(BR[a[1]],a[2])};
+/* ---------- 물고기: 머리가 -x ---------- */
+const FS=[['#b9c8c4','#eef3ee',.5,.14],['#c9b27a','#f5ecd0',.32,.1],['#8a8a5c','#f0e2a0',.55,.16],['#a98a4a','#f1e6c4',.85,.22],['#4b4a55','#c9c2b8',1.05,.2],['#8b6f43','#e8d6a8',1.1,.3],0,['#f6b62e','#fff0b0',1.15,.3]];
+export const fish=(b,i)=>{if(i===6){const c='#c8452f';for(let k=0;k<5;k++)b.ball(.1+k*.13,0,0,.12,.1-.01*k,.13-.012*k,c);b.ball(-.12,.02,0,.2,.13,.15,c);for(const s of [-1,1]){b.cyl(-.3,-.05,s*.17,.03,.3,c,.03,{z:Q*.9,y:s*.4});b.ball(-.52,.02,s*.28,.15,.06,.09,c,{y:s*.3});b.ball(-.27,.11,s*.06,.03,.03,.03,INK);for(let k=0;k<3;k++)b.cyl(k*.12,-.16,s*.14,.015,.16,c);b.ball(.76,0,s*.07,.1,.02,.06,c)}return}
+  const [c,w,l,h]=FS[i],d=mix(c,'#000000',.22);b.ball(0,0,0,l,h,h*.66,c);b.ball(0,-h*.28,0,l*.9,h*.74,h*.62,w);b.tri(l*1.22,0,-.02,h*2.1,l*.42,.05,d,{z:Q});b.tri(-l*.02,h*.72,-.02,l*.75,h*.75,.05,d);for(const s of [-1,1]){b.ball(-l*.68,h*.22,s*h*.5,h*.15,h*.15,h*.08,'#fff');b.ball(-l*.7,h*.22,s*h*.56,h*.09,h*.1,h*.06,INK);b.ball(-l*.25,-h*.25,s*h*.66,l*.16,h*.1,.03,d,{z:.5})}
+  if(i===3)for(let k=0;k<9;k++)b.ball(-.45+k*.11,h*(.35+k%2*.25),h*.52,.05,.04,.03,d);if(i===4)for(const s of [-1,1])for(const k of [0,1])b.cyl(-l*.98,-.05+k*.05,s*.1,.012,.45,d,.006,{z:1.2+k*.3,y:s*.5});if(i===2)b.box(0,h*.12,h*.55,l*1.2,.03,.05,d,.01);if(i===7||i===5)for(let k=0;k<12;k++)b.ball(-.45+(k%6)*.2,h*(k>5?.3:.02),h*.6,.07,.05,.02,i===7?'#ffd668':'#b8935c')};
+/* ---------- 모래성 조각: 한 칸이 1 ---------- */
+export const piece=(b,v,x,z,s=1,y=0)=>{const X=(u=0)=>x+u*s,Z=(u=0)=>z+u*s;
+  if(v===1){b.box(x,y,z,.98*s,.46*s,.98*s,SAND,.05*s);for(const i of [-1,1])for(const j of [-1,1])b.box(X(i*.32),y+.44*s,Z(j*.32),.26*s,.17*s,.26*s,SD,.03*s)}
+  if(v===2){b.cyl(x,y,z,.42*s,.9*s,SAND,.34*s);b.cyl(x,y+.88*s,z,.42*s,.5*s,SD,.02*s);b.ball(X(0),y+.55*s,Z(.36),.08*s,.12*s,.03*s,'#8a6a3a')}
+  if(v===3){b.cyl(x,y,z,.49*s,1.5*s,SAND,.42*s);b.cyl(x,y+1.48*s,z,.5*s,.14*s,SD,.52*s);for(let i=0;i<6;i++)b.box(X(Math.cos(i*1.047)*.42),y+1.6*s,Z(Math.sin(i*1.047)*.42),.2*s,.2*s,.2*s,SD,.03*s,{y:-i*1.047});b.cyl(x,y+1.6*s,z,.03*s,.7*s,'#94643f');b.tri(X(.18),y+2.14*s,z,.24*s,.34*s,.03*s,RD,{z:-Q});for(const k of [.5,1])b.ball(X(0),y+k*s,Z(.45),.07*s,.12*s,.04*s,'#8a6a3a')}
+  if(v===4){b.box(x,y,z,.98*s,.95*s,.7*s,SAND,.05*s);b.box(x,y,Z(.34),.48*s,.5*s,.06*s,'#8a5a34',.02*s);b.ball(x,y+.5*s,Z(.345),.24*s,.22*s,.03*s,'#8a5a34');for(const i of [-1,0,1])b.box(X(i*.34),y+.93*s,z,.22*s,.2*s,.66*s,SD,.03*s)}
+  if(v===5){b.box(x,y,z,1.0*s,.06*s,1.0*s,SD,.02*s);b.box(x,y+.03*s,z,.86*s,.05*s,.86*s,'#5fbcd6',.03*s);b.box(X(.12),y+.07*s,Z(-.1),.34*s,.02*s,.06*s,'#d9f2f8',.01)}
+  if(v===6){for(let i=-2;i<3;i++)b.ball(X(i*.1),y+.16*s,Z(Math.abs(i)*.02),.085*s,.24*s,.1*s,i%2?'#ffc2b0':'#fff0e6',{z:-i*.34});b.ball(x,y+.04*s,Z(.04),.14*s,.06*s,.1*s,'#ffc2b0')}
+  if(v===7){b.ball(x,y,z,.4*s,.26*s,.4*s,SAND);b.cyl(x,y+.1*s,z,.035*s,1.15*s,'#94643f');b.tri(X(.02),y+1.02*s,z,.36*s,.5*s,.04*s,'#f2698a',{z:-Q})}
+  if(v===8){b.cyl(x,y,z,.09*s,.75*s,'#a9773f',.06*s,{z:.08});for(let i=0;i<6;i++)b.ball(X(Math.cos(i*1.05)*.22-.05),y+(.78-i%2*.03)*s,Z(Math.sin(i*1.05)*.22),.27*s,.045*s,.1*s,i%2?'#5f9a4c':'#79b866',{y:-i*1.05,z:-.35});b.ball(X(-.05),y+.72*s,Z(.06),.07*s,.07*s,.07*s,'#8a5a34')}};
+export const castle=(b,str,x,z,s)=>{for(let i=0;i<str.length;i++)if(+str[i])piece(b,+str[i],x+(i%7-3)*s,z+((i/7|0)-3)*s,s,.0)};

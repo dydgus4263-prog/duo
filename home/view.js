@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=9';
-import * as HS from './house.js?v=9';
-import * as SK from './sky.js?v=9';
-import * as TR from './trip.js?v=9';
-import * as RD from './world.js?v=9';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=10';
+import * as HS from './house.js?v=10';
+import * as SK from './sky.js?v=10';
+import * as TR from './trip.js?v=10';
+import * as RD from './world.js?v=10';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -206,7 +206,7 @@ const LOCK={top:[0,1.5],front:[0,.38],side:[.42,.8]};export const lock=k=>{V.loc
 export function focus(f,now,el=V.el){if(V.lock)el=LOCK[V.lock][1];const p={x:look.x,z:look.z,d:D*V.z},e0=V.el;V.fol=null;V.focus=f;V.el=el;const [x,z]=f<0?[0,.5]:f>3?[0,.5]:ctr(f);const c=[look.x,look.z];look.set(x,f<0?1:1.5,z);const d=fitD();V.z=1;D=d;if(!now)tw={t:0,x0:p.x,z0:p.z,d0:p.d,x,z,d,e0,e:el};if(!now)V.el=e0;if(tw)look.set(c[0],look.y,c[1]);if(S)lights();redraw()}
 function fly(dt){if(!tw)return false;tw.t=Math.min(1,tw.t+dt/520);const k=1-(1-tw.t)**3;look.x=tw.x0+(tw.x-tw.x0)*k;look.z=tw.z0+(tw.z-tw.z0)*k;V.z=(tw.d0+(tw.d-tw.d0)*k)/D;if(tw.e!==undefined)V.el=tw.e0+(tw.e-tw.e0)*k;if(tw.t===1){V.z=1;tw=null}return true}
 function frame(t){
-  requestAnimationFrame(frame);const raw=t-rq;rq=t;if(!S||!W||document.hidden)return;const gap=Math.min(500,t-last),dt=Math.min(60,gap);
+  requestAnimationFrame(frame);const raw=t-rq;rq=t;if(!S||!W||document.hidden)return;if(V.stage){const d=Math.min(60,t-last);last=t;V.stage(gl,W,HH,t,d);return}const gap=Math.min(500,t-last),dt=Math.min(60,gap);
   HS.ext.userData.n=0;auto();const hang=S.av.some(a=>{const m=a.u&&map.get(a.u);return m&&m.g.userData.mv})||V.hang,alive=tw||V.mv||drive||hang||V.fol&&V.ch||HS.R.t!==HS.R.to||HS.doors.some(d=>d.t>0)||A.some(a=>a.g.visible&&(a.path.length||a.end||a.dance||a.wave>t));
   const soft=!V.edit&&(SK.falling()||PL);if(!dirty&&!alive&&t-last<(soft?30:66))return;last=t;
   // 화면이 밀리면 그리는 크기를 조금씩 줄여 부드럽게 유지한다
@@ -218,6 +218,7 @@ function frame(t){
     else if(i==='ca'||i==='dg')m.g.scale.y=1+Math.sin(t*.0025+m.o.x)*.035;else if(i==='fn'&&m.o.o)m.g.rotation.y=m.o.d*Q+Math.sin(t*.0009)*.6}
   camera();if(V.bl&&!road){const b=V.bl,k=ease(b.t=Math.min(1,b.t+dt/1300));cam.position.lerpVectors(b.p,cam.position,k);cam.quaternion.slerpQuaternions(b.q,cam.quaternion,k);cam.fov=b.f+(26-b.f)*k;cam.near=.5;cam.updateProjectionMatrix();cam.updateMatrixWorld();if(k===1){V.bl=null;cam.fov=26}dirty=2}petAt(t);for(const a of A){a.P=a.g.visible;if(!PL&&!a.ride&&HS.R.t>.6&&C.roomAt(...cell(a.x,a.z))!==3)a.g.visible=false;a.sh.visible=a.g.visible&&a.pose!=='lie'&&!a.ride&&!(a.gy<-.1);if(!a.g.visible||a.ride)for(const m of rip[a.c])m.visible=false;a.sh.position.set(a.x,.09,a.z)}if(shade||an){gl.shadowMap.needsUpdate=true;shade=false}
   gl.render(sc,cam);for(const a of A)a.g.visible=a.P;if(dirty&&!an)dirty--;V.onframe?.()}
+export const wake=()=>{shade=true;size();redraw()};
 export function start(){size();new ResizeObserver(size).observe(cv.parentElement);requestAnimationFrame(frame)}
 export function head(c){const a=A[c];if(!a.g.visible||!PL&&!a.ride&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x,a.y+(a.ride?0:a.gy||0)+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z).project(cam);return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
 export function orbit(dx,dy){if(V.lock)return slide(dx,dy);if(tw)tw.e=undefined;V.az-=dx*.007;V.el=Math.max(.12,Math.min(1.45,V.el+dy*.006));redraw(false)}
@@ -233,7 +234,7 @@ export const roof=(on,now)=>{if(PL)return focus(PL,now,.5);V.hold=on?1:0;HS.R.to
 
 /* ---------- 누른 곳 찾기 ---------- */
 const ray=new T.Raycaster,aim=(x,y)=>{camera();ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/HH*2),cam)};
-export function pick(x,y){aim(x,y);const car=ray.intersectObject(TR.car,true).length>0;if(PL||car){let who=null;for(const a of A)if(a.g.visible&&ray.intersectObject(a.g,true).length)who=a.c;const f=new T.Vector3;let floor=null,spot=0,gift=false;if(PL&&ray.ray.intersectPlane(new T.Plane(Y,0),f)){gift=ray.intersectObject(TR.gifts,true).length>0||Math.hypot(f.x-C.PLACES[PL-4].gp[0],f.z-C.PLACES[PL-4].gp[1])<.8;let bd=1.5;C.PLACES[PL-4].sp.forEach((p,i)=>{const d=Math.hypot(p[0]-f.x,p[1]-f.z+p[2]*.6);if(d<bd){bd=d;spot=i+1}});const X=Math.floor(f.x+18),Z=Math.floor(f.z+13);if(X>=0&&Z>=0&&X<LX&&Z<LZ)floor={r:PL,x:X,y:Z}}return{u:'',who,car,spot,gift,floor,door:null,roof:false}}const l=HS.R.t>.5?[]:things.children.filter(g=>g.visible);const h=ray.intersectObjects(l,true)[0];let who=null;for(const a of A)if(a.g.visible){const q=ray.intersectObject(a.g,true)[0];if(q&&(!h||q.distance<h.distance+.5))who=a.c}
+export function pick(x,y){aim(x,y);const car=ray.intersectObject(TR.car,true).length>0;if(PL||car){let who=null;for(const a of A)if(a.g.visible&&ray.intersectObject(a.g,true).length)who=a.c;const f=new T.Vector3;let floor=null,spot=0,gift=false,stall=-1;if(PL===6){const q=ray.ray.intersectPlane(new T.Plane(Y,-2),new T.Vector3);if(q&&q.z>-8.8&&q.z<-4.6&&Math.abs(q.x)<17)stall=Math.max(0,Math.min(3,Math.round((q.x+13.2)/8.8)))}if(PL&&ray.ray.intersectPlane(new T.Plane(Y,0),f)){gift=ray.intersectObject(TR.gifts,true).length>0||Math.hypot(f.x-C.PLACES[PL-4].gp[0],f.z-C.PLACES[PL-4].gp[1])<.8;let bd=1.5;C.PLACES[PL-4].sp.forEach((p,i)=>{const d=Math.hypot(p[0]-f.x,p[1]-f.z+p[2]*.6);if(d<bd){bd=d;spot=i+1}});const X=Math.floor(f.x+18),Z=Math.floor(f.z+13);if(X>=0&&Z>=0&&X<LX&&Z<LZ)floor={r:PL,x:X,y:Z}}return{u:'',who,car,spot,gift,stall,floor,door:null,roof:false}}const l=HS.R.t>.5?[]:things.children.filter(g=>g.visible);const h=ray.intersectObjects(l,true)[0];let who=null;for(const a of A)if(a.g.visible){const q=ray.intersectObject(a.g,true)[0];if(q&&(!h||q.distance<h.distance+.5))who=a.c}
   let u='';if(h){let o=h.object;while(o&&!o.userData.u)o=o.parent;u=o?.userData.u||''}
   let door=null;const dh=ray.intersectObjects(HS.doors.map(d=>d.g),true)[0];if(dh&&(!h||dh.distance<h.distance)){let o=dh.object;while(o&&!o.userData.door)o=o.parent;door=o.userData.door}
   const roof=HS.R.t>.5&&ray.intersectObject(HS.ext,true).length>0;
@@ -268,9 +269,9 @@ export function foot(){const a=A[V.me],r=PL||C.roomAt(...cell(a.x,a.z)),g=C.grid
 export function near(){const a=A[V.me];if(!S||!a.g.visible||drive||V.edit)return null;const me=S.av[V.me],D2=(x,z)=>Math.hypot(a.x-x,a.z-z);
   if(!a.path.length&&!a.end&&!V.mv&&(me.u||me.r>3&&me.s))return{k:C.inBed(S,V.me)?'bed':'up'};
   let b=null,bd=2.3;const add=(d,o)=>{if(d<bd){bd=d;b=o}};
-  if(PL){const P=C.PLACES[PL-4];add(D2(...P.gp)-.3,{k:'gift'});P.sp.forEach((p,i)=>{const q=S.av[1-V.me];if(!(q.r===PL&&q.s===i+1))add(D2(p[0],p[1]),{k:'spot',s:i+1})});add(D2(11,9.5)-3,{k:'car'});return b}
+  if(PL){const P=C.PLACES[PL-4];add(D2(...P.gp)-.3,{k:'gift'});P.sp.forEach((p,i)=>{const q=S.av[1-V.me];if(!(q.r===PL&&q.s===i+1))add(D2(p[0],p[1]),{k:'spot',s:i+1})});add(D2(11,9.5)-3,{k:'car'});if(PL===6)for(let i=0;i<4;i++)if(a.z<-1.6)add(Math.abs(a.x-i*8.8+13.2)*.5,{k:'shop',s:i});return b}
   add(D2(0,13)-.8,{k:'car'});const r=C.roomAt(...cell(a.x,a.z));
-  for(const o of S.it){if(o.r!==r||C.K(o.i)==='w'&&!C.O(o.i).on)continue;const z=C.O(o.i).seat,q=S.av[1-V.me];if(z)z.forEach((_,i)=>{if(q.u===o.u&&q.s===i)return;const e=seat(o,i);add(D2(e.x,e.z),{k:e.pose==='lie'?'lie':'sit',u:o.u,s:i,o})});else if(C.O(o.i).on){const g=map.get(o.u)?.g;if(g)add(D2(g.position.x,g.position.z)+.3,{k:'tog',u:o.u,o})}}
+  for(const o of S.it){if(o.r!==r||C.K(o.i)==='w'&&!C.O(o.i).on)continue;const z=C.O(o.i).seat,q=S.av[1-V.me];if(z)z.forEach((_,i)=>{if(q.u===o.u&&q.s===i)return;const e=seat(o,i);add(D2(e.x,e.z),{k:e.pose==='lie'?'lie':'sit',u:o.u,s:i,o})});else if(['kc','ko','fr'].includes(o.i)){const g=map.get(o.u)?.g;if(g)add(D2(g.position.x,g.position.z)-.2,{k:'cook',u:o.u,o})}else if(C.O(o.i).on){const g=map.get(o.u)?.g;if(g)add(D2(g.position.x,g.position.z)+.3,{k:'tog',u:o.u,o})}}
   return b}
 /* ---------- 사진 ---------- */
 export function photo(w,h){const r=gl.getPixelRatio();pl.visible=pe.visible=false;gl.setPixelRatio(1);gl.setSize(w,h,false);cam.clearViewOffset();const q=road?0:fitD(w/h);camera(w/h,q*Math.min(1,V.z));petAt(0);gl.render(sc,cam);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),[a,b]=[sky.top,sky.bot],g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,h);x.drawImage(cv,0,0);gl.setPixelRatio(r);size();return c}

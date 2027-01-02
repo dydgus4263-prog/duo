@@ -47,11 +47,11 @@ https://dydgus4263-prog.github.io/duo/
 - 캐릭터 겉모습은 `LOOK` 차례대로 한 글자씩 이은 문자열이다. 새 항목과 새 모양은 맨 뒤에만 붙인다.
 - 시험할 때 `HOME.fix={h,sn,wx,sd}`를 넣으면 시각, 계절, 날씨가 고정된다.
 - `home/world.js`: 집과 근교 세 곳이 한 길로 이어진 섬 지도(길, 땅, 나무, 상대 차, 작은 지도 그림). `LOT`이 네 곳의 자리다. `trip`을 누른 사람(`dv`)이 운전하고 차 위치는 `/a` 신호로 상대에게 보낸다. 가까운 곳에 세우면 그곳에 내린다. 시험에서 길을 건너뛰려면 `HOME.W.V.quick=true`.
-- `home/stage.js`, `home/kit.js`, `home/play.js`: 가까이 보는 화면(시장 가게, 부엌, 밥상). `stage.js`는 같은 캔버스에 그리는 작은 무대, `kit.js`는 재료와 요리 모양, `play.js`는 단추와 작은 놀이. 무엇을 사고 만들 수 있는지는 `core.js`의 `FOOD`, `SHOP`, `DISH`.
+- `home/stage.js`, `home/kit.js`, `home/play.js`: 가까이 보는 화면(시장 가게, 부엌, 밥상, 불판, 낚시터, 모래성). `stage.js`는 같은 캔버스에 그리는 작은 무대, `kit.js`는 재료와 요리 모양, `play.js`는 단추와 작은 놀이. 무엇을 사고 만들 수 있는지는 `core.js`의 `FOOD`, `SHOP`, `DISH`.
 - `home/radio.js`: 운전할 때 나오는 노래 네 곡. 직접 지은 곡이라 저작권 걱정이 없다.
 - `home/view.js`: 카메라, 걷기, 누른 곳 찾기. `home/ui.js`: 화면과 조작.
 - `home/sync.js`: 저장. 둘이 한판 방 링크(`?r=`)를 같이 쓰고, 방 번호를 SHA-256으로 바꾼 `rooms/<바꾼 번호>1`에 둔다. 0번에는 방을 하나씩 늘리던 첫 모양이 남아 있을 수 있고, 처음 열 때 `CORE.migrate`로 옮긴다. 데이터베이스 규칙은 그대로다. 저장 한 번은 6000자까지라 물건은 11글자로 줄인다(방마다 60개까지).
 - 집 잠금: 둘의 자리가 다 차면 모르는 기기는 바로 못 들어오고 `/a` 신호로 문을 두드린다(`SYNC.knock`). 안에 있는 기기가 허락하면 `allow`로 기기 번호가 들어간다. 화면에서 막는 것이고, 데이터베이스 규칙으로 막는 것은 아니다.
 - `home/three.js`: three.js 0.188.0에서 쓰는 것만 esbuild로 묶은 파일(MIT, `home/three-license.txt`).
-- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=10/?v=11/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
+- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=11/?v=12/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
 - 시험: `test/home.js` 맨 위 설명.

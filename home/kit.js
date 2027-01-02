@@ -1,5 +1,5 @@
 // 우리 집 꾸미기의 먹을거리와 놀거리 모양: 재료, 요리, 고기, 물고기, 모래성 조각. 번호는 core.js의 FOOD, DISH, MEAT, FISH, PIECE와 맞춘다
-import {T,B,LIT,GLOW,mix} from './models.js?v=10';
+import {T,B,LIT,GLOW,mix} from './models.js?v=11';
 const Q=Math.PI/2,WH='#fbf7ef',GR='#5f9a4c',RD='#d8432f',YL='#f6c945',INK='#3b333d',SAND='#e6cc8f',SD='#d6b672';
 export const solid=(f,cast=true)=>{const b=new B;f(b);const g=new T.Group;if(b.a.length){const m=new T.Mesh(B.merge(b.a),LIT);m.castShadow=cast;m.receiveShadow=true;g.add(m)}if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
 /* ---------- 재료: 바닥이 y에 놓이고 폭은 1 안팎 ---------- */

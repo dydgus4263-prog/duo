@@ -1,5 +1,5 @@
 // 시험: 우리 집 꾸미기. 브라우저 두 개가 따로, 또 동시에 꾸밀 때 집이 하나로 모이는지 본다.
-// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 일곱 부분을 세 개씩 돌린다: for i in 1 2 3; do PART=$i node test/home.js & done; wait
+// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 여덟 부분을 세 개씩 돌린다: for i in 1 2 3; do PART=$i node test/home.js & done; wait
 const {chromium}=require('/opt/node22/lib/node_modules/playwright'),assert=require('assert');
 const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/',errs=[],PART=+process.env.PART||1;
 (async()=>{
@@ -114,6 +114,15 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await A.click('[data-tk="0"]');await B.waitForSelector('[data-tk="0"]:disabled');await B.click('[data-tk="1"]');await w(900);await shot(A,33);await shot(B,34);await Promise.all([auto(A),auto(B)]);s=await same('썰기');assert.match(s.ck[1],/^[123]{2}/);
   await B.click('[data-tk="2"]');await auto(B);await same('붓기');await A.click('[data-tk="3"]');await auto(A);s=await same('완성');assert(!s.ck&&s.ds.length===1&&s.mo.cook);
   for(const p of [A,B]){await p.click('[data-bite]');await w(400)}await shot(B,35);s=await same('먹기');assert(s.mo.eat&&!s.ds.length);for(const p of [A,B])await p.click('[data-out]');assert.equal(await A.evaluate(()=>HOME.PY.on()),false);
+  }
+  if(PART===8){
+  // 계곡: 고기를 같이 굽고 먹여 주고, 낚시한다. 바다: 모래성을 같이 짓고 조개를 줍는다
+  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false;HOME.W.V.quick=true});const at=async k=>{for(const p of [A,B])await p.waitForFunction(k=>HOME.W.place()===k&&!HOME.W.busy(),k,{timeout:20000})};
+  await act(A,'trip',{r:5,w:1});await same('계곡');await at(5);for(const p of [A,B]){await p.click('#nav [data-o=job]');await p.click('[data-go=grill]')}
+  await A.click('[data-mt="4"]');await A.click('[data-gs="1"]');await same('올리기');await B.waitForSelector('[data-gs="1"].ok');await B.click('[data-gs="1"]');await w(200);await B.waitForSelector('[data-gs="1"].ok');await w(900);await shot(B,36);await B.click('[data-gs="1"]');await B.click('[data-fd="1"]');await w(300);await shot(A,37);s=await same('먹여 주기');assert(s.mo.grill&&!s.gr[1]);assert.match(await A.textContent('#ts'),/먹여/);
+  await A.click('#stx');await A.click('#nav [data-o=job]');await A.click('[data-go=fish]');await A.evaluate(()=>new Promise((r,j)=>{const T=Date.now(),f=()=>{const P=HOME.PY,F=P.fishing;if(F.s==='got')return r();if(Date.now()-T>45000)return j('못 잡음');if(F.s==='bite')P.press(true);else if(F.s==='fight')P.press(F.lv+F.v*.3<.57);else if(F.s==='idle')P.press(!F.hold);else if(F.hold)P.press(false);setTimeout(f,15)};f()}));s=await same('낚시');assert(s.fi);for(const p of [A,B])await p.click('#stx');
+  await act(B,'trip',{r:4,w:1});await same('바다');await at(4);for(const p of [A,B])await p.click('#nav [data-o=job]');for(let i=0;i<14;i++)await act(i%2?A:B,'sand',{k:i+14,v:1+i%8});await same('모래');await w(500);await shot(A,38);await A.click('[data-cs]');s=await same('완성');assert(s.mo.castle);for(const p of [A,B])await p.click('#stx');
+  const q=await A.evaluate(()=>{const m=Math.floor(SYNC.now()/6e4);return{m,k:2,r:SYNC.act('pearl',{m,k:2}).ok}});assert(q.r);s=await same('조개');assert.equal(s.pe[1],4);await w(900);await shot(B,39);
   }
   console.log(PART,'errs',errs,'크기',(await st(A)).length);await b.close();if(errs.length)process.exit(1);
 })().catch(e=>{console.error(e,errs);process.exit(1)});

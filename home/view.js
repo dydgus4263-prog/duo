@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=10';
-import * as HS from './house.js?v=10';
-import * as SK from './sky.js?v=10';
-import * as TR from './trip.js?v=10';
-import * as RD from './world.js?v=10';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=11';
+import * as HS from './house.js?v=11';
+import * as SK from './sky.js?v=11';
+import * as TR from './trip.js?v=11';
+import * as RD from './world.js?v=11';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -218,7 +218,7 @@ function frame(t){
     else if(i==='ca'||i==='dg')m.g.scale.y=1+Math.sin(t*.0025+m.o.x)*.035;else if(i==='fn'&&m.o.o)m.g.rotation.y=m.o.d*Q+Math.sin(t*.0009)*.6}
   camera();if(V.bl&&!road){const b=V.bl,k=ease(b.t=Math.min(1,b.t+dt/1300));cam.position.lerpVectors(b.p,cam.position,k);cam.quaternion.slerpQuaternions(b.q,cam.quaternion,k);cam.fov=b.f+(26-b.f)*k;cam.near=.5;cam.updateProjectionMatrix();cam.updateMatrixWorld();if(k===1){V.bl=null;cam.fov=26}dirty=2}petAt(t);for(const a of A){a.P=a.g.visible;if(!PL&&!a.ride&&HS.R.t>.6&&C.roomAt(...cell(a.x,a.z))!==3)a.g.visible=false;a.sh.visible=a.g.visible&&a.pose!=='lie'&&!a.ride&&!(a.gy<-.1);if(!a.g.visible||a.ride)for(const m of rip[a.c])m.visible=false;a.sh.position.set(a.x,.09,a.z)}if(shade||an){gl.shadowMap.needsUpdate=true;shade=false}
   gl.render(sc,cam);for(const a of A)a.g.visible=a.P;if(dirty&&!an)dirty--;V.onframe?.()}
-export const wake=()=>{shade=true;size();redraw()};
+export const beach=(m,k)=>{if(S)TR.beach(road?0:PL,S.sc,m,k)};export const mine=()=>A[V.me];export const wake=()=>{shade=true;size();redraw()};
 export function start(){size();new ResizeObserver(size).observe(cv.parentElement);requestAnimationFrame(frame)}
 export function head(c){const a=A[c];if(!a.g.visible||!PL&&!a.ride&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x,a.y+(a.ride?0:a.gy||0)+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z).project(cam);return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
 export function orbit(dx,dy){if(V.lock)return slide(dx,dy);if(tw)tw.e=undefined;V.az-=dx*.007;V.el=Math.max(.12,Math.min(1.45,V.el+dy*.006));redraw(false)}
@@ -269,7 +269,7 @@ export function foot(){const a=A[V.me],r=PL||C.roomAt(...cell(a.x,a.z)),g=C.grid
 export function near(){const a=A[V.me];if(!S||!a.g.visible||drive||V.edit)return null;const me=S.av[V.me],D2=(x,z)=>Math.hypot(a.x-x,a.z-z);
   if(!a.path.length&&!a.end&&!V.mv&&(me.u||me.r>3&&me.s))return{k:C.inBed(S,V.me)?'bed':'up'};
   let b=null,bd=2.3;const add=(d,o)=>{if(d<bd){bd=d;b=o}};
-  if(PL){const P=C.PLACES[PL-4];add(D2(...P.gp)-.3,{k:'gift'});P.sp.forEach((p,i)=>{const q=S.av[1-V.me];if(!(q.r===PL&&q.s===i+1))add(D2(p[0],p[1]),{k:'spot',s:i+1})});add(D2(11,9.5)-3,{k:'car'});if(PL===6)for(let i=0;i<4;i++)if(a.z<-1.6)add(Math.abs(a.x-i*8.8+13.2)*.5,{k:'shop',s:i});return b}
+  if(PL){const P=C.PLACES[PL-4];if(PL===5){add(D2(3.5,2)-1.1,{k:'grill'});add(D2(12.5,-3.5)-1,{k:'fish'})}if(PL===4)add(D2(0,6)-1.3,{k:'sand'});add(D2(...P.gp)-.3,{k:'gift'});P.sp.forEach((p,i)=>{const q=S.av[1-V.me];if(!(q.r===PL&&q.s===i+1))add(D2(p[0],p[1]),{k:'spot',s:i+1})});add(D2(11,9.5)-3,{k:'car'});if(PL===6)for(let i=0;i<4;i++)if(a.z<-1.6)add(Math.abs(a.x-i*8.8+13.2)*.5,{k:'shop',s:i});return b}
   add(D2(0,13)-.8,{k:'car'});const r=C.roomAt(...cell(a.x,a.z));
   for(const o of S.it){if(o.r!==r||C.K(o.i)==='w'&&!C.O(o.i).on)continue;const z=C.O(o.i).seat,q=S.av[1-V.me];if(z)z.forEach((_,i)=>{if(q.u===o.u&&q.s===i)return;const e=seat(o,i);add(D2(e.x,e.z),{k:e.pose==='lie'?'lie':'sit',u:o.u,s:i,o})});else if(['kc','ko','fr'].includes(o.i)){const g=map.get(o.u)?.g;if(g)add(D2(g.position.x,g.position.z)-.2,{k:'cook',u:o.u,o})}else if(C.O(o.i).on){const g=map.get(o.u)?.g;if(g)add(D2(g.position.x,g.position.z)+.3,{k:'tog',u:o.u,o})}}
   return b}

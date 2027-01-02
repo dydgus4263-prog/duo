@@ -1,6 +1,7 @@
 // 우리 집 꾸미기의 나들이: 자동차와 근교 세 곳(바다, 숲속 계곡, 읍내 시장). 걷는 칸과 앉는 곳은 core.js의 PLACES와 맞춘다
-import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=10';
-import {tree} from './house.js?v=10';
+import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=11';
+import {tree} from './house.js?v=11';
+import {piece,castle} from './kit.js?v=11';
 const Q=Math.PI/2,WD='#c98f5c',DW='#94643f',WH='#fbf7ef',GOLD='#f2c14b',INK='#3b333d';
 const solid=(f,cast=true)=>{const b=new B;f(b);const g=new T.Group,m=new T.Mesh(B.merge(b.a),LIT);m.castShadow=cast;m.receiveShadow=true;g.add(m);if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
 const lam=(c,map)=>new T.MeshLambertMaterial({color:c,map:map||null});
@@ -23,7 +24,7 @@ const make={
       for(let i=0;i<13;i++)b.box(8.5,-.06,-3.1-i*.66,3,.12,.6,i%2?WD:'#b9804f',.03);for(const z of [-4,-7,-10.6])for(const i of [-1,1])b.cyl(8.5+i*1.45,-.9,z,.13,1.7,DW);
       b.box(-5.4,.02,3.2,3.6,.06,2.6,'#f59ab4',.02);for(let i=-1;i<2;i++)b.box(-5.4+i*1.2,.05,3.2,.5,.05,2.6,WH,.02);b.cyl(-5.4,0,4.9,.07,4.4,WH);b.cyl(-5.4,3.9,4.9,2.3,.9,'#d2455a',.12,{},8);b.cyl(-5.4,3.86,4.9,2.33,.14,WH,2.3,{},8);b.ball(-5.4,4.9,4.9,.13,.13,.13,GOLD);
       b.box(-4,.05,4.2,.8,.5,.6,'#5a86d6',.08);b.ball(-7.6,.4,4.4,.42,.42,.42,'#f6c945');b.ball(-7.6,.4,4.4,.3,.43,.3,'#d2455a');
-      b.cyl(0,0,6,.85,.6,'#e3c98c',.7);for(const i of [-1,1]){b.cyl(i*.55,.45,6,.28,.55,'#e3c98c',.24);b.cyl(i*.55,1,6,.27,.3,'#d9bb78',.01)}b.cyl(0,.6,6,.34,.5,'#e3c98c',.3);b.tri(0,1.35,6,.4,.3,.03,'#d2455a',{z:-Q});
+      b.cyl(1.9,0,6.6,.2,.38,'#d2455a',.26);b.ring(1.9,.38,6.6,.24,.02,WH);
       b.box(-12,.5,-1.5,3.4,1.5,1.8,'#9ed2ea',.12);b.box(-12,1.2,-.56,3,.16,.06,WH,.02);for(const i of [-1,1]){b.cyl(-12+i*1.1,.1,-.55,.42,.16,INK,.42,{x:Q});b.cyl(-12+i*1.5,2,-1.5,.06,1.9,WH)}for(let i=0;i<7;i++)b.box(-13.8+i*.6,3.8,-1.5,.58,.2,2.5,i%2?WH:'#f59ab4',.05);b.cyl(-12,2,-.95,.26,.6,'#e0ab6c',.02,{x:Math.PI});b.ball(-12,2.75,-1.2,.3,.3,.3,'#ffd3e0');b.cyl(-12,2,-1.2,.02,.7,'#e0ab6c',.24);
       b.cyl(14.5,0,-.5,.12,.8,DW);b.box(14.5,.1,-.5,2.2,.14,1,WD,.05);for(const i of [-1,1])b.ball(14.5+i*.5,.45,-.5,.36,.28,.3,'#9ed2ea');
       for(const [x,z,i] of [[-15,2,0],[15,4,1],[-10,8,2],[3,10,3],[-16,9,1]])stone(b,x,z,.4+.1*i,i);
@@ -40,6 +41,9 @@ const make={
       for(const x of [-6.1,-1.9]){b.cyl(x,.38,.7,.38,2.6,DW,.38,{x:Q});for(const z of [.68,3.32])b.cyl(x,.38,z-.02,.32,.05,'#e6c79c',.32,{x:Q})}
       const A=.52;for(const i of [-1,1])b.box(-11+i*1.35,-.02,-1,.08,5,4.4,i<0?'#f6c945':'#eeb52f',.03,{z:i*A});b.tri(-11,.05,-3.1,4.9,4.2,.06,'#d99a2c');b.box(-11,.02,-1,4.8,.14,4.4,'#ffe2b8',.07);for(let i=-2;i<3;i++)b.ball(-11+i*.7,3.4-Math.abs(i)*1,1.15,.1,.1,.1,GOLD,{g:1});
       b.cyl(13.5,0,.5,1,.75,DW,1,{},14);b.cyl(13.5,.75,.5,.92,.03,'#e6c79c',.92,{},14);b.cyl(13.5,.78,.5,.2,.35,'#d2455a');
+      // 불판과 낚시터
+      for(const x of [2.3,4.7])for(const z of [1.4,2.6])b.cyl(x,0,z,.06,.8,INK);b.box(3.5,.72,2,2.7,.42,1.6,INK,.12);b.box(3.5,1.1,2,2.5,.05,1.4,'#e8672c',.02,{g:1});for(let i=0;i<9;i++)b.box(2.4+i*.275,1.16,2,.05,.04,1.45,'#b8bcc6',.01);b.box(5.05,.85,2,.4,.08,.9,WD,.03);
+      b.cyl(13.1,0,-3.2,.26,.42,'#5a86d6',.32);b.cyl(13.1,.38,-3.2,.29,.02,'#8fd3e6',.3);b.box(12.3,.3,-3.1,.9,.1,.7,WD,.03);for(const i of [-1,1])b.box(12.3+i*.35,0,-3.1,.08,.32,.6,DW,.02);b.cyl(12.5,.2,-3.8,.03,2.6,'#d8a860',.012,{x:-.7},8);
       // 물 마시러 온 사슴
       const H='#c58a55';b.ball(12,1.45,-10.6,.95,.55,.45,H);for(const [x,z] of [[-.6,.22],[-.6,-.22],[.6,.22],[.6,-.22]])b.cyl(12+x,0,-10.6+z,.08,1.3,H,.11);b.cyl(12.8,1.6,-10.6,.24,1.1,H,.18,{z:-.5});b.ball(13.45,2.75,-10.6,.42,.3,.28,H);b.ball(13.8,2.66,-10.6,.14,.12,.14,'#4a2a16');for(const i of [-1,1]){b.ball(13.2,3,-10.6+i*.3,.1,.09,.22,H);b.cyl(13.25,3,-10.6+i*.14,.04,.8,'#f0dcc0',.03,{x:i*.35});b.cyl(13.4,3.4,-10.6+i*.3,.03,.4,'#f0dcc0',.02,{z:-.7});b.ball(13.62,2.84,-10.6+i*.22,.05,.05,.04,'#2a2028')}
       for(const [x,z] of [[-15,7],[-9,8.5],[1,-10],[-5,-11],[16,5]])for(let i=0;i<5;i++){b.cyl(x+Math.cos(i*1.3)*.6,0,z+Math.sin(i*1.3)*.5,.025,.5,'#3f8057',.02,{},6);b.ball(x+Math.cos(i*1.3)*.6,.55,z+Math.sin(i*1.3)*.5,.12,.09,.12,['#fdfdf4','#ffd1de','#ffe98a'][i%3])}
@@ -68,4 +72,8 @@ export const LAMPS={4:[[-5.4,2,3]],5:[[-4,1.2,2],[-11,2,1.6]],6:[[-13,3,-5],[-4,
 export const root=new T.Group;let cur=null,key='';export const gifts=new T.Group;root.add(gifts);
 // 그곳을 처음 갈 때와 계절이 바뀔 때 만든다
 export function show(r){const k=r+'/'+env.s;if(k!==key){key=k;if(cur){root.remove(cur);cur.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material!==LIT&&o.material!==GLOW){o.material.map?.dispose();o.material.dispose()}}})}cur=null;gifts.clear();if(r){cur=new T.Group;make[r](cur);root.add(cur);const [x,z]=CORE.PLACES[r-4].gp,q=solid(gift[r]);q.position.set(x,0,z);gifts.add(q)}}root.visible=!!r}
-export const step=t=>cur?.userData.step?.(t);
+// 둘이 지은 모래성과 바다의 조개
+const extra=new T.Group;root.add(extra);let sand=null,sk='',pearl=null,pk='';const dump=g=>{extra.remove(g);g.traverse(o=>o.geometry?.dispose())};
+export function beach(r,sc,min,mask){const k=r===4?sc:'';if(k!==sk){sk=k;if(sand)dump(sand);sand=null;if(k){sand=solid(b=>{b.cyl(0,0,0,1.75,.05,'#ead09a',1.7);/[1-9]/.test(k)?castle(b,k,0,0,.38):(piece(b,7,0,0,1),piece(b,1,.75,.2,.5),piece(b,2,-.75,.1,.6))});sand.position.set(0,0,6);extra.add(sand)}}
+  const q=r===4?min+'.'+mask:'';if(q!==pk){pk=q;if(pearl)dump(pearl);pearl=null;if(q){pearl=new T.Group;CORE.pearls(min).forEach(([x,z],i)=>{if(mask>>i&1)return;const g=solid(b=>{piece(b,6,0,0,1.5);b.ball(0,.2,.12,.14,.14,.14,'#fffdf5',{g:1});b.ring(0,.02,0,.55,.03,'#ffffff',{x:Q,g:1})},false);g.position.set(x,-.2,z);g.userData.i=i;pearl.add(g)});extra.add(pearl)}}}
+export const step=t=>{cur?.userData.step?.(t);pearl?.children.forEach(g=>{g.position.y=-.16+Math.sin(t*.0021+g.userData.i)*.09;g.rotation.y=t*.0007+g.userData.i})};

@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=6';
-import * as HS from './house.js?v=6';
-import * as SK from './sky.js?v=6';
-import * as TR from './trip.js?v=6';
-import * as RD from './road.js?v=6';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=7';
+import * as HS from './house.js?v=7';
+import * as SK from './sky.js?v=7';
+import * as TR from './trip.js?v=7';
+import * as RD from './road.js?v=7';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}

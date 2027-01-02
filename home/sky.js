@@ -1,5 +1,5 @@
 // 우리 집 꾸미기의 하늘: 시간에 따라 이어지는 빛, 비, 눈, 꽃잎, 낙엽, 반딧불이
-import {T,env,mix} from './models.js?v=6';
+import {T,env,mix} from './models.js?v=7';
 // [시, 하늘 위, 하늘 아래, 하늘빛 세기, 색, 땅 반사색, 해 세기, 해 색]
 const K=[[0,'#1d2149','#3d3f76',1,'#a3aaf0','#4c4a78',.95,'#b7c2ff'],[5,'#1d2149','#3d3f76',1,'#a3aaf0','#4c4a78',.95,'#b7c2ff'],[6.4,'#f3a9a0','#ffe3cf',1.5,'#ffe9ea','#d8c3c0',1.5,'#ffd0b4'],[8,'#8cc6ee','#e6f4fb',1.75,'#ffffff','#e6e0c4',2.1,'#fff4df'],[16.3,'#8cc6ee','#e6f4fb',1.75,'#ffffff','#e6e0c4',2.1,'#fff4df'],[18,'#f9b99a','#ffeedb',1.7,'#fff1e6','#e6cdb8',1.9,'#ffdcb8'],[19,'#8a6fa8','#f0a98f',1.3,'#d9c2e6','#8f7a94',1.3,'#f2c0c0'],[20,'#1d2149','#3d3f76',1,'#a3aaf0','#4c4a78',.95,'#b7c2ff'],[24,'#1d2149','#3d3f76',1,'#a3aaf0','#4c4a78',.95,'#b7c2ff']];
 export function light(wx){const h=env.h+env.m/60;let i=0;while(K[i+1][0]<=h&&i<K.length-2)i++;const a=K[i],b=K[i+1],k=Math.min(1,(h-a[0])/(b[0]-a[0])),n=j=>a[j]+(b[j]-a[j])*k,c=j=>a[j]===b[j]?a[j]:mix(a[j],b[j],k),g=wx?[0,.45,.7,.55][wx]:0,day=Math.min(1,Math.max(0,n(6)-.9)),grey=mix('#20233f','#a9b6c2',day),lo=mix('#34365c','#d5dde3',day);

@@ -26,7 +26,7 @@ window.SYNC=(()=>{
     let [s,old,a,b]=await Promise.all([req(H+'1'),req(H+'0','/s'),req(R+'0','/p/0'),req(R+'1','/p/0')]);
     // 0번 칸에 방을 하나씩 늘리던 첫 모양이 있으면 1번 칸으로 옮긴다. 둘이 동시에 옮기면 먼저 된 것을 쓴다
     if(!s?.s&&old){const j=CORE.pack(CORE.migrate(JSON.parse(old.j)));await req(H+'1','/s',{n:1,j}).catch(e=>{if(!e.denied)throw e});s=await req(H+'1')}
-    return{s:s?.s&&parse(s.s)?s.s:null,p:s?.p||{},any:!!(s?.s||a||b),hub:[a,b].findIndex(x=>x&&x.id===me),free:!a?0:!b?1:-1};
+    return{s:s?.s&&parse(s.s)?s.s:null,p:s?.p||{},any:!!(s?.s||a||b),hubs:[a?.on,b?.on],hub:[a,b].findIndex(x=>x&&x.id===me),free:!a?0:!b?1:-1};
   };
   const beat=async()=>{if(!S.H||S.seat<0)return;try{const r=await req(S.H+'1','/p/'+S.seat,{id:me,name:(S.view?.u[S.seat].n||'').slice(0,8),form:'home',on:{'.sv':'timestamp'}});S.skew=r.on-Date.now()}catch{}};
   // 새로 시작: 둘이 한판 방의 자리도 같이 잡아 두어 같은 링크로 게임도 할 수 있게 한다

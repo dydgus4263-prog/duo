@@ -47,6 +47,6 @@ const U=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/'
   const D=await mk(820,1100,'D ');await D.goto(link);await D.waitForSelector('.pick');await D.click('.pick >> nth=0');await D.waitForSelector('#top:not([hidden])');await w(600);await D.screenshot({path:O+'p14d.png'});assert.equal(await D.evaluate(()=>SYNC.seat),0);
   await D.goto(U+'pet.html?r=aaaaaaaaaaaaaaa');await D.waitForSelector('#st0');
   // 둘이 한판 첫 화면에서 같은 링크가 통한다
-  await D.goto(link.replace('pet.html','index.html'));await D.waitForSelector('#rm0:not([hidden])');
+  await D.goto(link.replace('pet.html?','index.html?play&'));await D.waitForSelector('#rm0:not([hidden])');
   console.log('errs',errs,'크기',(await st(A)).length);await b.close();if(errs.length)process.exit(1);
 })().catch(e=>{console.error(e,errs);process.exit(1)});

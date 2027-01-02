@@ -205,7 +205,7 @@ window.ONLINE=(()=>{
   if(bc)bc.onmessage=e=>{const o=e.data;if(o.ask&&N&&!N.dead&&N.R===o.ask)bc.postMessage({here:N.R,seat:N.seat,id:N.id});else if(o.here&&bc.heard)bc.heard.push(o)};
   async function tabs(R){if(!bc)return[];bc.heard=[];bc.postMessage({ask:R});await wait(180);const h=bc.heard.filter(o=>o.here===R);bc.heard=null;return h}
   const fresh=(R,seat,id)=>({R,seat,id,k:rnd(8),peerK:'',out:[],seq:0,exp:0,part:'',n:0,e:0,rtt:160,jit:20,skew:0,peerOn:0,tries:0,rec:validRec(ls.get(recKey(R)))?ls.get(recKey(R)):blankRec()});
-  function enter(m){N=m;ls.set('duo-room',m.R);history.replaceState(null,'','?r='+m.R);listen(m);flush();say('change')}
+  function enter(m){N=m;ls.set('duo-room',m.R);history.replaceState(null,'','?play&r='+m.R);listen(m);flush();say('change')}
   A.create=async name=>{
     const m=fresh(rnd(15),0,me);
     if(name){const c=couple(m);c.names[0]=name.slice(0,8);m.rec.s.couple1=JSON.stringify(c)}
@@ -222,7 +222,7 @@ window.ONLINE=(()=>{
     }
     throw Error('full');
   };
-  A.leave=()=>{const m=N;if(!m)return;if(A.session)A.home();N=null;m.es?.close();closeRtc(m);history.replaceState(null,'',location.pathname);ls.set('duo-room',null);say('change')};
+  A.leave=()=>{const m=N;if(!m)return;if(A.session)A.home();N=null;m.es?.close();closeRtc(m);history.replaceState(null,'','?play');ls.set('duo-room',null);say('change')};
   A.link=()=>location.origin+location.pathname+'?r='+N.R;
   A.nameOf=nameOf;
   A.state=()=>!N?'off':N.dead?'dead':N.cut?'cut':!N.met?'alone':Date.now()+N.skew-Math.max(N.peerOn,0)>STALE&&now()-(N.seen||0)>STALE?'away':'on';

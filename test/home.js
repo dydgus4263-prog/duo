@@ -43,14 +43,14 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   const U=i=>s.it.find(o=>o.i===i).u;const room=(p,r)=>p.click(`#rooms [data-r="${r}"]`),hour=(p,h)=>p.evaluate(h=>{HOME.fix={h:h+1/6,sn:1,wx:0,sd:1};HOME.tickClock()},h);
   await A.click('#roof');await w(2200);await hour(A,13);await w(300);await shot(A,15);await hour(A,21);await w(300);await shot(A,16);await A.click('#roof');for(const p of [A,B])await room(p,3);await act(A,'go',{r:3,x:0,y:0,u:U('cf'),s:0});await act(B,'go',{r:3,x:0,y:0,u:U('cf'),s:1});s=await same('불멍');assert(s.mo.fire);await w(6500);for(const p of [A,B])if(await p.locator('#in .b').count())await p.click('#in .b');await hour(A,21);await w(300);await shot(A,7);
   await room(A,-1);await w(900);await hour(A,21);await w(300);await shot(A,14);for(const p of [A,B])await room(p,1);await act(A,'go',{r:1,x:0,y:0,u:U('bd'),s:0});await act(B,'go',{r:1,x:0,y:0,u:U('bd'),s:1});await act(A,'lamp',{r:1,v:0});s=await same('잠');assert(s.mo.sleep);await w(6500);for(const p of [A,B])if(await p.locator('#in .b').count())await p.click('#in .b');await hour(A,22);await w(300);await shot(A,8);
-  await A.click('#nav [data-o=photo]');await A.waitForSelector('#pic');await w(300);await shot(A,9);await A.click('#x');await A.click('#top [data-o=book]');await shot(A,10);await A.click('#x');await A.click('#top [data-o=set]');await shot(A,11);await A.click('#x');
+  await A.click('#pho');await A.waitForSelector('#pic');await w(300);await shot(A,9);await A.click('#x');await A.click('#top [data-o=book]');await shot(A,10);await A.click('#x');await A.click('#top [data-o=set]');await shot(A,11);await A.click('#x');
   // 끊긴 채로 꾸민 것이 나중에 저장된다
   await B.context().setOffline(true);await act(B,'paint',{u:U('bd'),k:8});await act(A,'paint',{u:'s01',k:6});await w(700);await B.context().setOffline(false);await w(2500);s=await same('끊김');assert.equal(s.it.find(o=>o.i==='bd').c,8);assert.equal(s.it.find(o=>o.u==='s01').c,6);
   // 다시 들어오기, 다음 날
   await B.reload();await B.waitForSelector('#top:not([hidden])');assert.equal(await B.locator('.pick').count(),0);await same('다시');
   for(const p of [A,B])await p.evaluate(()=>{SYNC.skew+=864e5});await A.evaluate(()=>SYNC.on.wake());s=await same('다음 날');assert.equal(s.td.pr,null);assert.deepEqual(s.td.v,[1,0]);
   // 같은 링크로 둘이 키우기, 둘이 한판도 열린다. 없는 링크는 처음 화면
-  await B.goto(link.replace('home.html','pet.html'));await B.waitForSelector('#in h1');await B.goto(link.replace('home.html','index.html'));await B.waitForSelector('#rm0:not([hidden])');
+  await B.goto(link.replace('home.html','pet.html'));await B.waitForSelector('#in h1');await B.goto(link.replace('home.html?','index.html?play&'));await B.waitForSelector('#rm0:not([hidden])');
   await B.goto(U0+'home.html?r=aaaaaaaaaaaaaaa');await B.waitForSelector('#st0');
   }
   if(PART===3){
@@ -63,6 +63,9 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await E.evaluate(()=>SYNC.act('go',{r:0,x:5,y:8}));await w(4500);const q2=await E.evaluate(()=>{const c=document.getElementById('cv').getBoundingClientRect();for(let y=150;y<c.height-10;y+=4)for(let x=6;x<c.width-6;x+=4){const d=HOME.W.pick(x,y).door;if(d&&d.to&&d.to[0][1]===11)return[x+c.left+2,y+c.top+4]}});assert(q2,'현관문이 보인다');await E.touchscreen.tap(...q2);await w(300);assert.deepEqual(await E.evaluate(()=>{const a=SYNC.view.av[0];return[a.r,a.y]}),[3,0]);await w(900);await shot(E,17);
   }
   if(PART===4){
+  // 첫 화면은 우리 집이다. 집에서 게임을 고르면 상대 화면에도 묻고, 둘이 모이면 그 게임이 열린다
+  await B.click('#nav [data-o=play]');await B.click('[data-gm=four]');await A.click('#in [data-j="1"]');for(const p of [A,B]){await p.waitForURL(/index\.html\?play/);await p.waitForFunction(()=>document.querySelector('#play').dataset.id==='four')}await shot(B,31);
+  await A.goto(U0);await A.waitForURL(/home\.html/);await A.waitForSelector('#top:not([hidden])');await B.goto(link.replace('home.html?','index.html?'));await B.waitForURL(/home\.html\?r=/);await B.waitForSelector('#top:not([hidden])');await w(600);if(await A.locator('#in [data-j="0"]').count())await A.click('#in [data-j="0"]');await same('돌아온 집');
   // 넓은 화면
   await B.close();  const D=await mk(1280,800,'D ');await D.goto(link);await D.click('.pick >> nth=0');await D.waitForSelector('#top:not([hidden])');await w(4200);await shot(D,13);await D.click('#rooms [data-r="0"]');await D.click('[data-m=edit]');await D.click('[data-k=style]');await w(700);await shot(D,12);
   }

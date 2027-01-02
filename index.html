@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>둘이 한판</title>
+<script>/* 첫 화면은 우리 집. 게임 고르는 화면은 ?play 로 연다 */{const q=new URLSearchParams(location.search),r=q.get('r');if(!location.hash&&!q.has('play'))location.replace('home.html'+(r?'?r='+r:''))}</script>
 <meta name="description" content="둘이 노는 여러 가지 게임. 한 기기에서도, 멀리 있어도 링크 하나로 같이 해요. 로그인은 없어요.">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffd931">
@@ -34,6 +35,7 @@ section,.foot{padding:clamp(24px,4vw,48px) max(5vw,16px,env(safe-area-inset-righ
 .hero svg{display:block;width:100%;max-height:62vh}
 .ht{padding-bottom:clamp(20px,4vw,44px);display:grid;gap:16px}
 h1{font-size:clamp(44px,7.4vw,84px);line-height:1}
+.bk{justify-self:start;min-height:48px;display:grid;place-items:center;border:4px solid var(--ink);border-radius:16px;background:#fff;color:inherit;text-decoration:none;padding:0 18px;font-size:19px}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;max-width:460px}
 .vs input{width:100%;height:50px;border:4px solid var(--ink);border-radius:16px;color:#fff;text-align:center;font-size:21px}
 #a0{background:var(--p)}#a1{background:var(--b)}.vs b{font-weight:400;font-size:34px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -61,7 +63,7 @@ h1{font-size:clamp(44px,7.4vw,84px);line-height:1}
 <path d="M158 330q10 30 50 22" fill="none" stroke="#fff" stroke-width="27"/><path d="M362 330q-10 30-50 22" fill="none" stroke="#a86b3c" stroke-width="27"/>
 <rect x="196" y="306" width="128" height="74" rx="15" fill="#24161a"/><rect x="206" y="314" width="108" height="58" rx="8" fill="#7cd6f0"/><path d="M206 356q30-22 56-6t52-8v22q0 8-8 8h-92q-8 0-8-8Z" fill="#6fbb63"/><circle cx="238" cy="343" r="10" fill="#ff6d92"/><circle cx="282" cy="340" r="10" fill="#4f86e8"/><path d="M260 332c-12-8-9-16-4-16 3 0 4 3 4 3s1-3 4-3c5 0 8 8-4 16Z" fill="#fff"/></g>
 </svg>
-<div class="ht"><h1>둘이 한판</h1><p>둘이 노는 게임 <span id="gn"></span>가지. 옆에 있으면 기기 하나로, 멀리 있으면 링크 하나로. 이기면 소원 카드 한 장!</p>
+<div class="ht"><a class="bk" href="home.html">우리 집으로 돌아가기</a><h1>둘이 한판</h1><p>둘이 노는 게임 <span id="gn"></span>가지. 옆에 있으면 기기 하나로, 멀리 있으면 링크 하나로. 이기면 소원 카드 한 장!</p>
 <div class="vs"><input id="a0" maxlength="8" aria-label="왼쪽 사람 이름"><b id="sc" aria-label="지금까지 이긴 횟수">0 : 0</b><input id="a1" maxlength="8" aria-label="오른쪽 사람 이름"></div>
 <p id="strk"></p>
 <button class="cta far" id="far">멀리서 같이 하기</button>
@@ -118,25 +120,15 @@ body.p{overflow:hidden}body.p #play{display:block}
 </div></div>
 <div id="play"></div><div id="ts" role="status" hidden></div>
 <script src="config.js?v=25"></script>
-<script src="online.js?v=25"></script>
+<script src="online.js?v=25h"></script>
+<script src="games.js?v=1"></script>
 <script src="app.js?v=25"></script>
 <script src="pet/art.js?v=25"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
-const G=[
- ['duo','co','토끼랑 곰이랑 탈출','서로 길을 열어주는 퍼즐 20단계','단계'],
- ['peng','vs','펭귄 밀치기','좁아지는 얼음판에서 밀어내기'],
- ['cook','co','둘이 분식집','재료를 건네며 주문 쳐내기','점'],
- ['dino','vs','공룡 운석 피하기','끝까지 살아남으면 승리'],
- ['chick','co','병아리 구조대','담요를 맞잡고 병아리 받기','점'],
- ['color','vs','물감 섞기','열두 물감으로 똑같은 색 만들기','단계'],
- ['boat','co','둘이 노젓기','노 하나씩, 박자가 생명','점'],
- ['alkkagi','vs','알까기','흔들리는 조준, 튕기는 바둑돌'],
- ['mini','vs','번개 미니게임','몇 초면 끝나는 세 가지 승부'],
- ['omok','vs','오목','다섯 개를 먼저 이으면 승리']];
-const NEW=['shoot','run','tank','croc','suika','water'];G.unshift(['water','vs','물풍선 팡팡','물풍선으로 가두고 톡 터뜨리기'],['suika','vs','수박 만들기','같은 과일 합쳐 키우기'],['croc','vs','악어 이빨','아픈 이빨 누르면 앙! 복불복'],['tank','vs','탱크 대결','벽 부수고 숨으며 먼저 맞히기'],['run','co','둘이 특공대','달리며 쏘고 병아리 구하기','점'],['shoot','co','둘이 우주 비행','레이저 피하며 로봇 물리치기','점'],['pool','vs','포켓볼','당겼다 놓아 내 공 먼저 넣기'],['walk','co','조심조심 산책','서로 다른 똥이 보이는 길 걷기','단계'],['kick','vs','승부차기','몰래 고르고 차고 막기'],['hide','vs','동물 숨바꼭질','상대가 숨긴 동물 먼저 찾기'],['boxes','vs','상자 만들기','선을 그어 상자 닫기'],['four','vs','네 개 잇기','말을 떨어뜨려 네 개 잇기'],['land','vs','땅따먹기','달린 자리가 내 땅이 되는 색칠 대결'],['hockey','vs','에어하키','퍽을 쳐서 상대 골문에 넣기'],['draw','co','그림 맞히기','그리고 맞히기, 단어도 직접 정해요','개'],['pairs','vs','짝 맞추기','카드를 뒤집어 같은 그림 찾기'],['tele','co','텔레파시','말하지 말고 같은 답 고르기','점']);
-const V='25',O=window.ONLINE;let s=APP.load(),tab='',sure=0;
+const G=GAMES,NEW=GAMES_NEW;
+const V='25',O=window.ONLINE,BASE=location.pathname+'?play';let want='';let s=APP.load(),tab='',sure=0;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const tile=(g,d)=>{const [id,k,t,x,u]=g,r=s.g[id],ok=d&&(s.days[APP.day()]||{})[id];
   const rec=!r?'':u&&r.best?`최고 ${r.best}${u}`:r.w[0]+r.w[1]?`${esc(s.names[0])} ${r.w[0]} : ${r.w[1]} ${esc(s.names[1])}`:'';
@@ -164,7 +156,7 @@ function draw(){
 // 둘이 키우기(pet.html): 마지막으로 본 모습과 오늘 할 일
 function petCard(){
   let l=null,r=O.room&&O.room.R;try{l=JSON.parse(localStorage.getItem('pet:last'));r=r||JSON.parse(localStorage.getItem('pet:room'))}catch{}
-  if(!l||l.R!==r)l=null;$('pet').href='pet.html'+(r?'?r='+r:'');$('nest').href='home.html'+(r?'?r='+r:'');
+  if(!l||l.R!==r)l=null;$('pet').href='pet.html'+(r?'?r='+r:'');$('nest').href=document.querySelector('.bk').href='home.html'+(r?'?r='+r:'');
   $('pe').innerHTML=ART.svg(l?.pet?.st?'20 10 200 216':'50 66 140 164',ART.pet(l?.pet||{st:0},{face:'happy',hat:l?.hat}));if(!l)return;
   const d=Math.floor((Date.now()+324e5)/864e5);$('ph').textContent=l.st?l.nm:'둘이 키우기';$('pb').textContent='보러 가기';
   $('pd').textContent=!l.st?'알이 깨어나기를 기다리고 있어요.':l.d<d?'오늘 아직 못 봤어요. 기다리고 있을 거예요.':l.me<5?`오늘 내가 할 일이 ${5-l.me}개 남았어요.`:'오늘 내가 할 일을 다 했어요.';
@@ -193,7 +185,9 @@ let tt=0;const toast=t=>{$('ts').textContent=t;$('ts').hidden=false;clearTimeout
 function room(){
   const st=O.state(),r=O.room,p=r&&O.nameOf(1-r.seat);
   $('far').hidden=!O.enabled||st!=='off';$('rm0').hidden=st==='off';$('rm0').classList.toggle('on',st==='on');
-  if(r)$('lk').value=O.link();
+  if(r){let h=null;try{h=JSON.parse(localStorage.getItem('home:last'))}catch{}$('lk').value=O.link()+(h?.R===r.R?'':'&play')}   // 집이 있으면 상대도 집으로, 없으면 바로 게임으로
+  // 우리 집에서 골라 온 게임은 상대가 들어오는 대로 시작한다
+  if(want&&st==='on'&&!O.session){const g=want;want='';O.play(g)}
   $('rs0').textContent={off:'',dead:O.why||'다른 창에서 이 자리에 들어왔어요. 여기서 계속하려면 새로고침하세요.',cut:'인터넷 연결을 확인하고 있어요.',alone:'상대를 기다리고 있어요. 링크를 받은 사람이 열면 바로 시작할 수 있어요.',away:p+'님이 자리를 비웠어요. 같은 링크로 다시 들어올 수 있어요.',on:p+'님과 연결됐어요. 게임을 고르면 두 화면에서 같이 열려요.'}[st];
   for(const i of [0,1])$('a'+i).readOnly=!!r&&i!==r.seat;
   if(!$('play').dataset.id)draw();
@@ -201,7 +195,7 @@ function room(){
 O.on.change=room;O.on.toast=toast;
 O.on.open=(id,e)=>{$('ts').hidden=true;show(id,e);if(location.hash.slice(1)!==id)history[location.hash?'replaceState':'pushState'](null,'','#'+id)};
 O.on.close=t=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);hide();room();if(t)toast(t)};
-$('far').onclick=async()=>{$('far').disabled=true;const n=APP.load().names[0];try{location.hash&&history.replaceState(null,'',location.pathname);await O.create(n)}catch{toast('방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}$('far').disabled=false};
+$('far').onclick=async()=>{$('far').disabled=true;const n=APP.load().names[0];try{location.hash&&history.replaceState(null,'',BASE);await O.create(n)}catch{toast('방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}$('far').disabled=false};
 $('lvr').onclick=()=>{O.leave();draw();toast('방에서 나왔어요. 같은 링크로 다시 들어올 수 있어요.')};
 $('lk').onclick=e=>e.target.select();
 $('sh').onclick=async()=>{
@@ -211,17 +205,17 @@ $('sh').onclick=async()=>{
   setTimeout(()=>b.textContent='링크 보내기',3000);
 };
 async function enter(R){
-  history.replaceState(null,'',location.pathname+'?r='+R);toast('방에 들어가는 중이에요.');
+  history.replaceState(null,'',BASE+'&r='+R);toast('방에 들어가는 중이에요.');
   for(let i=0;;i++)try{await O.join(R);$('ts').hidden=true;return}catch(e){
-    if(e.message==='none'){history.replaceState(null,'',location.pathname);return toast('없는 방이에요. 링크를 다시 확인해 주세요.')}
+    if(e.message==='none'){history.replaceState(null,'',BASE);return toast('없는 방이에요. 링크를 다시 확인해 주세요.')}
     if(e.message==='full')return toast('두 자리가 모두 찼어요. 앉아 있던 사람이라면 1분 뒤에 새로고침해 주세요.');
     if(i>2)return toast('방에 들어가지 못했어요. 새로고침해 주세요.');await new Promise(r=>setTimeout(r,1500));
   }
 }
 addEventListener('hashchange',route);
 room();
-const q=new URLSearchParams(location.search).get('r');
-if(q&&O.enabled){if(/^[a-z0-9]{15}$/.test(q)){if(location.hash)history.replaceState(null,'',location.pathname+location.search);enter(q)}else{history.replaceState(null,'',location.pathname);toast('없는 방이에요. 링크를 다시 확인해 주세요.')}}
+const q=new URLSearchParams(location.search).get('r'),wq=new URLSearchParams(location.search).get('play');
+if(q&&O.enabled){if(/^[a-z0-9]{15}$/.test(q)){if(location.hash)history.replaceState(null,'',location.pathname+location.search);want=G.some(g=>g[0]===wq)?wq:'';enter(q)}else{history.replaceState(null,'',BASE);toast('없는 방이에요. 링크를 다시 확인해 주세요.')}}
 else route();
 }
 </script>

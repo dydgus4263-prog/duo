@@ -8,7 +8,7 @@ const errs=[];
   const b=await chromium.launch({args:['--no-proxy-server','--disable-features=WebRtcHideLocalIpsWithMdns']});
   const mk=async(vp,m,tag)=>{const c=await b.newContext({viewport:vp,hasTouch:m,isMobile:m});if(process.env.LAT)await c.route(u=>u.port==='9000'&&u.search.includes('override'),async r=>{await new Promise(z=>setTimeout(z,+process.env.LAT));r.continue()});const p=await c.newPage();p.on('pageerror',e=>errs.push(tag+e.message));p.on('console',x=>['error','warning'].includes(x.type())&&errs.push(tag+x.text()));p.setDefaultTimeout(9000);return p};
   const A=await mk({width:844,height:390},true,'A '),B=await mk({width:1180,height:720},false,'B ');
-  await A.goto(U);await A.click('#far');await A.waitForFunction(()=>document.querySelector('#lk').value.includes('r='));
+  await A.goto(U+'?play');await A.click('#far');await A.waitForFunction(()=>document.querySelector('#lk').value.includes('r='));
   await A.screenshot({path:OUT+'room.png'});
   const link=await A.inputValue('#lk');await B.goto(link);
   for(const p of [A,B])await p.waitForSelector('#rm0.on');
@@ -63,7 +63,7 @@ const errs=[];
   await A.screenshot({path:OUT+'home-a.png'});
   // 세 번째 사람, 없는 방, 한 기기 게임
   const C=await mk({width:390,height:844},true,'C ');await C.goto(link);await C.waitForTimeout(1500);console.log('3rd:',await C.textContent('#ts'));
-  await C.goto(U+'?r=aaaaaaaaaaaaaaa');await C.waitForTimeout(600);console.log('none:',await C.textContent('#ts'));await C.screenshot({path:OUT+'home-m.png'});
+  await C.goto(U+'?play&r=aaaaaaaaaaaaaaa');await C.waitForTimeout(600);console.log('none:',await C.textContent('#ts'));await C.screenshot({path:OUT+'home-m.png'});
   await C.goto(U+'#dino');await C.waitForTimeout(700);assert.equal(await fr(C,'dino').evaluate(()=>NET.on),false);assert.equal(await fr(C,'dino').locator('.pad').count(),2);
   console.log('errs',errs);await b.close();
 })().catch(e=>{console.error(e,errs);process.exit(1)});

@@ -4,7 +4,9 @@ https://dydgus4263-prog.github.io/duo/
 
 둘이 노는 커플 게임 모음. 한 기기에서 같이 하거나, 링크를 보내 멀리 있는 사람과 로그인 없이 같이 한다. 빌드 과정 없이 GitHub Pages에 그대로 올린다.
 
-- `index.html`: 첫 화면(오늘의 세 판, 소원함, 온라인 방 만들기). `app.js`, `app.css`: 첫 화면과 게임이 함께 쓰는 것.
+- 주소를 열면 우리 집(`home.html`)이 먼저 열리고, 게임은 집 안의 '게임'에서 고른다. 게임 고르는 화면은 `index.html?play`(방은 `&r=`, 상대가 모이면 바로 열 게임은 `?play=<id>`).
+- `games.js`: 게임 목록 `GAMES`와 새 게임 표시 `GAMES_NEW`. `index.html`과 `home.html`이 함께 쓴다. 바꾸면 두 파일의 `games.js?v=`를 올린다.
+- `index.html`: 게임 고르는 화면(오늘의 세 판, 소원함, 온라인 방 만들기). `app.js`, `app.css`: 첫 화면과 게임이 함께 쓰는 것.
 - `g/*.html`: 게임. 한 기기용 코드 그대로이고, 온라인에서 필요한 곳만 `NET.on`으로 나뉜다.
 - `kit.js`, `kit.css`: 버튼이나 판으로 하는 새 게임(텔레파시, 그림 맞히기, 포켓볼 등)이 쓰는 틀. 누른 것은 `KIT.act(이름, 값)`으로 보내고, 두 화면이 같은 순간에 `KIT.acts[이름]`을 실행한다. 상태를 바꾸거나 난수를 쓰는 일은 그 안이나 타이머 안에서만 한다.
 - `sound.js`: 모든 게임의 배경 음악과 효과음. 게임에서는 `SND.fx(이름)`, 긴박할 때 `SND.tense(0~1)`를 부른다. `net.js`보다 먼저 불러온다. 게임별 곡은 `OF`, 새 효과음은 `FX`에 넣는다.
@@ -13,7 +15,7 @@ https://dydgus4263-prog.github.io/duo/
 - `config.js`: 데이터베이스 주소. 비우면 온라인 단추가 숨는다.
 - `database.rules.json`: 알까기 사이트(`alkkagi`)와 함께 쓰는 데이터베이스의 규칙 사본. 이 사이트 때문에 바꾼 것은 없다.
 
-새 게임을 넣을 때: `g/<id>.html`, `img/<id>.jpg`, `index.html`의 `G`. 스틱과 단추를 쓰는 게임은 `app.js`의 `PAD`, `HOW`, `own`과 `net.js`의 `PADGAME`, `how`에도 넣는다.
+새 게임을 넣을 때: `g/<id>.html`, `img/<id>.jpg`, `games.js`. 스틱과 단추를 쓰는 게임은 `app.js`의 `PAD`, `HOW`, `own`과 `net.js`의 `PADGAME`, `how`에도 넣는다.
 
 파일을 바꾸면 `?v=` 숫자(index.html의 `V`와 g/*.html 포함)를 모두 올린다: `sed -i "s/?v=1/?v=2/g; s/const V='1'/const V='2'/" index.html g/*.html`. 주고받는 방식이 바뀌면 `online.js`의 `V`도 올린다.
 
@@ -48,5 +50,5 @@ https://dydgus4263-prog.github.io/duo/
 - `home/view.js`: 카메라, 걷기, 누른 곳 찾기. `home/ui.js`: 화면과 조작.
 - `home/sync.js`: 저장. 둘이 한판 방 링크(`?r=`)를 같이 쓰고, 방 번호를 SHA-256으로 바꾼 `rooms/<바꾼 번호>1`에 둔다. 0번에는 방을 하나씩 늘리던 첫 모양이 남아 있을 수 있고, 처음 열 때 `CORE.migrate`로 옮긴다. 데이터베이스 규칙은 그대로다. 저장 한 번은 6000자까지라 물건은 11글자로 줄인다(방마다 60개까지).
 - `home/three.js`: three.js 0.188.0에서 쓰는 것만 esbuild로 묶은 파일(MIT, `home/three-license.txt`).
-- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=6/?v=7/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
+- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=7/?v=8/g" home.html home/*.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
 - 시험: `test/home.js` 맨 위 설명.

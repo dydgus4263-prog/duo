@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>수박 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=21"><link rel="stylesheet" href="../online.css?v=21"><link rel="stylesheet" href="../kit.css?v=21">
-<script src="../sound.js?v=21"></script>
-<script src="../net.js?v=21"></script>
-<script src="../app.js?v=21"></script>
+<link rel="stylesheet" href="../app.css?v=22"><link rel="stylesheet" href="../online.css?v=22"><link rel="stylesheet" href="../kit.css?v=22">
+<script src="../sound.js?v=22"></script>
+<script src="../net.js?v=22"></script>
+<script src="../app.js?v=22"></script>
 <style>
 :root{--bg:#ffdcae}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
@@ -25,7 +25,7 @@
 <div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="ar"><canvas id="c" aria-label="과일 통"></canvas></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=21"></script>
+<script src="../kit.js?v=22"></script>
 <script>
 {
 const {$,act,acts,beep,fx,box,names,on,seat}=KIT;
@@ -44,24 +44,28 @@ acts.drop=(x,who)=>{
   const c=S.co?0:who;if(S.ph!=='play'||typeof x!=='number'||!(x>=0&&x<=500)||S.cd[c]>0||(S.co&&on&&who!==S.turn))return;
   const k=at(c);x=lim(x,k);S.b[c].push([x+(Math.random()-.5)*.6,LN-RD[k]-4,x,LN-RD[k]-5,k,0,0,0]);S.ix[c]++;S.cd[c]=30;S.ax[c]=x;if(S.co)S.turn=1-S.turn;more();if(S.co||!on||c===seat)fx('swing',.7);ui()};
 const boom=(c,x,y,k,n)=>{if(ev.length<60)ev.push({c,x,y,k,n,t:0})};
+// 합쳐진 과일은 작게 시작해 0.3초쯤에 걸쳐 커진다 (f[8]: 남은 프레임)
+const rad=f=>f[8]>0?RD[f[4]]*(1-.22*f[8]/20):RD[f[4]];
 // 통 하나를 1/60초 진행한다. 덧셈, 곱셈, 제곱근만 써서 두 화면의 결과가 같다
 function step(c){
-  const B=S.b[c],W=BW(),h=1/240,G=1500*h*h;let gain=0;
+  const B=S.b[c],W=BW(),h=1/240,G=1500*h*h;let gain=0;for(const f of B)if(f[8]>0)f[8]--;
   for(let q=0;q<4;q++){
     for(const f of B){let vx=(f[0]-f[2])*.9985,vy=(f[1]-f[3])*.9985+G;const v=Math.sqrt(vx*vx+vy*vy);if(v>4.6){vx*=4.6/v;vy*=4.6/v}f[2]=f[0];f[3]=f[1];f[0]+=vx;f[1]+=vy}
     for(let it=0;it<3;it++){
-      for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],R=RD[a[4]]+RD[b[4]],dx=b[0]-a[0],dy=b[1]-a[1];if(dx>R||dx<-R||dy>R||dy<-R)continue;const d2=dx*dx+dy*dy;if(d2>=R*R)continue;
-        const d=Math.sqrt(d2)||.01,ma=RD[a[4]]*RD[a[4]],mb=RD[b[4]]*RD[b[4]],o=Math.min((R-d)*.45,1.6),u=dx/d,w=dy/d,p=o*mb/(ma+mb),r=o*ma/(ma+mb);
-        a[0]-=u*p;a[1]-=w*p;b[0]+=u*r;b[1]+=w*r;
+      for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],R=rad(a)+rad(b),dx=b[0]-a[0],dy=b[1]-a[1];if(dx>R||dx<-R||dy>R||dy<-R)continue;const d2=dx*dx+dy*dy;if(d2>=R*R)continue;
+        const d=Math.sqrt(d2)||.01,ma=RD[a[4]]*RD[a[4]],mb=RD[b[4]]*RD[b[4]],o=Math.min((R-d)*.4,1.1),u=dx/d,w=dy/d,p=o*mb/(ma+mb),r=o*ma/(ma+mb);
+        // 겹친 만큼 밀어낼 때 이전 자리도 함께 옮겨서 튕겨 나가지 않게 하고, 다가오던 빠르기만 없앤다
+        const K=.97;a[0]-=u*p;a[1]-=w*p;b[0]+=u*r;b[1]+=w*r;a[2]-=u*p*K;a[3]-=w*p*K;b[2]+=u*r*K;b[3]+=w*r*K;
+        const vn=((b[0]-b[2])-(a[0]-a[2]))*u+((b[1]-b[3])-(a[1]-a[3]))*w;if(vn<0){const e=vn/(ma+mb);a[2]-=u*e*mb;a[3]-=w*e*mb;b[2]+=u*e*ma;b[3]+=w*e*ma}
         // 서로 미끄러지는 만큼 조금 붙잡는다
         const t=((b[0]-b[2])-(a[0]-a[2]))*-w+((b[1]-b[3])-(a[1]-a[3]))*u,z=t*.05;a[2]-=-w*z*mb/(ma+mb);a[3]-=u*z*mb/(ma+mb);b[2]+=-w*z*ma/(ma+mb);b[3]+=u*z*ma/(ma+mb);a[5]+=t*.25/RD[a[4]];b[5]+=t*.25/RD[b[4]]}
-      for(const f of B){const r=RD[f[4]];if(f[0]<r){f[0]=r;f[2]=f[0]+(f[0]-f[2])*-.1}else if(f[0]>W-r){f[0]=W-r;f[2]=f[0]}
-        if(f[1]>H+LN-r){f[1]=H+LN-r;const vx=f[0]-f[2];f[2]+=vx*.06;if(!it)f[5]+=vx/r}}}}
+      for(const f of B){const r=rad(f);if(f[0]<r){f[0]=r;f[2]=f[0]}else if(f[0]>W-r){f[0]=W-r;f[2]=f[0]}
+        if(f[1]>H+LN-r){f[1]=H+LN-r;f[3]=f[1];const vx=f[0]-f[2];f[2]+=vx*.06;if(!it)f[5]+=vx/r}}}}
   // 같은 과일이 닿으면 합친다
-  for(let i=0;i<B.length;i++){const a=B[i];if(a[4]>10)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(a[4]!==b[4])continue;const R=RD[a[4]]*2+1.5,dx=b[0]-a[0],dy=b[1]-a[1];if(dx*dx+dy*dy>R*R)continue;
+  for(let i=0;i<B.length;i++){const a=B[i];if(a[4]>10)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(a[4]!==b[4])continue;const R=rad(a)+rad(b)+1.5,dx=b[0]-a[0],dy=b[1]-a[1];if(dx*dx+dy*dy>R*R)continue;
     const k=a[4],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;B.splice(j,1);B.splice(i,1);
     const z=RD[k]+78;for(let m=B.length-1;m>=0;m--){const s=B[m];if(s[4]===11&&(s[0]-x)*(s[0]-x)+(s[1]-y)*(s[1]-y)<z*z){B.splice(m,1);gain+=5;boom(c,s[0],s[1],11,0)}}
-    if(k<10){const r=RD[k+1],X=Math.max(r,Math.min(W-r,x)),Y=Math.min(H+LN-r,y);B.push([X,Y,X,Y+.35,k+1,(a[5]+b[5])/2,20,0]);S.mx=Math.max(S.mx,k+1)}
+    if(k<10){const r=RD[k+1]*.78,X=Math.max(r,Math.min(W-r,x)),Y=Math.min(H+LN-r,y);B.push([X,Y,X,Y,k+1,(a[5]+b[5])/2,20,0,20]);S.mx=Math.max(S.mx,k+1)}
     const n=k<10?(k+1)*(k+2)/2:200;gain+=n;boom(c,x,y,k,n);if(k>=5&&!S.co){S.ow[1-c]=Math.min(8,S.ow[1-c]+k-3);S.od[1-c]=Math.max(S.od[1-c],70)}
     if(k>=9)fx('win');else if(k>=6)fx('power');else if(k>=3)fx('right');else fx('pop',.6+k*.15);i=-1;break}if(i<0)continue}
   if(gain){S.sc[c]+=gain;ui()}
@@ -116,7 +120,7 @@ function draw(t){
     const dang=S.b[c].some(f=>f[7]>25);g.setLineDash([12,10]);g.lineWidth=4;g.strokeStyle=dang&&Math.sin(n/70)>0?'#ff2d4a':'#e9a35a';g.beginPath();g.moveTo(4,LN);g.lineTo(W-4,LN);g.stroke();g.setLineDash([]);
     if(S.ph==='play'){const k=at(c),rdy=S.cd[c]<=0;let x=mine?aim[c]=Math.max(0,Math.min(W,aim[c])):S.ax[c];x=lim(x,k);if(mine&&rdy){g.strokeStyle=col+'55';g.lineWidth=5;g.beginPath();g.moveTo(x,LN);g.lineTo(x,H+LN);g.stroke()}
       if(rdy)put(k,x,LN-RD[k]-4);else if(S.cd[c]<14)put(k,x,LN-RD[k]-4,0,1-S.cd[c]/14)}
-    for(const f of S.b[c]){const j=f[7]>50?Math.sin(n/25+f[0])*2:0;put(f[4],f[0]+j,f[1],f[5]%TAU,f[6]<29&&f[6]>=20?.82+(f[6]-20)*.02:1)}
+    for(const f of S.b[c]){const j=f[7]>50?Math.sin(n/25+f[0])*2:0;put(f[4],f[0]+j,f[1],f[5]%TAU,rad(f)/RD[f[4]])}
     for(const e of ev)if(e.c===c){const q=e.t;g.globalAlpha=Math.max(0,1-q*1.6);g.strokeStyle=C[e.k][0];g.lineWidth=7*(1-q);g.beginPath();g.arc(e.x,e.y,RD[e.k]*(1+q*1.5),0,TAU);g.stroke();for(let i=0;i<9;i++){const a=i/9*TAU+e.x,r=RD[e.k]*(.9+q*2);g.fillStyle=i%2?'#fff':C[e.k][0];g.beginPath();g.arc(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,7*(1-q)+1,0,TAU);g.fill()}
       if(e.n){g.font=(24+Math.min(30,e.k*4))+'px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#24161a';g.strokeText('+'+e.n,e.x,e.y-q*60);g.fillStyle='#ffd931';g.fillText('+'+e.n,e.x,e.y-q*60)}g.globalAlpha=1}
     g.lineJoin='round';g.lineCap='round';for(const [z,C2] of [[16,'#24161a'],[8,col]]){g.lineWidth=z;g.strokeStyle=C2;g.beginPath();g.moveTo(-7,LN-22);g.lineTo(-7,H+LN+8);g.lineTo(W+7,H+LN+8);g.lineTo(W+7,LN-22);g.stroke()}

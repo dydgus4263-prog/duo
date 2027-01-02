@@ -194,6 +194,8 @@ window.NET={on:false};
     if(hs&&(!peerSum||hs[0]>=peerSum[0])){peerSum=hs;check()}
     if(hiddenNow())pump();
   };
+  // 그리기를 진행과 따로 하는 게임용: 진짜 시계와 화면 갱신, 다음 프레임까지 온 정도, 누른 것이 적용될 때까지 남은 프레임
+  Object.assign(NET,{now:realNow,raf:realRaf,frac:()=>Math.min(1,budget),lead:()=>Math.max(f+D,upto+1)-f});
   NET.info=()=>({f,D,peer:{...peer},sums:[...sums],bad});
   // 기다림 안내
   let w=null;

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>수박 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="../app.css?v=24"><link rel="stylesheet" href="../online.css?v=24"><link rel="stylesheet" href="../kit.css?v=24">
-<script src="../sound.js?v=24"></script>
-<script src="../net.js?v=24"></script>
-<script src="../app.js?v=24"></script>
+<link rel="stylesheet" href="../app.css?v=25"><link rel="stylesheet" href="../online.css?v=25"><link rel="stylesheet" href="../kit.css?v=25">
+<script src="../sound.js?v=25"></script>
+<script src="../net.js?v=25"></script>
+<script src="../app.js?v=25"></script>
 <style>
 :root{--bg:#ffdcae}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,2cqh,14px);padding:clamp(8px,2cqh,18px) clamp(10px,2cqw,24px)}
@@ -25,7 +25,7 @@
 <div id="wrap"><div id="pl"><div><span></span><b></b></div><div><span></span><b></b></div></div><div id="ar"><canvas id="c" aria-label="과일 통"></canvas></div></div>
 <div id="box"><h2 id="tt" role="status"></h2><p id="ds"></p><button id="go"></button></div>
 </main>
-<script src="../kit.js?v=24"></script>
+<script src="../kit.js?v=25"></script>
 <script>
 {
 const {$,act,acts,beep,fx,box,names,on,seat}=KIT;
@@ -40,9 +40,12 @@ let ev=[],aim=[200,200],press=[0,0],acc=0,last=0,hold={};
 const more=()=>{while(S.seq.length<Math.max(...S.ix)+3){const r=Math.random();S.seq.push(r<.26?0:r<.52?1:r<.74?2:r<.9?3:4)}};
 acts.mode=i=>{if(S.ph==='play')return;S.co=i?1:0;if(S.ph==='end'){S.ph='menu';APP.clear()}S.b=[[],[]];S.sc=[0,0];fx('click');ui()};
 acts.go=()=>{if(S.ph==='play')return;if(S.ph==='end')S.first=1-S.first;APP.clear();Object.assign(S,{ph:'play',b:[[],[]],sc:[0,0],seq:[],ix:[0,0],cd:[0,0],ow:[0,0],od:[0,0],tm:0,turn:S.first,mx:0});S.ax=[BW()/2,BW()/2];aim=[...S.ax];more();fx('go');ui()};
-acts.drop=(x,who)=>{
-  const c=S.co?0:who;if(S.ph!=='play'||typeof x!=='number'||!(x>=0&&x<=500)||S.cd[c]>0||(S.co&&on&&who!==S.turn))return;
-  const k=at(c);x=lim(x,k);S.b[c].push([x+(Math.random()-.5)*.6,LN-RD[k]-4,x,LN-RD[k]-5,k,0,0,0]);S.ix[c]++;S.cd[c]=30;S.ax[c]=x;if(S.co)S.turn=1-S.turn;more();if(S.co||!on||c===seat)fx('swing',.7);ui()};
+// 놓은 과일이 n프레임 동안 떨어진 자리. 다른 과일이나 바닥에 닿기 전에 멈춘다
+const fall=(c,k,x,n)=>{let y=LN-RD[k]-4,v=1/240,e=0;const G=1500/240/240;for(let i=0;i<n*4;i++){e=Math.min(4.6,v*.9985+G);const z=y+e;if(z>H+LN-RD[k]-2||S.b[c].some(f=>{const r=RD[f[4]]+RD[k]+3,a=f[0]-x,b=f[1]-z;return a*a+b*b<r*r}))break;y=z;v=e}return[y,v]};
+// 온라인에서는 누른 때와 두 화면에 적용되는 때가 n프레임 벌어진다. 그만큼 미리 떨어진 자리에서 시작해 늦지 않아 보이게 한다
+acts.drop=(d,who)=>{
+  const c=S.co?0:who,x0=Array.isArray(d)?d[0]:d,n=Array.isArray(d)&&Number.isInteger(d[1])?Math.max(0,Math.min(26,d[1])):0;if(S.ph!=='play'||typeof x0!=='number'||!(x0>=0&&x0<=500)||S.cd[c]>0||(S.co&&on&&who!==S.turn))return;
+  const k=at(c),x=lim(x0,k),[y,v]=fall(c,k,x,n),w=x+(Math.random()-.5)*.6,f=[w,y,x,y-v,k,0,0,0];f.off=on&&who!==seat?y-(LN-RD[k]-4):0;S.b[c].push(f);S.ix[c]++;S.cd[c]=Math.max(6,30-n);S.ax[c]=x;if(S.co)S.turn=1-S.turn;more();if(!on||(who!==seat&&S.co))fx('swing',.7);ui()};
 const boom=(c,x,y,k,n)=>{if(ev.length<60)ev.push({c,x,y,k,n,t:0})};
 // 합쳐진 과일은 작게 시작해 0.3초쯤에 걸쳐 커진다 (f[8]: 남은 프레임)
 const rad=f=>f[8]>0?RD[f[4]]*(1-.22*f[8]/20):RD[f[4]];
@@ -75,6 +78,7 @@ function step(c){
   if(S.cd[c]>0)S.cd[c]--;return bad}
 function finish(w){S.win=w;S.ph='end';ev=[];if(S.co){S.best=Math.max(S.best,S.sc[0]);APP.coop(S.sc[0]);fx('lose')}else{if(w<2)S.wn[w]++;APP.result(w)}ui()}
 function tick(){
+  for(const b of S.b)for(const f of b){f.px=f[0];f.py=f[1];f.pa=f[5]}
   if(S.ph!=='play')return;const o=step(0),p=!S.co&&step(1);S.tm++;
   if(S.co){if(o)finish(0);else if(S.tm%60===0)clock()}
   else if(o||p)finish(o&&p?2:o?1:0);else if(S.tm>=TM)finish(S.sc[0]===S.sc[1]?2:S.sc[0]>S.sc[1]?0:1);else if(S.tm%60===0){clock();if(TM-S.tm<=600)fx('tick')}}
@@ -107,31 +111,39 @@ const put=(k,x,y,a=0,s=1)=>{const p=pic[k],w=p.width/scl*s;g.save();g.translate(
 function lay(w,h){const W=BW()+28,T=H+LN+78;if(S.co){const s=Math.min(h/T,w/(W+116));return[{x:Math.max(0,(w-(W+116)*s)/2),y:h-T*s,s}]}
   if(!on){const s=Math.min(h/T,(w-10)/2/W);return[0,1].map(c=>({x:w/2+(c?5+Math.max(0,(w/2-W*s)/4):-W*s-5-Math.max(0,(w/2-W*s)/4)),y:(h-T*s)/2,s}))}
   const s=Math.min(h/T,w*.73/W),t=Math.min(h*.62/T,(w-W*s-10)/W,s*.6),L=Math.max(0,(w-(W*(s+t)+10))/2),m={x:L,y:(h-T*s)/2,s},o={x:L+W*s+10,y:(h-T*s)/2+(T*(s-t))*.35,s:t};return seat?[o,m]:[m,o]}
-function draw(t){
-  requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHeight;
-  const n=performance.now();acc+=Math.min(.1,Math.max(0,(n-last)/1000));last=n;let m=0;while(acc>=1/60-1e-6&&m++<7){acc-=1/60;tick()}if(!w)return;
-  const d=Math.min(2.5,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+// 진행은 1/60초씩, 그리기는 화면이 갱신될 때마다 따로 한다. 그 사이의 자리는 앞뒤를 이어 그려 끊겨 보이지 않는다
+const RN=on?NET.now:()=>performance.now(),RF=on?NET.raf:f=>requestAnimationFrame(f);let dl=RN(),fall_=null,want=[0,0];
+function run(){const n=performance.now();acc+=Math.min(.1,Math.max(0,(n-last)/1000));last=n;let m=0;while(acc>=1/60-1e-6&&m++<7){acc-=1/60;tick()}}
+if(on){const lp=()=>{requestAnimationFrame(lp);run()};requestAnimationFrame(lp)}
+function draw(){
+  RF(draw);if(!on)run();const w=cv.clientWidth,h=cv.clientHeight,n=RN(),dt=Math.min(.1,(n-dl)/1000);dl=n;if(!w)return;
+  const al=Math.max(0,Math.min(1,on?NET.frac():acc*60));
+  const d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
   box_=lay(w,h);const ss=Math.ceil(Math.max(...box_.map(b=>b.s))*d*4)/4;if(ss!==scl){scl=ss;for(let k=0;k<12;k++)pic[k]=paint(k,scl)}
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);const W=BW();
-  for(const q of ['a','d','l','r'])if(hold[q]){const c=S.co?0:q==='a'||q==='d'?0:1;aim[on&&!S.co?seat:c]+=(q==='a'||q==='l'?-1:1)*5}
+  for(const q of ['a','d','l','r'])if(hold[q]){const c=S.co?0:q==='a'||q==='d'?0:1;aim[on&&!S.co?seat:c]+=(q==='a'||q==='l'?-1:1)*300*dt}
+  for(const c of [0,1])if(want[c]&&box_.length){if(n-want[c]>450||S.ph!=='play')want[c]=0;else if(go1(c))want[c]=0}
+  if(fall_&&(S.ph!=='play'||S.ix[fall_.c]!==fall_.ix||n-fall_.t>1500))fall_=null;
   for(let c=0;c<N();c++){const b=box_[c],mine=!on||(S.co?S.turn===seat:c===seat),who=S.co?S.turn:c,col=who?'#2f63d6':'#c42f52';
     g.setTransform(d*b.s,0,0,d*b.s,d*(b.x+14*b.s),d*(b.y+44*b.s));
     g.fillStyle='#fff8e6';g.beginPath();g.roundRect(-9,LN-26,W+18,H+45,20);g.fill();g.fillStyle='#ffe9b8';g.fillRect(0,LN,W,H);
     const dang=S.b[c].some(f=>f[7]>25);g.setLineDash([12,10]);g.lineWidth=4;g.strokeStyle=dang&&Math.sin(n/70)>0?'#ff2d4a':'#e9a35a';g.beginPath();g.moveTo(4,LN);g.lineTo(W-4,LN);g.stroke();g.setLineDash([]);
-    if(S.ph==='play'){const k=at(c),rdy=S.cd[c]<=0;let x=mine?aim[c]=Math.max(0,Math.min(W,aim[c])):S.ax[c];x=lim(x,k);if(mine&&rdy){g.strokeStyle=col+'55';g.lineWidth=5;g.beginPath();g.moveTo(x,LN);g.lineTo(x,H+LN);g.stroke()}
-      if(rdy)put(k,x,LN-RD[k]-4);else if(S.cd[c]<14)put(k,x,LN-RD[k]-4,0,1-S.cd[c]/14)}
-    for(const f of S.b[c]){const j=f[7]>50?Math.sin(n/25+f[0])*2:0;put(f[4],f[0]+j,f[1],f[5]%TAU,rad(f)/RD[f[4]])}
+    if(S.ph==='play'){const k=at(c),fl=fall_&&fall_.c===c?fall_:null,rdy=S.cd[c]<=0&&!fl;let x=mine?aim[c]=Math.max(0,Math.min(W,aim[c])):S.ax[c];x=lim(x,k);if(mine&&rdy){g.strokeStyle=col+'55';g.lineWidth=5;g.beginPath();g.moveTo(x,LN);g.lineTo(x,H+LN);g.stroke()}
+      if(fl){const q=(n-fl.t)*.06,i=Math.floor(q),a=fall(c,k,fl.x,i)[0],b=fall(c,k,fl.x,i+1)[0];put(k,fl.x,a+(b-a)*(q-i))}else if(rdy)put(k,x,LN-RD[k]-4);else if(S.cd[c]<14)put(k,x,LN-RD[k]-4,0,1-S.cd[c]/14)}
+    for(const f of S.b[c]){const j=f[7]>50?Math.sin(n/25+f[0])*2:0;const p=f.px===undefined,x=p?f[0]:f.px+(f[0]-f.px)*al,y=p?f[1]:f.py+(f[1]-f.py)*al,o=f.off?f.off*Math.max(0,1-(f[6]+al)/14):0;put(f[4],x+j,y-o,(p?f[5]:f.pa+(f[5]-f.pa)*al)%TAU,rad(f)/RD[f[4]])}
     for(const e of ev)if(e.c===c){const q=e.t;g.globalAlpha=Math.max(0,1-q*1.6);g.strokeStyle=C[e.k][0];g.lineWidth=7*(1-q);g.beginPath();g.arc(e.x,e.y,RD[e.k]*(1+q*1.5),0,TAU);g.stroke();for(let i=0;i<9;i++){const a=i/9*TAU+e.x,r=RD[e.k]*(.9+q*2);g.fillStyle=i%2?'#fff':C[e.k][0];g.beginPath();g.arc(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,7*(1-q)+1,0,TAU);g.fill()}
       if(e.n){g.font=(24+Math.min(30,e.k*4))+'px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#24161a';g.strokeText('+'+e.n,e.x,e.y-q*60);g.fillStyle='#ffd931';g.fillText('+'+e.n,e.x,e.y-q*60)}g.globalAlpha=1}
     g.lineJoin='round';g.lineCap='round';for(const [z,C2] of [[16,'#24161a'],[8,col]]){g.lineWidth=z;g.strokeStyle=C2;g.beginPath();g.moveTo(-7,LN-22);g.lineTo(-7,H+LN+8);g.lineTo(W+7,H+LN+8);g.lineTo(W+7,LN-22);g.stroke()}
     if(S.ph==='play'){const X=S.co?W+62:W-26,Y=S.co?LN+34:-10,z=S.co?1:.62;g.fillStyle='#24161a';g.beginPath();g.arc(X,Y,S.co?50:31,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(X,Y,S.co?46:28,0,TAU);g.fill();const k=at(c,1);put(k,X,Y,0,Math.min(1,(S.co?36:22)/RD[k]));if(S.co){g.font='24px Jua,sans-serif';g.textAlign='center';g.fillStyle='#24161a';g.fillText('다음',X,Y-60)}
       for(let i=0;i<S.ow[c];i++)put(11,20+i*30,20+Math.sin(n/60+i)*3,0,.68)}}
-  for(const e of ev)e.t+=1/45;ev=ev.filter(e=>e.t<1)}
+  for(const e of ev)e.t+=dt*4/3;ev=ev.filter(e=>e.t<1)}
 const hit=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left;let c=0;if(!S.co){c=on?seat:x<r.width/2?0:1}return[c,(x-box_[S.co?0:c].x)/box_[S.co?0:c].s-14]},can=c=>S.ph==='play'&&(!S.co||!on||S.turn===seat);
 const ptr=new Map();
 cv.addEventListener('pointerdown',e=>{if(S.ph!=='play'||!box_.length)return;e.preventDefault();const [c,x]=hit(e);ptr.set(e.pointerId,c);try{cv.setPointerCapture(e.pointerId)}catch{}aim[c]=x});
 cv.addEventListener('pointermove',e=>{if(S.ph!=='play'||!box_.length)return;const c=ptr.get(e.pointerId);if(c===undefined){if(e.pointerType==='mouse'){const [q,x]=hit(e);aim[q]=x}return}const b=box_[S.co?0:c];aim[c]=(e.clientX-cv.getBoundingClientRect().left-b.x)/b.s-14});
-const drop=c=>{if(can(c))act('drop',Math.round(Math.max(0,Math.min(BW(),aim[S.co?0:c]))*10)/10,S.co?S.turn:c)};
+// 아직 다음 과일이 준비되지 않았으면 잠깐 기억했다가 준비되자마자 놓는다
+const go1=c=>{const q=S.co?0:c;if(!can(c)||fall_||S.cd[q]>0)return false;const x=Math.round(Math.max(0,Math.min(BW(),aim[q]))*10)/10;if(on){fall_={c:q,x:lim(x,at(q)),t:RN(),ix:S.ix[q]};fx('swing',.7);act('drop',[x,NET.lead()])}else act('drop',x,S.co?S.turn:c);return true};
+const drop=c=>{if(can(c)&&!go1(c))want[c]=RN()};
 cv.addEventListener('pointerup',e=>{const c=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(c!==undefined)drop(c)});cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
 const KY={KeyA:'a',KeyD:'d',ArrowLeft:'l',ArrowRight:'r'};
 addEventListener('keydown',e=>{if(!$('box').hidden)return;if(KY[e.code]){hold[KY[e.code]]=1;e.preventDefault()}else if(!e.repeat&&['Space','KeyS','ArrowDown','Enter'].includes(e.code)){e.preventDefault();drop(on?seat:S.co?0:e.code==='ArrowDown'||e.code==='Enter'?1:0)}});addEventListener('keyup',e=>{if(KY[e.code])hold[KY[e.code]]=0});
@@ -143,7 +155,7 @@ function ui(){
   if(S.ph==='menu')box('수박 만들기',S.co?'한 통에 번갈아 떨어뜨려요. 같은 과일끼리 닿으면 더 큰 과일이 돼요. 선을 넘기 전에 수박까지 키워 봐요!':'같은 과일끼리 닿으면 더 큰 과일이 돼요. 사과보다 큰 과일을 만들면 상대 통에 돌이 떨어져요! 먼저 넘치면 지고, 3분이 지나면 점수로 정해요.','시작');
   else if(S.ph==='end'){if(S.co)box(S.sc[0]+'점!',`가장 큰 과일은 ${NM[S.mx]}! 최고 ${S.best}점이에요.`,'다시 하기');else box(S.win===2?'비겼어요!':n[S.win]+' 승리!',S.sc.map((x,c)=>`${n[c]} ${x}점`).join(', ')+`, ${S.wn.join(' 대 ')}`,'다음 판')}
   else $('box').hidden=true}
-KIT.start(S,ui);last=performance.now();requestAnimationFrame(draw);
+KIT.start(S,ui);last=performance.now();RF(draw);
 }
 </script>
 </body>

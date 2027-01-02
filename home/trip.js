@@ -1,13 +1,13 @@
 // 우리 집 꾸미기의 나들이: 자동차와 근교 세 곳(바다, 숲속 계곡, 읍내 시장). 걷는 칸과 앉는 곳은 core.js의 PLACES와 맞춘다
-import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=4';
-import {tree} from './house.js?v=4';
+import {T,B,LIT,GLOW,floorTex,mix,env} from './models.js?v=5';
+import {tree} from './house.js?v=5';
 const Q=Math.PI/2,WD='#c98f5c',DW='#94643f',WH='#fbf7ef',GOLD='#f2c14b',INK='#3b333d';
 const solid=(f,cast=true)=>{const b=new B;f(b);const g=new T.Group,m=new T.Mesh(B.merge(b.a),LIT);m.castShadow=cast;m.receiveShadow=true;g.add(m);if(b.g.length)g.add(new T.Mesh(B.merge(b.g),GLOW));return g};
 const lam=(c,map)=>new T.MeshLambertMaterial({color:c,map:map||null});
 const plane=(w,d,y,x,z,m)=>{const q=new T.Mesh(new T.PlaneGeometry(w,d),m);q.rotation.x=-Q;q.position.set(x,y,z);q.receiveShadow=true;return q};
 /* ---------- 지붕 없는 작은 차: 앞이 +x ---------- */
 export const car=solid(b=>{const M='#73c6ba',D='#4f9f95';b.box(0,.42,0,5.5,.62,2.7,M,.26);b.box(1.85,.86,0,1.7,.42,2.56,M,.2);b.box(-2.05,.86,0,1.3,.5,2.56,M,.2);for(const i of [-1,1]){b.box(-.3,.9,i*1.22,2.5,.42,.24,M,.1);b.box(-.95,.8,i*.6,.34,1.15,.95,'#f6ead7',.15,{x:0,z:.12});b.box(-.4,.72,i*.6,.95,.3,.95,'#f6ead7',.12);b.ball(2.72,.95,i*.86,.1,.22,.22,'#fff3b8',{g:1});b.ball(-2.72,.95,i*.9,.07,.15,.18,'#d2455a');for(const x of [-1.75,1.75]){b.cyl(x,.28,i*1.34,.56,.3,INK,.56,{x:Q});b.cyl(x,.25,i*1.38,.3,.36,'#e9ebf1',.3,{x:Q})}}
-  b.box(.92,1.2,0,.08,.95,2.3,'#cfeaf5',.03,{z:.28});b.box(.79,2.1,0,.12,.1,2.44,WH,.04);b.ring(.42,1.35,.6,.3,.05,INK,{y:Q,z:.3});b.box(2.78,.42,0,.2,.26,2.5,WH,.09);b.box(-2.78,.42,0,.2,.26,2.5,WH,.09);b.box(-2.05,1.36,-.35,.75,.5,1.1,'#c9784a',.1);b.box(-2.05,1.86,-.35,.5,.3,.7,'#f59ab4',.1);b.heart(2.9,.72,0,.16,.03,'#d2455a',{y:Q});b.box(0,.62,1.36,5,.09,.03,D,.01);b.box(0,.62,-1.36,5,.09,.03,D,.01)});
+  b.box(.92,1.2,0,.08,.95,2.3,'#cfeaf5',.03,{z:.28});b.box(.79,2.1,0,.12,.1,2.44,WH,.04);b.ring(.42,1.35,-.6,.3,.05,INK,{y:Q,z:.3});b.box(2.78,.42,0,.2,.26,2.5,WH,.09);b.box(-2.78,.42,0,.2,.26,2.5,WH,.09);b.box(-2.05,1.36,-.35,.75,.5,1.1,'#c9784a',.1);b.box(-2.05,1.86,-.35,.5,.3,.7,'#f59ab4',.1);b.heart(2.9,.72,0,.16,.03,'#d2455a',{y:Q});b.box(0,.62,1.36,5,.09,.03,D,.01);b.box(0,.62,-1.36,5,.09,.03,D,.01)});
 // 움직이는 차는 그림자를 다시 그리지 않고 밑에 납작한 그림자를 깔아 둔다
 car.children[0].castShadow=false;{const s=new T.Mesh(new T.PlaneGeometry(6,3.5),new T.MeshBasicMaterial({color:'#2a1a14',transparent:true,opacity:.22,depthWrite:false}));s.rotation.x=-Q;s.position.y=.03;car.add(s)}
 export const SEAT=[[-.45,.98,-.6],[-.45,.98,.6]];

@@ -232,7 +232,7 @@
   function create(at,seed){
     const s={v:2,u:[{l:LK[0],n:'',d:[]},{l:LK[1],n:'',d:[]}],nm:'',born:dayOf(at),day:0,td:null,coin:500,
       rm:[[0,0,0],[0,7,0],[3,4,3],[0,0,0]].map(([w,c,f])=>({w,c,f,l:1})),it:[0,1,2,3].flatMap(START),
-      inv:[],av:[{r:0,x:5,y:8,u:'',s:0},{r:0,x:7,y:8,u:'',s:0}],sk:Math.round(480-(at/1000-dayOf(at)*86400+32400)),tr:[0,0,0],say:[['',0],['',0]],br:[0,0],mo:{},gs:0,lg:[],ops:[]};
+      inv:[],av:[{r:0,x:5,y:8,u:'',s:0},{r:0,x:7,y:8,u:'',s:0}],dv:0,sk:Math.round(480-(at/1000-dayOf(at)*86400+32400)),tr:[0,0,0],say:[['',0,0],['',0,0]],br:[0,0],mo:{},gs:0,lg:[],ops:[]};
     day(s,at,rng(seed));return s}
   const OK=(x={})=>({ok:true,...x}),NO=why=>({ok:false,why});
   function apply(s,o){
@@ -262,7 +262,7 @@
       case'floor':if(!s.rm[o.r]||!FLOORS[o.f])return NO('');s.rm[o.r].f=o.f;log('floor');return done();
       case'lamp':for(const q of [0,1,2])if(o.r<0||o.r===q)s.rm[q].l=o.v?1:0;return done();
       case'look':if(!lookOk(o.l))return NO('');s.u[c].l=o.l;log('look');return done();
-      case'trip':{if(o.r!==0&&!PLACES[o.r-4])return NO('');for(const q of o.w?[c,1-c]:[c]){const a=s.av[q];if(!s.u[q].d.length)continue;if(o.r?a.r===o.r:a.r<4)continue;const [x,y]=o.r?PLACES[o.r-4].at:[17,11];Object.assign(a,{r:o.r||3,x:x+(q?1:0),y,u:'',s:0})}log('trip',o.r);return done()}
+      case'trip':{if(o.r!==0&&!PLACES[o.r-4])return NO('');for(const q of o.w?[c,1-c]:[c]){const a=s.av[q];if(!s.u[q].d.length)continue;if(o.r?a.r===o.r:a.r<4)continue;const [x,y]=o.r?PLACES[o.r-4].at:[17,11];Object.assign(a,{r:o.r||3,x:x+(q?1:0),y,u:'',s:0})}s.dv=c;log('trip',o.r);return done()}
       case'gift':{const i=s.av[c].r-4,P=PLACES[i];if(!P||s.tr[i]>=s.day)return NO('오늘은 이미 챙겼어요. 내일 또 와요.');if(s.inv.length>=120)return NO('창고가 꽉 찼어요.');s.tr[i]=s.day;s.inv.push([P.gift,ITEMS[P.gift][6]]);s.coin+=20;log('gift',P.gift);return done({coin:20})}
       case'night':{const t=morning(s,o.at);if(!inBed(s,c))return NO('');if(o.both&&!inBed(s,1-c))return NO('상대도 누우면 같이 잘 수 있어요.');if(o.m<=gm(s,o.at))return done();s.sk+=Math.min(1440,Math.min(o.m,t)-gm(s,o.at));return done({night:1})}
       case'go':{const Z=o.r>=0&&o.r<4||PLACES[o.r-4]?size(o.r):0;if(!Z)return NO('');const a=s.av[c],b=s.av[1-c];let u='',k=0;
@@ -270,7 +270,7 @@
         if(o.r>3&&o.s){k=o.s|0;if(!PLACES[o.r-4].sp[k-1])return NO('');if(b.r===o.r&&b.s===k)k=((k-1)^1)+1}
         if(o.u){const p=find(o.u),z=p&&O(p.i).seat;if(!z)return NO('');u=o.u;k=o.s|0;if(b.u===u&&b.s===k){k=z.findIndex((_,i)=>i!==b.s);if(k<0)return NO('자리가 하나뿐이에요.')}if(!z[k])return NO('')}
         Object.assign(a,{r:o.r,x:Math.max(0,Math.min(Z[0]-1,o.x|0)),y:Math.max(0,Math.min(Z[1]-1,o.y|0)),u,s:k});return done(seen({}))}
-      case'say':s.say[c]=[String(o.x||'').slice(0,40),Math.floor(o.at/6e4)];return done();
+      case'say':s.say[c]=[String(o.x||'').slice(0,40),Math.floor(o.at/6e4),Math.floor(o.at/1000)%60];return done();
       case'pick':{const t=s.td;if(t.pr||t.pk[c]>=0||!(o.k>=0&&o.k<3))return NO('');if(o.day!==s.day)return NO('날이 바뀌었어요. 새로 골라 주세요.');t.pk[c]=o.k;if(t.pk[1-c]<0)return done();
         const m=t.pk[0]===t.pk[1]?1:0,w=m?0:r()<.5?0:1,i=t.op[t.pk[w]];t.pr=[i,m,w];s.inv.push([i,ITEMS[i][6]]);if(m)s.coin+=40;log(m?'same':'diff',i);return done({pr:1,coin:m?40:0})}
       case'guest':{const t=s.td;if(t.gd)return NO('');if(o.day!==s.day)return NO('손님이 바뀌었어요.');if(guestN(s)<GUEST[t.g][3])return NO('아직 부탁을 다 못 들어줬어요.');t.gd=1;s.gs++;s.coin+=50;log('guest',t.g);return done({coin:50,guest:1})}
@@ -286,8 +286,8 @@
   function clean(o){
     const s=create(0,1),T=o.td||{},cut=(t,n)=>str(t,6000).match(new RegExp(`.{${n}}`,'gs'))||[];
     s.nm=str(o.nm,12);s.born=num(o.born,0,1e6);s.day=num(o.day,0,1e6);s.coin=num(o.coin,0,1e7);s.gs=num(o.gs,0,1e6);
-    for(const c of [0,1]){s.u[c]={l:lookOk(o.u?.[c]?.l)?o.u[c].l:LK[c],n:str(o.u?.[c]?.n,8),d:arr(o.u?.[c]?.d).map(x=>str(x,20)).slice(-6)};const a=o.av?.[c]||{};const ar=num(a.r,0,3+PLACES.length),az=size(ar);s.av[c]={r:ar,x:num(a.x,0,az[0]-1),y:num(a.y,0,az[1]-1),u:ar<4&&/^[a-z0-9]{3}$/.test(a.u)?a.u:'',s:num(a.s,0,4)};s.say[c]=[str(o.say?.[c]?.[0],40),num(o.say?.[c]?.[1],0,1e9)];s.br[c]=BRING.includes(o.br?.[c])?o.br[c]:0}
-    s.sk=num(o.sk,-1e6,1e8,0);s.tr=[0,1,2].map(i=>num(o.tr?.[i],0,1e6));
+    for(const c of [0,1]){s.u[c]={l:lookOk(o.u?.[c]?.l)?o.u[c].l:LK[c],n:str(o.u?.[c]?.n,8),d:arr(o.u?.[c]?.d).map(x=>str(x,20)).slice(-6)};const a=o.av?.[c]||{};const ar=num(a.r,0,3+PLACES.length),az=size(ar);s.av[c]={r:ar,x:num(a.x,0,az[0]-1),y:num(a.y,0,az[1]-1),u:ar<4&&/^[a-z0-9]{3}$/.test(a.u)?a.u:'',s:num(a.s,0,4)};s.say[c]=[str(o.say?.[c]?.[0],40),num(o.say?.[c]?.[1],0,1e9),num(o.say?.[c]?.[2],0,59)];s.br[c]=BRING.includes(o.br?.[c])?o.br[c]:0}
+    s.dv=num(o.dv,0,1);s.sk=num(o.sk,-1e6,1e8,0);s.tr=[0,1,2].map(i=>num(o.tr?.[i],0,1e6));
     s.rm=ROOMS.map((_,i)=>{const m=o.rm?.[i]||{};return{w:num(m.w,0,5),c:num(m.c,0,9),f:num(m.f,0,5),l:num(m.l,0,1)}});
     const ids=new Set;s.it=cut(o.it,11).map(t=>({u:t.slice(0,3),i:t.slice(3,5),r:+t[5],x:C36.indexOf(t[6]),y:C36.indexOf(t[7]),d:+t[8],c:+t[9],o:+t[10]?1:0})).filter(p=>/^[a-z0-9]{3}$/.test(p.u)&&Object.hasOwn(ITEMS,p.i)&&p.r>=0&&p.r<4&&p.x>=0&&p.x<SZ[p.r][0]&&p.y>=0&&p.y<SZ[p.r][1]&&p.d>=0&&p.d<4&&p.c>=0&&p.c<10&&!ids.has(p.u)&&ids.add(p.u)).slice(0,MAX*4);
     for(const a of s.av)if(a.u){const p=s.it.find(q=>q.u===a.u);if(!p||!O(p.i).seat?.[a.s])a.u='';else a.r=p.r}

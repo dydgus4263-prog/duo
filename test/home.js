@@ -1,5 +1,5 @@
 // 시험: 우리 집 꾸미기. 브라우저 두 개가 따로, 또 동시에 꾸밀 때 집이 하나로 모이는지 본다.
-// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 다섯 부분을 함께 돌린다: for i in 1 2 3 4 5; do PART=$i node test/home.js & done; wait
+// 실행: 데이터베이스 에뮬레이터와 node test/srv.js를 켜고 여섯 부분을 세 개씩 돌린다: for i in 1 2 3; do PART=$i node test/home.js & done; wait
 const {chromium}=require('/opt/node22/lib/node_modules/playwright'),assert=require('assert');
 const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/',errs=[],PART=+process.env.PART||1;
 (async()=>{
@@ -68,7 +68,7 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   }
   if(PART===5){
   // 겉모습 고르기가 상대에게도 보인다
-  const fix=(p,h,sn,wx)=>p.evaluate(f=>{HOME.fix=f;HOME.tickClock()},{h,sn,wx,sd:1});for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});
+  const fix=(p,h,sn,wx)=>p.evaluate(f=>{HOME.fix=f;HOME.tickClock()},{h,sn,wx,sd:1});for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false;HOME.W.V.quick=true});   // quick: 운전하는 길은 건너뛴다
   await A.click('#nav [data-o=look]');await A.click('[data-lk="0,8"]');await A.click('[data-lt="1"]');await A.click('[data-lk="1,4"]');await A.click('[data-lk="2,2"]');await A.click('[data-lt="5"]');await A.click('[data-lk="5,5"]');await shot(A,20);await A.click('[data-a=look]');s=await same('겉모습');assert.equal(s.u[0].l,'84200530000');assert.equal(await act(A,'look',{l:'9'}),'');
   // 키보드로 문을 지나 마당까지 걷기: 벽은 지나가지 못한다
   await w(3500);await A.evaluate(()=>{HOME.W.V.az=0});const av=p=>p.evaluate(()=>SYNC.view.av[0]);await A.keyboard.down('s');for(let i=0;i<60&&(await av(A)).r!==3;i++)await w(150);await w(500);await shot(A,21);await A.keyboard.up('s');s=await same('걷기');assert.equal(s.av[0].r,3);
@@ -79,10 +79,22 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await A.evaluate(()=>{SYNC.base.coin=SYNC.view.coin=900;SYNC.act('home',{x:'그네집'})});await same('돈');assert.equal(await act(A,'put',{u:'sw1',i:'sw',r:3,x:10,y:6,d:0,k:3}),'ok');await same('그네');await act(A,'go',{r:3,x:0,y:0,u:'sw1',s:0});await act(B,'go',{r:3,x:0,y:0,u:'sw1',s:1});s=await same('타기');assert(s.mo.swing);await w(7000);if(await A.locator('#in .b').count())await A.click('#in .b');assert(await A.evaluate(()=>HOME.W.V.hang));await fix(A,13,0,2);await A.click('#rooms [data-r="3"]');await w(1200);await shot(A,22);
   // 차 타고 둘이 바다로: 상대 화면도 같이 간다
   await A.evaluate(()=>HOME.W.free());await act(A,'trip',{r:4,w:1});s=await same('바다');assert.deepEqual(s.av.map(a=>a.r),[4,4]);await w(1100);await shot(A,23);await w(6500);assert.equal(await B.evaluate(()=>HOME.W.place()),4);assert.equal(await act(A,'go',{r:0,x:1,y:1}),'거기는 차를 타고 가야 해요.');
-  await act(A,'go',{r:4,s:1,x:0,y:0});await act(B,'go',{r:4,s:2,x:0,y:0});s=await same('파도');assert(s.mo.sea);assert.equal(await act(A,'gift'),'ok');await same('줍기');assert.notEqual(await act(B,'gift'),'ok');await fix(A,18,1,0);await w(4500);if(await A.locator('#in .b').count())await A.click('#in .b');await shot(A,24);await B.reload();await B.waitForSelector('#top:not([hidden])');await w(1200);assert.equal(await B.evaluate(()=>HOME.W.place()),4);await shot(B,25);
+  await act(A,'go',{r:4,s:1,x:0,y:0});await act(B,'go',{r:4,s:2,x:0,y:0});s=await same('파도');assert(s.mo.sea);assert.equal(await act(A,'gift'),'ok');await same('줍기');assert.notEqual(await act(B,'gift'),'ok');await fix(A,18,1,0);await w(4500);if(await A.locator('#in .b').count())await A.click('#in .b');await shot(A,24);await B.reload();await B.waitForSelector('#top:not([hidden])');await B.evaluate(()=>{HOME.W.V.quick=true});await w(1200);assert.equal(await B.evaluate(()=>HOME.W.place()),4);await shot(B,25);
   await A.click('#nav [data-o=home]');await A.click('[data-tr="0,1"]');s=await same('집으로');assert.deepEqual(s.av.map(a=>a.r),[3,3]);await w(6500);assert.equal(await A.evaluate(()=>HOME.W.place()),0);
   // 같이 누우면 다음 날 아침이 된다
   const mt=s.it.find(o=>o.i==='mt').u;await act(A,'go',{r:1,x:0,y:0,u:mt,s:0});await same('눕기');const d0=await A.evaluate(()=>CORE.world(SYNC.view,SYNC.now()).d);assert.match(await act(A,'night',{both:1,m:await A.evaluate(()=>CORE.morning(SYNC.view,SYNC.now()))}),/누우면/);await act(B,'go',{r:1,x:0,y:0,u:mt,s:1});await same('둘 다');await A.evaluate(()=>{HOME.fix=null});assert.equal(await act(A,'night',{both:1,m:await A.evaluate(()=>CORE.morning(SYNC.view,SYNC.now()))}),'ok');await same('아침');const W1=await B.evaluate(()=>CORE.world(SYNC.view,SYNC.now()));assert.equal(W1.d,d0+1);assert(W1.h>=7&&W1.h<7.5);await w(600);await shot(A,26);
+  }
+  if(PART===6){
+  // 말풍선은 10초 뒤에 사라진다
+  const tags=p=>p.locator('#tags p').count();await act(A,'say',{x:'운전은 내가'});await w(900);assert.equal(await tags(A),1);assert.equal(await tags(B),1);await w(10500);assert.equal(await tags(A)+await tags(B),0);
+  // 직접 운전: 누른 사람이 운전하고 상대 화면에도 같은 길이 지나간다
+  for(const p of [A,B])await p.evaluate(()=>{HOME.W.V.adapt=false});const R=p=>p.evaluate(()=>{const r=HOME.W.onRoad();return r&&{d:r.d,u:r.u,v:r.v,mine:r.mine}});
+  await act(A,'trip',{r:4,w:1});await same('출발');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());await w(1500);let a=await R(A),c=await R(B);assert(a.mine&&!c.mine);assert(a.d<1,'밟기 전에는 서 있다');
+  await A.keyboard.down('w');await w(6000);a=await R(A);c=await R(B);assert(a.d>25,'차가 나아간다 '+a.d);assert(Math.abs(a.d-c.d)<25,`같은 길 ${a.d} ${c.d}`);await shot(A,27);await shot(B,28);
+  const u=a.u;await A.keyboard.down('a');await w(900);await A.keyboard.up('a');assert((await R(A)).u<u+.5,'왼쪽으로 꺾인다');await A.keyboard.up('w');await A.keyboard.down('s');await w(4000);assert((await R(A)).v<3,'멈춘다');await A.keyboard.up('s');
+  await A.evaluate(()=>{HOME.W.onRoad().d=1120});await A.keyboard.down('w');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.place()===4&&!HOME.W.onRoad()&&!HOME.W.busy(),null,{timeout:30000});await A.keyboard.up('w');await same('도착');
+  // 돌아오는 길은 바로 도착
+  await act(B,'trip',{r:0,w:1});await same('돌아가기');for(const p of [A,B])await p.waitForFunction(()=>HOME.W.onRoad());assert((await R(B)).mine);await B.click('#db [data-d=skip]');for(const p of [A,B])await p.waitForFunction(()=>!HOME.W.place()&&!HOME.W.busy());await same('집');
   }
   console.log(PART,'errs',errs,'크기',(await st(A)).length);await b.close();if(errs.length)process.exit(1);
 })().catch(e=>{console.error(e,errs);process.exit(1)});

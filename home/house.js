@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 전원주택: 방 세 개의 벽과 바닥, 문, 지붕 덮인 겉모습, 돌담과 대문, 뒷산
 // 땅의 가운데가 (0,0). 땅 좌표(칸)에서 x는 18, z는 13을 뺀다.
-import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=4';
+import {T,B,LIT,GLOW,wallHex,wallTex,floorTex,mix,phase,env} from './models.js?v=5';
 const C=CORE,H=6,Q=Math.PI/2,WH=6.5;
 export const house=new T.Group,ext=new T.Group,around=new T.Group;
 const shells=[new T.Group,new T.Group,new T.Group,new T.Group],yardG=new T.Group;house.add(...shells,yardG);
@@ -89,7 +89,7 @@ export function roofStep(dt){if(R.t===R.to&&!R.now)return false;R.now=false;R.t=
 /* ---------- 담 밖 풍경 ---------- */
 const gm=new T.MeshLambertMaterial({color:'#9fcf86'}),groups=[];
 // 계절마다 나무와 산의 색이 바뀐다
-const TREE=[['#8ecb6f','#f8bcd0','#7dbf66','#fad0de'],['#6fb064','#5c9f5d','#86bb62','#4f9160'],['#e0913f','#cf6238','#e6b84a','#b9803c'],['#eef4f9','#dfeaf2','#f6fafc','#d3e0ea']],HILL=[['#93cc78','#82c070','#a6d581','#78b568'],TREE[1],['#c9a052','#b98545','#d3ac5a','#a88a4a'],['#e6eef4','#d9e5ed','#f0f5f9','#cfdde8']];
+export const TREE=[['#8ecb6f','#f8bcd0','#7dbf66','#fad0de'],['#6fb064','#5c9f5d','#86bb62','#4f9160'],['#e0913f','#cf6238','#e6b84a','#b9803c'],['#eef4f9','#dfeaf2','#f6fafc','#d3e0ea']],HILL=[['#93cc78','#82c070','#a6d581','#78b568'],TREE[1],['#c9a052','#b98545','#d3ac5a','#a88a4a'],['#e6eef4','#d9e5ed','#f0f5f9','#cfdde8']];
 export const tree=(b,x,z,s,i)=>{const c=TREE[env.s][i%4],dk=['#3f8057','#2c6a44','#8a4a26','#a9bccb'][env.s];b.cyl(x,0,z,.28*s,1.6*s,'#94643f',.2*s);b.ball(x,2.9*s,z,1.35*s,1.5*s,1.3*s,c);b.ball(x+.7*s,2.3*s,z+.3*s,.9*s,.85*s,.9*s,mix(c,dk,.18));b.ball(x-.6*s,2.4*s,z-.2*s,.95*s,.95*s,.9*s,mix(c,'#ffffff',.1))};
 const grow=g=>{const q=solid(g[3]),m=g[0];m.children[0]?.geometry.dispose();m.clear();q.children[0].castShadow=false;m.add(q.children[0])};
 export const near=new T.Group,hills=new T.Group;around.add(near,hills);

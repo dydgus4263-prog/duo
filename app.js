@@ -44,14 +44,14 @@ window.APP=(()=>{
   const ib=(k,l,f)=>{const b=document.createElement('button');b.className='ib';b.type='button';b.setAttribute('aria-label',l);b.innerHTML='<svg viewBox="0 0 24 24">'+I[k]+'</svg>';b.onclick=()=>{b.blur();f()};return b};
   const key=(c,d)=>document.body.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,key:c,bubbles:true,cancelable:true}));
   const home=()=>{if(parent!==window)parent.postMessage({app:'home'},'*');else location.href='../index.html'};
-  const PAD={dino:['lr','점프'],duo:['lr','점프'],chick:['lr'],boat:['row'],peng:['st','돌진'],cook:['st','집기'],hockey:['st','치기'],land:['st','돌진'],shoot:['st','폭탄'],run:['st','점프'],tank:['st','발사'],water:['st','풍선','아이템']}[game];
-  const HOW={dino:['화살표로 이동','점프로 바위 넘기'],duo:['화살표로 이동','점프 단추로 뛰기'],chick:['화살표로 이동','담요를 맞잡아요'],boat:['젓기 단추를 톡톡','뒤로도 저을 수 있어요'],peng:['동그란 스틱으로 이동','돌진 단추로 밀기'],cook:['동그란 스틱으로 이동','집기 단추로 집고 놓기'],hockey:['동그란 스틱으로 이동','치기 단추로 세게 치기'],land:['동그란 스틱으로 이동','돌진 단추로 부딪치기'],shoot:['동그란 스틱으로 이동','폭탄 단추로 모두 펑'],run:['스틱으로 달리고 위로 쏘기','점프 단추로 뛰기'],tank:['동그란 스틱으로 이동','발사 단추로 쏘기'],water:['동그란 스틱으로 이동','풍선 단추로 놓고 아이템 단추로 쓰기']}[game];
+  const PAD={dino:['lr','점프'],duo:['lr','점프'],chick:['lr'],boat:['row'],peng:['st','돌진'],cook:['st','집기'],hockey:['st','치기'],land:['st','돌진'],shoot:['st','폭탄'],run:['st','점프'],tank:['st','발사'],water:['st','풍선',3]}[game];
+  const HOW={dino:['화살표로 이동','점프로 바위 넘기'],duo:['화살표로 이동','점프 단추로 뛰기'],chick:['화살표로 이동','담요를 맞잡아요'],boat:['젓기 단추를 톡톡','뒤로도 저을 수 있어요'],peng:['동그란 스틱으로 이동','돌진 단추로 밀기'],cook:['동그란 스틱으로 이동','집기 단추로 집고 놓기'],hockey:['동그란 스틱으로 이동','치기 단추로 세게 치기'],land:['동그란 스틱으로 이동','돌진 단추로 부딪치기'],shoot:['동그란 스틱으로 이동','폭탄 단추로 모두 펑'],run:['스틱으로 달리고 위로 쏘기','점프 단추로 뛰기'],tank:['동그란 스틱으로 이동','발사 단추로 쏘기'],water:['동그란 스틱으로 이동','풍선 단추로 놓고, 주운 아이템은 그림을 눌러 쓰기']}[game];
   function pads(){
     if(!PAD||$('#pads'))return;
     const box=document.createElement('div');box.id='pads';
     const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d?'M8 4l10 8-10 8Z':'M16 4 6 12l10 8Z'}"/></svg>`;
     for(const c of [0,1]){
-      const K=c?{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'Enter',b:'Slash'}:{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:'KeyF',b:'KeyG'};
+      const K=c?{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'Enter',s:['Digit8','Digit9','Digit0']}:{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:'KeyF',s:['Digit1','Digit2','Digit3']};
       const p=document.createElement('div');p.className='pad '+(c?'r':'l');p.style.setProperty('--c',c?'#2f63d6':'#d2355a');
       const on=new Set(),want=w=>{for(const k of [...on])if(!w.includes(k)){on.delete(k);key(k,false)}for(const k of w)if(!on.has(k)){on.add(k);key(k,true)}};
       const hold=(e,move,end)=>{let id=null;e.onpointerdown=v=>{v.preventDefault();if(id!==null)return;id=v.pointerId;try{e.setPointerCapture(id)}catch{}move(v)};e.onpointermove=v=>{if(v.pointerId===id)move(v)};e.onpointerup=e.onpointercancel=e.onlostpointercapture=v=>{if(v.pointerId===id){id=null;end()}}};
@@ -60,7 +60,7 @@ window.APP=(()=>{
       if(PAD[0]==='st'){const b=document.createElement('div');b.className='st';b.innerHTML='<i></i>';const n=b.firstChild;hold(b,v=>{const r=b.getBoundingClientRect(),x=v.clientX-r.left-r.width/2,y=v.clientY-r.top-r.height/2,l=Math.hypot(x,y),m=Math.min(l,36)/(l||1);n.style.transform=`translate(${x*m}px,${y*m}px)`;const w=[];if(l>13){if(x/l>.38)w.push(K.r);if(x/l<-.38)w.push(K.l);if(y/l>.38)w.push(K.d);if(y/l<-.38)w.push(K.u)}want(w)},()=>{n.style.transform='';want([])});p.append(b)}
       if(PAD[0]==='row')p.append(btn('젓기',K.u),btn('뒤로',K.d,1));
       if(PAD[1])p.append(btn(PAD[1],PAD[0]==='lr'?K.u:K.a));
-      if(PAD[2]){const b=btn(PAD[2],K.b);b.classList.add('it');p.append(b)}
+      if(PAD[2]){const w=document.createElement('div');w.className='its';for(const k of K.s){const b=btn('',k),c=document.createElement('canvas');c.width=c.height=120;b.classList.add('it');b.append(c);w.append(b)}p.append(w)}
       box.append(p);
     }
     document.body.append(box);

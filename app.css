@@ -25,7 +25,9 @@ footer .ib,header .ib{border:0;border-radius:12px;background:#fff;color:#24161a}
 .pad .lr{width:138px;height:76px;border-radius:24px;grid-template-columns:1fr 1fr}
 .pad .lr span{height:100%;width:100%;display:grid;place-items:center;border-radius:20px}.pad .on{background:#0004}
 .pad svg{width:34px;height:34px;fill:#fff}
-.pad .bt{width:76px;height:76px;border-radius:50%}.pad .bt.it{position:absolute;bottom:calc(100% + 10px);width:72px;height:72px;font-size:16px;background:#a8438f}.pad.l .bt.it{left:0}.pad.r .bt.it{right:0}.me0 .pad.l .bt.it{left:auto;right:0}.pad .bt.sm{width:58px;height:58px;font-size:16px}
+.pad .bt{width:76px;height:76px;border-radius:50%}.pad .its{position:absolute;bottom:calc(100% + 10px);display:flex;gap:7px;background:none;border:0}.pad.l .its{left:0}.pad.r .its{right:0}.me0 .pad.l .its{left:auto;right:0}
+.pad .bt.it{width:56px;height:56px;border-radius:18px;background:#ffe9fb}.pad .bt.it canvas{width:50px;height:50px;pointer-events:none}@media(orientation:landscape){.pad .its{flex-direction:column}}@media(orientation:landscape) and (max-height:350px){.pad .its{gap:3px}.pad .bt.it{width:46px;height:46px}.pad .bt.it canvas{width:42px;height:42px}}
+.pad .bt.sm{width:58px;height:58px;font-size:16px}
 .pad .st{width:118px;height:118px;border-radius:50%;position:relative}
 .pad .st i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;border:3px solid #24161a}
 .touch[data-shell] #stage{width:min(100cqw,calc((100cqh - 96px)*1.7778))}

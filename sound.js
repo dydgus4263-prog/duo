@@ -54,6 +54,8 @@ window.SND=(()=>{
     whoosh:t=>{noise(t,.4,'bandpass',380,1900,.28,{a:.12,q:1.4})},
     bump:t=>{tone(t,210,70,.14,'sine',.4);noise(t,.06,'lowpass',1400,500,.24)},
     ice:t=>{tone(t,1900,1100,.07,'triangle',.18);noise(t,.05,'highpass',3200,2400,.17);tone(t,420,210,.07,'sine',.2)},
+    wburst:t=>{tone(t,190,38,.3,'sine',.55);noise(t,.07,'highpass',1600,1600,.2);noise(t,.42,'bandpass',2600,380,.42,{a:.005});noise(t+.06,.55,'highpass',3200,1500,.1);for(let i=0;i<8;i++)tone(t+.1+i*.05,rnd(600,1300),rnd(1100,2300),.055,'sine',.055)},
+    loot:t=>{arp(t,[79,84,88,91,96],.05,.3,'triangle',.13,{echo:1});arp(t+.02,[91,96,100,103,108],.05,.22,'sine',.05,{echo:1});noise(t,.35,'highpass',5000,9000,.045);tone(t,300,900,.14,'sine',.12)},
     splash:t=>{noise(t,.5,'bandpass',1500,420,.36,{a:.01});for(let i=0;i<5;i++)tone(t+.05+i*.055,rnd(500,1100),rnd(900,1900),.06,'sine',.07)},
     bubble:t=>{tone(t,280,760,.13,'sine',.24);tone(t+.09,420,980,.1,'sine',.15)},
     ball:t=>{tone(t,230,52,.17,'sine',.75);noise(t,.055,'bandpass',1500,700,.45);tone(t,880,200,.03,'square',.1)},

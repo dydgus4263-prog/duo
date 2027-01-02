@@ -60,7 +60,7 @@ window.NET={on:false};
   NET.send=(name,data)=>queue(['x',name,data]);
   const DIR={KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'a',Enter:'a',KeyF:'a',ShiftRight:'a'};
   const OWN=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',a:'KeyF'},{l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'Enter'}][seat];
-  const PADGAME=['dino','peng','duo','cook','chick','boat','hockey','land','shoot','run','tank'].includes(game),BOARD=['omok','alkkagi'].includes(game);
+  const PADGAME=['dino','peng','duo','cook','chick','boat','hockey','land','shoot','run','tank','water'].includes(game),BOARD=['omok','alkkagi'].includes(game);
   const shown=q=>{const e=$(q);return!!e&&!e.closest('[hidden]')};
   const down=new Map();
   let replaying=false;
@@ -204,7 +204,7 @@ window.NET={on:false};
     const cv=$('#c');
     if(cv&&BOARD){cv.getBoundingClientRect=()=>replaying?{left:0,top:0,width:1,height:1}:rect.call(cv);cv.setPointerCapture=()=>{}}
     for(const i of ['n0','n1']){const e=document.getElementById(i);if(e){e.readOnly=true;e.tabIndex=-1}}
-    const k=document.querySelectorAll('#keys div')[seat],how={dino:['방향키로 이동','스페이스바나 ↑로 점프'],duo:['방향키로 이동','스페이스바나 ↑로 점프'],chick:['방향키로 이동'],boat:['↑ 젓기, ↓ 뒤로'],peng:['방향키로 이동','스페이스바로 돌진'],cook:['방향키로 이동','스페이스바로 집기, 놓기'],hockey:['방향키로 이동','스페이스바로 세게 치기'],land:['방향키로 이동','스페이스바로 돌진'],shoot:['방향키로 이동','스페이스바로 폭탄'],run:['방향키로 달리기, ↑ 위로 쏘기','스페이스바로 점프'],tank:['방향키로 이동','스페이스바로 발사']}[game];
+    const k=document.querySelectorAll('#keys div')[seat],how={dino:['방향키로 이동','스페이스바나 ↑로 점프'],duo:['방향키로 이동','스페이스바나 ↑로 점프'],chick:['방향키로 이동'],boat:['↑ 젓기, ↓ 뒤로'],peng:['방향키로 이동','스페이스바로 돌진'],cook:['방향키로 이동','스페이스바로 집기, 놓기'],hockey:['방향키로 이동','스페이스바로 세게 치기'],land:['방향키로 이동','스페이스바로 돌진'],shoot:['방향키로 이동','스페이스바로 폭탄'],run:['방향키로 달리기, ↑ 위로 쏘기','스페이스바로 점프'],tank:['방향키로 이동','스페이스바로 발사'],water:['방향키로 이동','스페이스바로 풍선']}[game];
     if(k&&how&&!html.classList.contains('touch')){const b=document.createElement('b');b.textContent=how[0];k.replaceChildren(b,how[1]||'')}
     if(k){const s=document.createElement('p');s.className='who';const w=({dino:['왼쪽 초록 공룡','오른쪽 파란 공룡'],peng:['왼쪽 빨간 펭귄','오른쪽 파란 펭귄'],hockey:['왼쪽 빨간 채','오른쪽 파란 채']}[game]||['토끼','곰'])[seat];s.textContent='나는 '+w+((w.charCodeAt(w.length-1)-44032)%28?'이에요':'예요');k.parentNode.before(s)}
   });

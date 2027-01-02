@@ -1,0 +1,260 @@
+// 우리 집 꾸미기의 규칙과 가구 목록. 화면과 떼어 놓은 순수 계산이라 node에서도 시험할 수 있다.
+// 행동 하나가 op 하나({id,t,c,at,sd,...})이고 apply(s,op)로만 상태가 바뀐다. 저장이 겹치면 최신 상태에 같은 op를 다시 적용한다.
+(function(G){
+  const N=12,ROWS=6,MAX=60,DAY=864e5;                       // 방 한 변의 칸 수, 벽의 줄 수, 방 하나에 놓을 수 있는 물건 수
+  const dayOf=t=>Math.floor((t+9*36e5)/DAY);                // 한국 시간 자정에 하루가 바뀐다
+  const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const COL=[['흰색','#f7f1e6'],['나무색','#c98f5c'],['분홍','#f59ab4'],['빨강','#d2455a'],['노랑','#f6c945'],['초록','#6fb57f'],['파랑','#5a86d6'],['하늘색','#9ed2ea'],['보라','#a98bd6'],['검정','#45404d']];
+  const ROOMS=[['거실',0],['침실',180],['부엌',320],['마당',480]];
+  const WALLS=['민무늬','줄무늬','물방울','나무 띠','벽돌','체크'],FLOORS=['밝은 마루','진한 마루','헤링본','타일','카펫','장판'],YARDS=['잔디','나무 데크','흙길','돌바닥','눈밭','모래'];
+  // 종류: f 바닥에 놓는 것, r 깔개, s 어디든 올려놓는 작은 것, w 벽에 거는 것(가로 칸, 세로 줄)
+  // [종류, 갈래, 이름, 값, 가로, 세로, 처음 색, {top 위에 물건을 올릴 높이, seat 앉는 곳 [x,z,높이,자세,방향], on 켜고 끄기, tag}]
+  const S2=(x,z,y,p='sit',a=0)=>[[-x,z,y,p,a],[x,z,y,p,a]];
+  const ITEMS={
+    so:['f','sit','소파',60,4,2,2,{top:1,seat:S2(.85,.1,1)}],
+    sl:['f','sit','카우치 소파',95,6,4,7,{top:1,seat:[[-1.9,-.9,1,'sit',0],[-.1,-.9,1,'sit',0]]}],
+    ac:['f','sit','안락의자',30,2,2,5,{seat:[[0,.1,1,'sit',0]]}],
+    rk:['f','sit','흔들의자',35,2,2,1,{seat:[[0,.05,1.05,'sit',0]]}],
+    bb:['f','sit','빈백',25,2,2,4,{seat:[[0,.1,.75,'sit',0]]}],
+    st:['f','sit','동그란 의자',10,1,1,3,{seat:[[0,0,1.1,'sit',0]],tag:'chair'}],
+    ch:['f','sit','나무 의자',12,1,1,1,{seat:[[0,.05,1.1,'sit',0]],tag:'chair'}],
+    bn:['f','sit','긴 의자',28,4,1,1,{top:1,seat:S2(.9,0,1)}],
+    sw:['f','sit','그네 의자',90,4,2,0,{seat:S2(.8,0,1.1)}],
+    mt:['f','bed','매트리스',40,4,5,0,{top:.75,seat:S2(.95,0,.75,'lie')}],
+    bd:['f','bed','침대',90,4,6,2,{top:1.15,seat:S2(.95,.2,1.15,'lie')}],
+    cb:['f','bed','지붕 침대',150,5,6,8,{top:1.15,seat:S2(1.05,.2,1.15,'lie')}],
+    bk:['f','bed','이층 침대',110,3,6,6,{seat:[[0,.2,.95,'lie',0],[0,.2,3.55,'lie',0]]}],
+    hm:['f','bed','해먹',75,6,2,4,{seat:[[-1.1,0,1,'sit',0],[1.1,0,1,'sit',0]]}],
+    tn:['f','bed','꼬마 텐트',85,4,4,0,{seat:S2(.75,.6,.2)}],
+    tl:['f','table','낮은 탁자',25,3,2,1,{top:.95}],
+    tr:['f','table','둥근 식탁',40,3,3,0,{top:1.75,tag:'dine'}],
+    td:['f','table','네모 식탁',45,4,2,1,{top:1.75,tag:'dine'}],
+    ds:['f','table','책상',50,4,2,0,{top:1.75}],
+    kt:['f','table','코타츠',80,4,4,3,{top:1.05,seat:[[-1.65,0,.15,'sit',1],[1.65,0,.15,'sit',3]]}],
+    nt:['f','table','협탁',15,1,1,1,{top:1.2}],
+    bx:['f','table','이삿짐 상자',5,2,2,1,{top:1.5}],
+    vt:['f','table','화장대',60,3,1,2,{top:1.6}],
+    bs:['f','store','책장',50,3,1,1,{tag:'book',top:4.9}],
+    ws:['f','store','낮은 책장',32,3,1,0,{top:2,tag:'book'}],
+    wd:['f','store','옷장',70,3,2,0,{top:5}],
+    dr:['f','store','서랍장',40,3,1,5,{top:2.05}],
+    hg:['f','store','옷걸이',30,3,1,9,{}],
+    fl:['f','light','키다리 조명',28,1,1,4,{on:1,lit:[0,3.6,0]}],
+    tb:['s','light','탁상 조명',18,1,1,2,{on:1,lit:[0,1,0]}],
+    cd:['s','light','촛불',10,1,1,0,{on:1,lit:[0,.7,0]}],
+    mo:['s','light','달 조명',45,1,1,4,{on:1,lit:[0,.7,0]}],
+    fp:['f','light','벽난로',110,4,1,0,{top:3.3,on:1,lit:[0,.9,.9]}],
+    cf:['f','light','모닥불',60,3,3,3,{on:1,lit:[0,1,0],seat:[[-1.25,0,0,'sit',1],[1.25,0,0,'sit',3]]}],
+    gl:['w','light','꼬마전구 줄',30,5,1,4,{on:1,lit:[0,0,.5]}],
+    nh:['w','light','네온 하트',40,2,2,2,{on:1,lit:[0,0,.6]}],
+    pm:['f','plant','몬스테라',30,2,2,0,{tag:'plant'}],
+    pt:['f','plant','키 큰 나무',40,2,2,3,{tag:'plant'}],
+    ph:['f','plant','화분 선반',45,3,1,1,{tag:'plant'}],
+    pc:['s','plant','선인장',10,1,1,4,{tag:'plant'}],
+    pf:['s','plant','꽃병',14,1,1,7,{tag:'plant'}],
+    hp:['w','plant','벽 화분',12,1,2,0,{tag:'plant'}],
+    fb:['f','plant','꽃밭',18,3,1,3,{tag:'plant'}],
+    ap:['f','plant','사과나무',60,3,3,3,{tag:'plant'}],
+    fr:['f','cook','냉장고',80,2,2,7,{}],
+    kc:['f','cook','싱크대',60,3,2,0,{top:2.2}],
+    ko:['f','cook','레인지',60,2,2,0,{top:2.2,tag:'hob'}],
+    mw:['s','cook','전자레인지',25,1,1,3,{}],
+    ce:['s','cook','커피 기계',30,1,1,3,{}],
+    cp:['s','cook','머그잔 둘',8,1,1,2,{}],
+    ck:['s','cook','딸기 케이크',12,1,1,0,{tag:'food'}],
+    bq:['f','cook','바비큐 그릴',55,2,1,3,{tag:'food'}],
+    ps:['f','cook','파라솔 탁자',70,3,3,4,{top:1.75,tag:'dine'}],
+    bt:['f','bath','욕조',100,4,2,0,{seat:[[-1,0,.55,'sit',1],[1,0,.55,'sit',3]]}],
+    bw:['f','bath','세면대',45,2,1,0,{}],
+    wm:['f','bath','세탁기',55,2,2,0,{top:2.2}],
+    tv:['f','fun','텔레비전',80,4,1,1,{on:1,lit:[0,2.4,.8]}],
+    pn:['f','fun','피아노',130,4,3,9,{seat:S2(.75,1,1.1,'sit',2)}],
+    gt:['f','fun','기타',30,1,1,1,{}],
+    lp:['s','fun','레코드',40,1,1,3,{on:1}],
+    es:['f','fun','그림판',30,2,1,1,{}],
+    ar:['f','fun','오락기',100,2,2,6,{on:1,lit:[0,2.6,1]}],
+    te:['f','fun','망원경',90,2,2,6,{seat:[[-.8,.9,0,'stand',2],[.8,.9,0,'stand',2]]}],
+    aq:['f','fun','어항',60,2,1,1,{on:1,lit:[0,2,.4]}],
+    fn:['f','fun','선풍기',20,1,1,7,{on:1}],
+    pd:['f','fun','연못',70,4,3,0,{}],
+    sn:['f','fun','눈사람',25,2,2,3,{}],
+    ca:['s','toy','고양이',90,1,1,4,{tag:'pet'}],
+    dg:['s','toy','강아지',90,1,1,1,{tag:'pet'}],
+    dl:['s','toy','토끼 인형',15,1,1,0,{}],
+    db:['s','toy','곰 인형',15,1,1,1,{}],
+    cu:['s','toy','쿠션',8,1,1,8,{}],
+    bo:['s','toy','책 더미',6,1,1,6,{tag:'book'}],
+    fa:['s','toy','우리 사진',15,1,1,1,{tag:'photo'}],
+    gb:['s','toy','선물 상자',10,1,1,3,{}],
+    ro:['r','rug','둥근 러그',25,5,5,2,{}],
+    rs:['r','rug','네모 러그',25,6,4,0,{}],
+    rh:['r','rug','하트 러그',35,5,5,3,{}],
+    rt:['r','rug','줄무늬 러그',28,6,4,7,{}],
+    rm:['r','rug','발 매트',10,2,1,5,{}],
+    wn:['w','wall','창문',20,3,3,0,{}],
+    wb:['w','wall','큰 창',45,5,4,1,{}],
+    do:['w','wall','현관문',15,3,5,1,{}],
+    pi:['w','wall','풍경 그림',15,2,2,1,{}],
+    fo:['w','wall','사진 벽',22,3,2,0,{tag:'photo'}],
+    cl:['w','wall','벽시계',18,2,2,3,{}],
+    sv:['w','wall','벽 선반',20,3,1,1,{tag:'book'}],
+    mr:['w','wall','거울',25,2,3,1,{}],
+    ma:['w','wall','세계 지도',30,4,3,1,{}],
+    ai:['w','wall','에어컨',40,3,1,0,{}],
+    ga:['w','wall','깃발 장식',12,5,1,2,{}]};
+  const CATS=[['sit','앉기'],['bed','눕기'],['table','탁자'],['store','수납'],['light','불빛'],['plant','식물'],['cook','부엌'],['bath','욕실'],['fun','취미'],['toy','소품'],['rug','깔개'],['wall','벽']];
+  const IDS=Object.keys(ITEMS),K=i=>ITEMS[i][0],O=i=>ITEMS[i][7];
+  const BRING=['gt','lp','pm','db'];
+
+  /* ---------- 자리 ---------- */
+  const dim=(i,d)=>{const [k,,,,w,h]=ITEMS[i];return k!=='w'&&d&1?[h,w]:[w,h]};
+  const rect=o=>{const [w,h]=dim(o.i,o.d);return[o.x,o.y,o.x+w,o.y+h]};
+  const hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+  const under=(s,o,skip)=>s.it.find(p=>p.r===o.r&&K(p.i)==='f'&&p.u!==skip&&hit(rect(p),[o.x,o.y,o.x+1,o.y+1]));
+  const kids=(s,o)=>K(o.i)!=='f'?[]:s.it.filter(p=>p.r===o.r&&K(p.i)==='s'&&hit(rect(o),rect(p)));
+  // 놓을 수 있으면 '', 아니면 까닭
+  function can(s,o,skip=[]){
+    const k=K(o.i),b=rect(o);if(!(s.own>>o.r&1))return'아직 없는 방이에요.';
+    if(k==='w'){if(o.r===3)return'마당에는 벽이 없어요.';if(o.x<0||o.y<0||b[2]>N||b[3]>ROWS)return'벽 밖이에요.'}
+    else if(o.x<0||o.y<0||b[2]>N||b[3]>N)return'방 밖이에요.';
+    for(const p of s.it){if(p.r!==o.r||p.u===o.u||skip.includes(p.u))continue;const q=K(p.i);
+      if(k==='w'||k==='r'){if(q===k&&(k==='r'||p.d===o.d)&&hit(b,rect(p)))return k==='w'?'이미 걸린 것과 겹쳐요.':'깔개끼리 겹쳐요.'}
+      else if(q==='w'||q==='r')continue;
+      else if(k==='s'&&q==='f'){if(hit(b,rect(p))&&!O(p.i).top)return'그 위에는 못 올려요.'}
+      else if(hit(b,rect(p)))return'다른 물건과 겹쳐요.'}
+    return'';
+  }
+  // 가구를 옮기면 위에 올린 것도 따라간다
+  function carry(s,o,to){const ks=kids(s,o),t=(to.d-o.d)&3;return ks.map(p=>{let i=p.x-o.x,j=p.y-o.y,[w,h]=dim(o.i,o.d);for(let n=0;n<t;n++){[i,j]=[j,w-1-i];[w,h]=[h,w]}return{...p,r:to.r,x:to.x+i,y:to.y+j}})}
+  function spot(s,i,r,d=0,near=[N/2,N/2]){   // 가까운 빈자리
+    let best=null,bd=1e9;const ds=K(i)==='w'?[0,1,2,3].map(k=>k+d&3):[d];
+    for(const e of ds){for(let x=0;x<N;x++)for(let y=0;y<N;y++){const [w,h]=dim(i,e),c=K(i)==='w'?Math.abs(x+w/2-6)+Math.abs(y+h/2-3.5):Math.hypot(x+w/2-near[0],y+h/2-near[1]);if(c<bd&&!can(s,{u:'',i,r,x,y,d:e})){bd=c;best={x,y,d:e}}}if(best)break}
+    return best}
+  const solid=(s,r)=>{const g=new Uint8Array(N*N);for(const p of s.it)if(p.r===r&&(K(p.i)==='f'||K(p.i)==='s')){const b=rect(p);for(let x=b[0];x<b[2];x++)for(let y=b[1];y<b[3];y++)g[y*N+x]=1}return g};
+
+  /* ---------- 손님: 지금 집을 보고 맞는지 센다 ---------- */
+  const near=(a,b,n)=>{const p=rect(a),q=rect(b);return a.r===b.r&&Math.max(p[0]-q[2],q[0]-p[2])<n&&Math.max(p[1]-q[3],q[1]-p[3])<n};
+  const fl=s=>s.it.filter(o=>K(o.i)!=='w'),tag=(s,t)=>s.it.filter(o=>O(o.i).tag===t),seats=s=>s.it.reduce((n,o)=>n+(ITEMS[o.i][1]==='sit'?O(o.i).seat.length:0),0);
+  const pairs=(s,A,B,n)=>fl(s).filter(a=>A(a)&&fl(s).some(b=>b!==a&&B(b)&&near(a,b,n))).length;
+  const light=o=>O(o.i).lit,bed=o=>ITEMS[o.i][1]==='bed',sofa=o=>o.i==='so'||o.i==='sl';
+  const on=(s,o)=>s.it.find(p=>p.r===o.r&&K(p.i)==='f'&&hit(rect(p),rect(o)));
+  // [누구, 부탁, 세기, 몇이면 되는지]
+  const GUEST=[
+    ...[2,3,4,5,6,7,8].map(c=>[['분홍 여우','소방관 너구리','병아리 반장','개구리 정원사','고래 선장','구름 배달부','보라 문어'][c-2],`${COL[c][0]} 물건을 네 개 보고 싶어요.`,s=>s.it.filter(o=>o.c===c).length,4]),
+    ['다람쥐 할머니','식물이 네 개쯤 있으면 숨 쉬기 좋겠어요.',s=>tag(s,'plant').length,4],
+    ['반딧불이','켜진 불빛 네 개를 따라왔어요.',s=>s.it.filter(o=>light(o)&&o.o).length,4],
+    ['오리 가족','우리 식구가 다섯이라 앉을 자리 다섯이 필요해요.',seats,5],
+    ['책벌레','책 구경을 하고 싶어요. 책이 있는 물건 세 개요!',s=>tag(s,'book').length,3],
+    ['잠꾸러기 나무늘보','침대나 해먹 바로 옆에 불빛이 있으면 좋겠어요.',s=>pairs(s,bed,light,1),1],
+    ['먹보 하마','식탁 하나에 의자 두 개를 붙여 주세요.',s=>Math.max(0,...tag(s,'dine').map(t=>tag(s,'chair').filter(c=>near(c,t,1)).length)),2],
+    ['화가 고슴도치','벽에 걸린 것이 다섯 개면 전시회 같겠어요.',s=>s.it.filter(o=>K(o.i)==='w').length,5],
+    ['수집가 까치','탁자나 선반 위에 작은 물건을 네 개 올려 주세요.',s=>s.it.filter(o=>K(o.i)==='s'&&on(s,o)).length,4],
+    ['차가운 발 펭귄','소파나 안락의자 밑에 깔개가 있으면 발이 따뜻하겠어요.',s=>s.it.filter(o=>['so','sl','ac','rk','bb'].includes(o.i)&&s.it.some(p=>p.r===o.r&&K(p.i)==='r'&&hit(rect(p),rect(o)))).length,1],
+    ['깔맞춤 공작','한 방에 같은 색 물건이 여섯 개 있는 걸 보고 싶어요.',s=>{const n={};for(const o of s.it){const k=o.r*10+o.c;n[k]=(n[k]||0)+1}return Math.max(0,...Object.values(n))},6],
+    ['춤추는 두더지','춤출 거예요. 어느 방이든 다섯 칸 곱하기 다섯 칸만 비워 주세요.',s=>{let m=0;for(let r=0;r<4;r++)if(s.own>>r&1&&s.it.filter(o=>o.r===r).length>=6){const g=solid(s,r),d=new Uint8Array(N*N);for(let i=0;i<N*N;i++)if(!g[i]){const x=i%N;d[i]=x&&i>=N?Math.min(d[i-1],d[i-N],d[i-N-1])+1:1;m=Math.max(m,d[i])}}return m},5],
+    ['감성 부엉이','소파 가까이에 식물을 두면 완벽해요.',s=>pairs(s,sofa,o=>O(o.i).tag==='plant',1),1],
+    ['살림꾼 비버','수납 가구가 세 개는 있어야 마음이 놓여요.',s=>s.it.filter(o=>ITEMS[o.i][1]==='store').length,3],
+    ['알록달록 카멜레온','서로 다른 색 여덟 가지를 찾을 거예요.',s=>new Set(s.it.map(o=>o.c)).size,8],
+    ['꼬마 유령','인형이나 쿠션 같은 소품이 네 개면 안 무서워요.',s=>s.it.filter(o=>ITEMS[o.i][1]==='toy').length,4],
+    ['감독 물개','소파에 앉으면 텔레비전이 보이게 마주 놓아 주세요.',s=>s.it.filter(a=>sofa(a)&&s.it.some(t=>t.i==='tv'&&t.r===a.r&&(t.d-a.d&3)===2&&(()=>{const p=rect(a),q=rect(t),v=a.d&1;return(v?p[1]<q[3]&&q[1]<p[3]:p[0]<q[2]&&q[0]<p[2])&&[q[1]>=p[3],q[0]>=p[2],q[3]<=p[1],q[2]<=p[0]][a.d]})())).length,1]];
+  const guestN=(s,g=s.td.g)=>Math.min(GUEST[g][3],GUEST[g][2](s));
+
+  /* ---------- 둘의 순간: 같은 가구에 나란히 있을 때 ---------- */
+  const has=(s,r,i)=>s.it.some(o=>o.r===r&&o.i===i&&o.o);
+  const MOM=[
+    ['movie','영화 보는 밤','텔레비전을 켜고 소파에 나란히 앉기',(s,o)=>sofa(o)&&has(s,o.r,'tv')],
+    ['sofa','소파 반쪽씩','소파에 나란히 앉기',(s,o)=>sofa(o)],
+    ['sleep','잘 자, 내일 봐','한 침대에 같이 눕기',(s,o)=>['mt','bd','cb'].includes(o.i)],
+    ['bunk','위층 아래층','이층 침대에 하나씩 눕기',(s,o)=>o.i==='bk'],
+    ['tent','텐트 속 비밀 얘기','꼬마 텐트에 같이 들어가기',(s,o)=>o.i==='tn'],
+    ['kotatsu','귤 까 주는 사이','코타츠에 마주 앉기',(s,o)=>o.i==='kt'],
+    ['bath','거품 목욕','욕조에 같이 들어가기',(s,o)=>o.i==='bt'],
+    ['piano','젓가락 행진곡','피아노 앞에 나란히 앉기',(s,o)=>o.i==='pn'],
+    ['star','저 별은 우리 별','망원경 앞에 같이 서기',(s,o)=>o.i==='te'],
+    ['swing','흔들흔들 그네','그네 의자에 같이 앉기',(s,o)=>o.i==='sw'||o.i==='hm'],
+    ['fire','불멍','켜진 모닥불에 둘러앉기',(s,o)=>o.i==='cf'&&o.o],
+    ['bench','말없이도 좋은','긴 의자에 나란히 앉기',(s,o)=>o.i==='bn'],
+    ['meal','같이 먹는 밥','한 식탁 곁 의자에 하나씩 앉기',null],
+    ['dance','거실에서 춤을','레코드를 켜고 가까이 서기',null]];
+  function moment(s){
+    const [a,b]=s.av;if(a.r!==b.r)return-1;const p=a.u&&s.it.find(o=>o.u===a.u);
+    if(a.u&&a.u===b.u&&p)return MOM.findIndex(m=>m[3]&&m[3](s,p)&&(m[0]!=='sofa'||!has(s,p.r,'tv')));
+    if(a.u&&b.u){const q=s.it.find(o=>o.u===b.u);if(p&&q&&O(p.i).tag==='chair'&&O(q.i).tag==='chair'&&tag(s,'dine').some(t=>near(p,t,1)&&near(q,t,1)))return 12}
+    if(!a.u&&!b.u&&has(s,a.r,'lp')&&Math.hypot(a.x-b.x,a.y-b.y)<=3)return 13;
+    return-1}
+
+  /* ---------- 상태 ---------- */
+  function day(s,at,r){
+    const D=dayOf(at);if(D<=s.day&&s.td)return;s.day=Math.max(D,s.day||0);
+    const pool=IDS.filter(i=>ITEMS[i][3]>=20&&ITEMS[i][3]<=95),op=[];while(op.length<3){const i=pool[r()*pool.length|0];if(!op.includes(i))op.push(i)}
+    let g=0;for(let k=0;k<8;k++){g=r()*GUEST.length|0;if(s.td?.g!==g&&GUEST[g][2](s)<GUEST[g][3])break}
+    s.td={v:[0,0],pk:[-1,-1],op,pr:null,g,gd:0};
+  }
+  const mk=(u,i,r,x,y,d,c=ITEMS[i][6],o=1)=>({u,i,r,x,y,d,c,o});
+  function create(at,seed){
+    const s={v:1,u:[{n:'',d:[]},{n:'',d:[]}],nm:'',born:dayOf(at),day:0,td:null,coin:300,own:1,
+      rm:ROOMS.map((_,i)=>({w:i===2?3:0,c:[0,7,4,0][i],f:[0,0,3,0][i],l:1})),
+      it:[mk('a0a','do',0,1,0,1),mk('a0b','wn',0,5,2,0),mk('a0c','mt',0,1,1,0),mk('a0d','bx',0,8,1,0),mk('a0e','bx',0,9,4,0),mk('a0f','fl',0,6,1,0),
+        mk('a1a','wn',1,5,2,0),mk('a1b','do',1,1,0,1),mk('a2a','wn',2,5,2,0),mk('a2b','do',2,1,0,1)],
+      inv:[],av:[{r:0,x:5,y:8,u:'',s:0},{r:0,x:7,y:8,u:'',s:0}],say:[['',0],['',0]],br:[0,0],mo:{},gs:0,lg:[],ops:[]};
+    day(s,at,rng(seed));return s}
+  const OK=(x={})=>({ok:true,...x}),NO=why=>({ok:false,why});
+  const C36='0123456789abcdefghijklmnopqrstuvwxyz';
+  function apply(s,o){
+    if(s.ops.includes(o.id))return NO('');const r=rng(o.sd),c=o.c,find=u=>s.it.find(p=>p.u===u);day(s,o.at,r);
+    const log=(t,a='')=>{const m=Math.floor(o.at/6e4),l=s.lg[0];if(l&&l[1]===c&&l[2]===t&&l[3]===a&&m-l[0]<30)l[0]=m;else s.lg.unshift([m,c,t,a]);s.lg=s.lg.slice(0,24)};
+    const seen=x=>{const k=moment(s);if(k>=0){x.mo=k;if(!s.mo[MOM[k][0]]){s.mo[MOM[k][0]]=s.day;s.coin+=25;x.coin=25;x.first=1;log('mo',k)}}return x};
+    const done=x=>{s.ops=[...s.ops,o.id].slice(-40);return OK(x)};
+    switch(o.t){
+      case'claim':if(!s.u[c].d.includes(o.d))s.u[c].d=[...s.u[c].d,o.d].slice(-6);if(o.n)s.u[c].n=o.n.slice(0,8);return done();
+      case'home':s.nm=String(o.x||'').slice(0,12);log('home');return done();
+      case'hi':{if(s.td.v[c])return NO('');s.td.v[c]=1;const both=s.td.v[1-c],n=both?50:30;s.coin+=n;return done({coin:n,both})}
+      case'bring':if(s.br[c]||!BRING.includes(o.i))return NO('이미 가져왔어요.');s.br[c]=o.i;s.inv.push([o.i,ITEMS[o.i][6]]);log('bring',o.i);return done();
+      case'put':{
+        if(!ITEMS[o.i]||find(o.u))return NO('');if(s.it.filter(p=>p.r===o.r).length>=MAX)return NO('이 방은 꽉 찼어요. 몇 개를 창고에 넣어 주세요.');
+        const p=mk(o.u,o.i,o.r,o.x,o.y,o.d,o.k),w=can(s,p);if(w)return NO(w);
+        let n=s.inv.findIndex(v=>v[0]===o.i&&v[1]===o.k);if(n<0)n=s.inv.findIndex(v=>v[0]===o.i);
+        if(n>=0)s.inv.splice(n,1);else{const q=ITEMS[o.i][3];if(s.coin<q)return NO(`코인이 ${q-s.coin}개 모자라요.`);s.coin-=q}
+        s.it.push(p);log('put',o.i);return done({bought:n<0})}
+      case'move':{const p=find(o.u);if(!p)return NO('상대가 방금 치웠어요.');const to={...p,r:o.r,x:o.x,y:o.y,d:o.d},ks=carry(s,p,to),ids=ks.map(k=>k.u);
+        if(o.r!==p.r&&s.it.filter(q=>q.r===o.r).length+1+ks.length>MAX)return NO('그 방은 꽉 찼어요.');
+        const w=can(s,to,ids);if(w)return NO(w);Object.assign(p,to);for(const k of ks)Object.assign(find(k.u),k);if(o.r!==s.av[0].r&&s.av[0].u===p.u)s.av[0].r=o.r;if(o.r!==s.av[1].r&&s.av[1].u===p.u)s.av[1].r=o.r;log('move',p.i);return done()}
+      case'store':{const p=find(o.u);if(!p)return NO('');const all=[p,...kids(s,p)];if(s.inv.length+all.length>120)return NO('창고가 꽉 찼어요.');
+        for(const q of all)s.inv.push([q.i,q.c]);s.it=s.it.filter(q=>!all.includes(q));for(const a of s.av)if(a.u===p.u){a.u='';a.x=Math.min(N-1,p.x);a.y=Math.min(N-1,p.y)}log('store',p.i);return done()}
+      case'paint':{const p=find(o.u);if(!p||!COL[o.k])return NO('');p.c=o.k;log('paint',p.i);return done()}
+      case'tog':{const p=find(o.u);if(!p||!O(p.i).on)return NO('');p.o=p.o?0:1;return done(seen({}))}
+      case'wall':if(!(s.own>>o.r&1)||!WALLS[o.w]||!COL[o.k])return NO('');s.rm[o.r].w=o.w;s.rm[o.r].c=o.k;log('wall');return done();
+      case'floor':if(!(s.own>>o.r&1)||!FLOORS[o.f])return NO('');s.rm[o.r].f=o.f;log('floor');return done();
+      case'lamp':s.rm[o.r].l=s.rm[o.r].l?0:1;return done();
+      case'room':{const q=ROOMS[o.r]?.[1];if(!q||s.own>>o.r&1)return NO('이미 있는 방이에요.');if(s.coin<q)return NO(`코인이 ${q-s.coin}개 모자라요.`);s.coin-=q;s.own|=1<<o.r;log('room',o.r);return done()}
+      case'go':{if(!(s.own>>o.r&1))return NO('');const a=s.av[c],b=s.av[1-c];let u='',k=0;
+        if(o.u){const p=find(o.u),z=p&&O(p.i).seat;if(!z)return NO('');u=o.u;k=o.s|0;if(b.u===u&&b.s===k){k=z.findIndex((_,i)=>i!==b.s);if(k<0)return NO('자리가 하나뿐이에요.')}if(!z[k])return NO('')}
+        Object.assign(a,{r:o.r,x:Math.max(0,Math.min(N-1,o.x|0)),y:Math.max(0,Math.min(N-1,o.y|0)),u,s:k});return done(seen({}))}
+      case'say':s.say[c]=[String(o.x||'').slice(0,40),Math.floor(o.at/6e4)];return done();
+      case'pick':{const t=s.td;if(t.pr||t.pk[c]>=0||!(o.k>=0&&o.k<3))return NO('');if(o.day!==s.day)return NO('날이 바뀌었어요. 새로 골라 주세요.');t.pk[c]=o.k;if(t.pk[1-c]<0)return done();
+        const m=t.pk[0]===t.pk[1]?1:0,w=m?0:r()<.5?0:1,i=t.op[t.pk[w]];t.pr=[i,m,w];s.inv.push([i,ITEMS[i][6]]);if(m)s.coin+=40;log(m?'same':'diff',i);return done({pr:1,coin:m?40:0})}
+      case'guest':{const t=s.td;if(t.gd)return NO('');if(o.day!==s.day)return NO('손님이 바뀌었어요.');if(guestN(s)<GUEST[t.g][3])return NO('아직 부탁을 다 못 들어줬어요.');t.gd=1;s.gs++;s.coin+=50;log('guest',t.g);return done({coin:50,guest:1})}
+    }
+    return NO('');
+  }
+  /* ---------- 저장 모양: 물건은 11글자로 줄인다 ---------- */
+  function pack(s){
+    const z={...s,it:s.it.map(o=>o.u+o.i+o.r+C36[o.x]+C36[o.y]+o.d+o.c+o.o).join(''),inv:s.inv.map(v=>v[0]+v[1]).join(''),ops:s.ops.join('')};
+    let j=JSON.stringify(z);while(j.length>5900&&z.lg.length>2){z.lg=z.lg.slice(0,-1);j=JSON.stringify(z)}return j}
+  const num=(v,a,b,d=a)=>Number.isFinite(v)?Math.max(a,Math.min(b,Math.floor(v))):d,arr=v=>Array.isArray(v)?v:[],str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  // 믿을 수 없는 저장값도 안전한 모양으로 바꾼다
+  function clean(o){
+    const s=create(0,1),T=o.td||{},own=num(o.own,1,15)|1,cut=(t,n)=>str(t,6000).match(new RegExp(`.{${n}}`,'gs'))||[];
+    s.own=own;s.nm=str(o.nm,12);s.born=num(o.born,0,1e6);s.day=num(o.day,0,1e6);s.coin=num(o.coin,0,1e7);s.gs=num(o.gs,0,1e6);
+    for(const c of [0,1]){s.u[c]={n:str(o.u?.[c]?.n,8),d:arr(o.u?.[c]?.d).map(x=>str(x,20)).slice(-6)};const a=o.av?.[c]||{};s.av[c]={r:num(a.r,0,3),x:num(a.x,0,N-1),y:num(a.y,0,N-1),u:/^[a-z0-9]{3}$/.test(a.u)?a.u:'',s:num(a.s,0,3)};s.say[c]=[str(o.say?.[c]?.[0],40),num(o.say?.[c]?.[1],0,1e9)];s.br[c]=BRING.includes(o.br?.[c])?o.br[c]:0}
+    s.rm=ROOMS.map((_,i)=>{const m=o.rm?.[i]||{};return{w:num(m.w,0,5),c:num(m.c,0,9),f:num(m.f,0,5),l:num(m.l,0,1)}});
+    const ids=new Set;s.it=cut(o.it,11).map(t=>({u:t.slice(0,3),i:t.slice(3,5),r:+t[5],x:C36.indexOf(t[6]),y:C36.indexOf(t[7]),d:+t[8],c:+t[9],o:+t[10]?1:0})).filter(p=>/^[a-z0-9]{3}$/.test(p.u)&&Object.hasOwn(ITEMS,p.i)&&p.r>=0&&p.r<4&&p.x>=0&&p.x<N&&p.y>=0&&p.y<N&&p.d>=0&&p.d<4&&p.c>=0&&p.c<10&&!ids.has(p.u)&&ids.add(p.u)).slice(0,MAX*4);
+    for(const a of s.av)if(a.u){const p=s.it.find(q=>q.u===a.u);if(!p||!O(p.i).seat?.[a.s])a.u='';else a.r=p.r}
+    s.inv=cut(o.inv,3).map(t=>[t.slice(0,2),+t[2]]).filter(v=>Object.hasOwn(ITEMS,v[0])&&v[1]>=0&&v[1]<10).slice(0,140);
+    s.mo={};for(const m of MOM)if(o.mo?.[m[0]])s.mo[m[0]]=num(o.mo[m[0]],0,1e6);
+    const op=arr(T.op).filter(i=>Object.hasOwn(ITEMS,i)).slice(0,3);if(op.length===3)s.td={v:[num(T.v?.[0],0,1),num(T.v?.[1],0,1)],pk:[num(T.pk?.[0],-1,2),num(T.pk?.[1],-1,2)],op,pr:Array.isArray(T.pr)&&Object.hasOwn(ITEMS,T.pr[0])?[T.pr[0],num(T.pr[1],0,1),num(T.pr[2],0,1)]:null,g:num(T.g,0,GUEST.length-1),gd:num(T.gd,0,1)};
+    s.lg=arr(o.lg).slice(0,24).map(l=>[num(l?.[0],0,1e9),num(l?.[1],0,1),str(l?.[2],6),typeof l?.[3]==='number'?num(l[3],0,99):str(l?.[3],3)]);
+    s.ops=cut(o.ops,5).slice(-40);return s}
+  const API={N,ROWS,MAX,COL,ROOMS,WALLS,FLOORS,YARDS,ITEMS,CATS,IDS,BRING,GUEST,MOM,K,O,dim,rect,hit,under,kids,can,carry,spot,solid,guestN,moment,dayOf,create,apply,pack,clean,rng};
+  if(typeof module!=='undefined')module.exports=API;else G.CORE=API;
+})(typeof window==='undefined'?globalThis:window);

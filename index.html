@@ -76,6 +76,11 @@ h1{font-size:clamp(44px,7.4vw,84px);line-height:1}
 <section class="pet"><div class="in"><a href="pet.html" id="pet"><span id="pe"></span><div><h2 id="ph">둘이 키우기</h2><p id="pd">알 하나를 둘이 품고, 각자 시간 날 때 들러서 매일 같이 키워요.</p><span class="cta" id="pb">알 데려오기</span></div></a></div></section>
 <section class="jelly"><div class="in"><a href="https://dydgus4263-prog.github.io/mallang-jelly/" target="_blank" rel="noopener" id="jelly"><svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="157" rx="74" ry="9" fill="#0002"/><g stroke="#3b1630" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M104 104C100 62 116 40 146 40S190 62 188 104C187 140 184 152 146 152S106 140 104 104Z" fill="#8fd8ff"/><path d="M12 104C10 56 30 30 66 30S122 56 120 104C119 142 114 154 66 154S13 142 12 104Z" fill="#ff8fae"/><path d="M52 104q14 14 28 0M138 106q9 9 18 0" fill="none"/></g><path d="M30 66q8-20 28-23" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/><path d="M166 54q9 6 11 17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/><g fill="#3b1630"><circle cx="44" cy="86" r="6"/><circle cx="88" cy="86" r="6"/><circle cx="132" cy="90" r="5"/><circle cx="163" cy="90" r="5"/></g><g fill="#ff5f86" opacity=".6"><ellipse cx="32" cy="100" rx="8" ry="5"/><ellipse cx="100" cy="100" rx="8" ry="5"/></g></svg><div><h2>말랑젤리 성격검사</h2><p>나는 어떤 맛 젤리일까요? 각자 검사하고 둘의 궁합도 봐요.</p><span class="cta">성격검사 하러 가기</span></div></a></div></section>
 <style>
+.nest{background:#cfe6f8}.nest a{display:grid;grid-template-columns:clamp(130px,36vw,380px) 1fr;gap:clamp(12px,3vw,32px);align-items:center;color:inherit;text-decoration:none}.nest img{display:block;width:100%;aspect-ratio:10/9;object-fit:cover;border:4px solid var(--ink);border-radius:20px}
+.nest a>div{display:grid;gap:8px;justify-items:start}.nest .cta{display:grid;place-items:center;background:var(--b);color:#fff}
+</style>
+<section class="nest"><div class="in"><a href="home.html" id="nest"><img src="home/card.jpg" alt="토끼와 곰이 소파에 나란히 앉은 거실"><div><h2>우리 집 꾸미기</h2><p>둘이 같이 살 방을 함께 꾸며요. 가구를 고르고, 나란히 앉아 보고, 사진도 남겨요.</p><span class="cta">집 보러 가기</span></div></a></div></section>
+<style>
 .day{background:var(--ink);color:#fff}.day .in{display:grid;gap:18px}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}
 .g{align-self:start;position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
@@ -159,7 +164,7 @@ function draw(){
 // 둘이 키우기(pet.html): 마지막으로 본 모습과 오늘 할 일
 function petCard(){
   let l=null,r=O.room&&O.room.R;try{l=JSON.parse(localStorage.getItem('pet:last'));r=r||JSON.parse(localStorage.getItem('pet:room'))}catch{}
-  if(!l||l.R!==r)l=null;$('pet').href='pet.html'+(r?'?r='+r:'');
+  if(!l||l.R!==r)l=null;$('pet').href='pet.html'+(r?'?r='+r:'');$('nest').href='home.html'+(r?'?r='+r:'');
   $('pe').innerHTML=ART.svg(l?.pet?.st?'20 10 200 216':'50 66 140 164',ART.pet(l?.pet||{st:0},{face:'happy',hat:l?.hat}));if(!l)return;
   const d=Math.floor((Date.now()+324e5)/864e5);$('ph').textContent=l.st?l.nm:'둘이 키우기';$('pb').textContent='보러 가기';
   $('pd').textContent=!l.st?'알이 깨어나기를 기다리고 있어요.':l.d<d?'오늘 아직 못 봤어요. 기다리고 있을 거예요.':l.me<5?`오늘 내가 할 일이 ${5-l.me}개 남았어요.`:'오늘 내가 할 일을 다 했어요.';

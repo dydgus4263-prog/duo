@@ -31,3 +31,15 @@ https://dydgus4263-prog.github.io/duo/
 - `pet/art.js` 그림, `pet/games.js` 미니게임, `pet/questions.js` 오늘의 질문(새 질문은 맨 뒤에만 붙인다), `pet/ui.js` 화면.
 - 파일을 바꾸면 `pet.html`의 `?v=`(art.js는 `index.html`도)를 올린다. 저장된 상태의 모양을 바꾸면 `core.js`의 `clean`이 예전 상태도 받아들이게 한다.
 - 시험: `node test/pet.js`.
+
+## 우리 집 꾸미기 (`home.html`, `home/`)
+
+둘이 같이 살 방을 입체로 꾸미는 게임. 둘이 키우기처럼 락스텝을 쓰지 않고, 같이 있어도 따로 들러도 이어진다.
+
+- `home/core.js`: 규칙과 가구 목록(`ITEMS`), 손님(`GUEST`), 둘의 순간(`MOM`). 행동 하나가 op 하나이고 `apply(상태, op)`로만 바뀐다.
+- `home/models.js`: 가구와 토끼, 곰의 모양. 새 가구는 `core.js`의 `ITEMS`에 두 글자 이름으로 넣고 같은 이름의 모양을 `M`에 넣는다. 손님은 번호로 저장되므로 새 손님은 맨 뒤에만 붙인다.
+- `home/view.js`: 방, 카메라, 걷기, 누른 곳 찾기. `home/ui.js`: 화면과 조작.
+- `home/sync.js`: 저장. 둘이 한판 방 링크(`?r=`)를 같이 쓰고, 방 번호를 SHA-256으로 바꾼 `rooms/<바꾼 번호>0`에 둔다. 데이터베이스 규칙은 그대로다. 저장 한 번은 6000자까지라 물건은 11글자로 줄인다(방마다 60개까지).
+- `home/three.js`: three.js 0.188.0에서 쓰는 것만 esbuild로 묶은 파일(MIT, `home/three-license.txt`).
+- 파일을 바꾸면 `home.html`과 `home/*.js`의 `?v=`를 모두 올린다: `sed -i "s/?v=1/?v=2/g" home.html home/ui.js home/view.js home/models.js` (`pet/art.js`와 `config.js`의 번호는 둘이 키우기와 맞춘다).
+- 시험: `node test/home.js`.

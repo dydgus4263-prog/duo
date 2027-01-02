@@ -129,7 +129,7 @@ window.SND=(()=>{
     // 노젓기, 산책: 물 위를 가듯
     river:{bpm:112,root:62,sc:MAJ,pr:[1,5,4,1,6,3,4,5],ld:['3---5-6-5---3---','2---5---7---5---','4---6-8-6---4---','3---1---5-------','8---6-5-6---8---','7---5---3---5---','6-5-4-6-8---6---','7---9---5-------'],w:'flute',bs:'1...5...8...5...',k:'x.......x.......',s:'....x.......x..x',h:'x.x.x.x.x.x.x.x.',arp:1}
   };
-  const OF={shoot:'hero',run:'march',tank:'chase',dino:'chase',land:'chase',duo:'bounce',cook:'bounce',chick:'bounce',mini:'bounce',boat:'river',walk:'river',croc:'sneak',hide:'sneak',kick:'arena',hockey:'arena',peng:'arena',alkkagi:'arena',pool:'lounge',water:'toy',color:'toy'};
+  const OF={shoot:'hero',run:'march',tank:'chase',dino:'chase',land:'chase',duo:'bounce',cook:'bounce',chick:'bounce',mini:'bounce',boat:'river',walk:'river',croc:'sneak',hide:'sneak',kick:'arena',hockey:'arena',peng:'arena',alkkagi:'arena',pool:'lounge',water:'toy',color:'toy',suika:'bounce'};
   const song=game?SONG[OF[game]||'cozy']:null;
   const N='123456789abcdef';
   const note=(s,d)=>s.root+s.sc[((d-1)%7+7)%7]+12*Math.floor((d-1)/7);

@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 드라이브: 집과 근교를 잇는 길. 길 가운데는 x=f(d), 높이 h(d), z=-d 이고 u는 길에서 옆으로 벗어난 거리다
-import {T,B,LIT,GLOW,mix,env,phase} from './models.js?v=7';
-import {TREE} from './house.js?v=7';
+import {T,B,LIT,GLOW,mix,env,phase} from './models.js?v=8';
+import {TREE} from './house.js?v=8';
 const Q=Math.PI/2,WD='#c98f5c',DW='#94643f',WH='#fbf7ef',INK='#3b333d',GOLD='#f2c14b';
 export const LEN=1150,root=new T.Group;root.visible=false;
 const LOW=new T.SphereGeometry(1,8,6).toNonIndexed(),STEP=5,CH=50,SEE=230;

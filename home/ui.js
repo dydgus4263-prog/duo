@@ -1,6 +1,6 @@
 // 우리 집 꾸미기의 화면과 조작
-import * as W from './view.js?v=7';
-import {wallTex,floorTex} from './models.js?v=7';
+import * as W from './view.js?v=8';
+import {wallTex,floorTex} from './models.js?v=8';
 const C=CORE,S=SYNC,V=W.V,$=i=>document.getElementById(i),ls=S.ls,IT=C.ITEMS,N=C.N;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const bat=w=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:/[013678lmnr]$/i.test(w)?1:0};
@@ -215,7 +215,7 @@ const PG={
   look(){const u=S.view.u[S.seat];lk=u.l;const H=()=>{const man=lk[0]==='8',L=C.LOOK,cols=[2,4,6,8],tabs=[0,1,3,5,7,9].filter(i=>man||i!==1);if(!tabs.includes(lt))lt=0;const grp={0:man?[0,4]:[0],1:[1,2],3:[3],5:[5,6],7:[7,8],9:[9,10]}[lt];
       $('bd').innerHTML=`<div class="lk"><img src="${W.face(lk,1)}" alt="내 캐릭터"><div><div class="lt">${tabs.map(i=>`<button data-lt="${i}" aria-pressed="${i===lt}">${({0:'종류',1:'머리',3:'눈',5:'윗옷',7:'아래옷',9:'장식'})[i]}</button>`).join('')}</div>${grp.map(i=>`<h3>${L[i][0]}</h3>`+(cols.includes(i)?`<div class="sws">${L[i][1].map((h,k)=>`<button data-lk="${i},${k}" style="background:${h}" aria-label="${L[i][0]} ${k+1}" aria-pressed="${+lk[i]===k}"></button>`).join('')}</div>`:`<div class="lo">${L[i][1].map((n,k)=>`<button data-lk="${i},${k}" aria-pressed="${+lk[i]===k}"><img src="${W.face(lk.slice(0,i)+k+lk.slice(i+1),i>4&&i!==9?1:0)}" alt="">${n}</button>`).join('')}</div>`)).join('')}${lt===7&&lk[5]==='5'?'<p class="mu">원피스를 입고 있어서 아래옷은 안 보여요.</p>':''}</div></div><button class="b r" data-a="look">이 모습으로 할래요</button>`};
     sheet('look','캐릭터 꾸미기','');PG.lk=H;H()},
-  trip(){if(W.place())return PG.home();const o=1-S.seat,two=S.view.u[o].d.length;sheet('trip','어디로 갈까?',`<p>누른 사람이 운전해요. 둘이 가면 상대는 옆자리에서 같은 길을 봐요.</p><div class="tp">${C.PLACES.map((p,i)=>`<div class="cd ${'agb'[i]}"><h3>${p.n}</h3><p>${['파라솔 아래와 부두 끝에 나란히 앉을 수 있어요.','모닥불 곁에 앉거나 계곡물에 발을 담가요.','붕어빵 먹는 자리와 분수, 꽃가게가 있어요.'][i]} 하루에 한 번 ${J(p.gn,'을','를')} 주워 올 수 있어요.</p><div class="bt">${two?`<button class="b r" data-tr="${i+4},1">둘이 가기</button>`:''}<button class="b" data-tr="${i+4},0">${two?'혼자 가기':'차 타고 가기'}</button></div></div>`).join('')}</div>`)},
+  trip(){if(W.place())return PG.home();const o=1-S.seat,two=S.view.u[o].d.length;sheet('trip','어디로 갈까?',`<p>누른 사람이 운전해요. 둘이 가면 상대는 옆자리에서 같은 길을 봐요.</p><div class="tp">${C.PLACES.map((p,i)=>`<div class="cd ${'agb'[i]}"><h3>${p.n}</h3><p>${['바다에 들어가 헤엄치고, 파라솔 아래와 부두 끝에 나란히 앉을 수 있어요.','모닥불 곁에 앉거나 계곡물에 발을 담가요.','붕어빵 먹는 자리와 분수, 꽃가게가 있어요.'][i]} 하루에 한 번 ${J(p.gn,'을','를')} 주워 올 수 있어요.</p><div class="bt">${two?`<button class="b r" data-tr="${i+4},1">둘이 가기</button>`:''}<button class="b" data-tr="${i+4},0">${two?'혼자 가기':'차 타고 가기'}</button></div></div>`).join('')}</div>`)},
   // 집에서 고르는 게임. 상대가 집에 있으면 같이 하자고 묻고, 게임 화면에서 둘이 모이면 바로 시작한다
   play(){const o=1-S.seat,on=live(o)&&S.view.u[o].d.length,G=GAMES.filter(g=>!pt0||g[1]===pt0),pk=ls.get('pet:last');sheet('play','같이 할 게임',`<p>${on?`${esc(J(nim(o),'이','가'))} 집에 있어요. 고르면 상대에게도 같이 하자고 물어봐요.`:'상대가 집에 없어요. 이 기기 하나로 둘이 하거나, 먼저 가서 기다릴 수 있어요.'}</p><div class="lt">${[['','전체'],['co','협동'],['vs','대결']].map(([k,n])=>`<button data-pt="${k}" aria-pressed="${k===pt0}">${n}</button>`).join('')}</div><div class="gl"><a class="pk" href="pet.html?r=${S.R}">${ART.svg('10 0 220 220',ART.pet(pk?.pet||{st:0},{face:'happy',hat:pk?.hat}))}<b>둘이 키우기</b><span>매일 들러 같이 키우는 친구</span></a>${G.map(g=>`<button data-gm="${g[0]}"><img src="img/${g[0]}.jpg" alt="" loading="lazy"><b>${g[2]}</b><span>${g[1]==='vs'?'대결':'협동'}${GAMES_NEW.includes(g[0])?', 새 게임':''}</span></button>`).join('')}</div>`)},
   home(){const s=S.view,o=1-S.seat,two=s.av[o].r===W.place()&&s.u[o].d.length;sheet('home','집으로 갈까?',`<p>차를 타고 집 앞으로 돌아가요.</p><div class="bt">${two?'<button class="b r" data-tr="0,1">둘이 돌아가기</button>':''}<button class="b ${two?'':'r'}" data-tr="0,0">${two?'혼자 돌아가기':'돌아가기'}</button></div>`)},
@@ -225,8 +225,8 @@ const PG={
     <div class="cd g"><h3>오늘의 손님, ${G[0]}</h3><p>"${G[1]}"</p>${t.gd?'<p>아주 만족하고 돌아갔어요. 내일 다른 손님이 와요.</p>':`<div class="mt"><i style="width:${n/G[3]*100}%"></i></div><p>${n} / ${G[3]}</p><button class="b r" data-a="guest" ${n<G[3]?'disabled':''}>${n<G[3]?'들어주면 코인 50개':'집 보여 주고 코인 50개 받기'}</button>`}</div>
     <p class="mu">${t.v[1-c]?'오늘은 둘 다 들렀어요.':`오늘 ${esc(J(nim(1-c),'이','가'))} 들르면 코인 50개가 더 들어와요.`} 지금까지 손님 ${s.gs}명을 맞았어요.</p>`)},
   say(){sheet('say','한마디',`<p>머리 위에 10초 동안 떠 있다가 사라져요. 상대가 없으면 들어왔을 때 보여요.</p><input id="ta" maxlength="40" placeholder="하고 싶은 말" aria-label="하고 싶은 말"><div class="qk">${QK.map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div><button class="b r" data-a="say">말하기</button>`);$('ta').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('bd').querySelector('[data-a=say]').click()}},
-  book(){const s=S.view,n=Object.keys(s.mo).length;sheet('book','우리 집 일지',`<p>같이 산 지 ${s.day-s.born+1}일째, 물건 ${s.it.length}개, 손님 ${s.gs}명.</p><h3>둘의 순간 ${n} / ${C.MOM.length}</h3><p class="mu">같은 시간에 없어도 돼요. 내가 먼저 앉아 있으면 상대가 나중에 옆에 앉아도 생겨요.</p><div class="gr2">${C.MOM.map(m=>s.mo[m[0]]?`<div class="mo"><b>${m[1]}</b>${day(s.mo[m[0]])}</div>`:`<div class="mo no"><b>아직이에요</b>${m[2]}</div>`).join('')}</div><h3>있었던 일</h3><div class="lg">${s.lg.map(l=>`<p><time>${ago(l[0]*6e4)}</time><span>${esc(un(l[1]))}: ${esc(line(l))}</span></p>`).join('')||'<p class="mu">아직 없어요.</p>'}</div>`)},
-  set(){const s=S.view;sheet('set','설정',`<label for="hm">우리 집 이름</label><input id="hm" maxlength="12" placeholder="우리 집" value="${esc(s.nm)}"><label for="my">내 이름</label><input id="my" maxlength="8" value="${esc(s.u[S.seat].n)}"><button class="b p" data-a="names">저장</button><h3>같이 꾸밀 사람 부르기</h3><p>이 링크를 아는 사람은 우리 집에 들어올 수 있어요. 둘만 아는 곳에 보내세요.</p><button class="b r" data-a="share">링크 보내기</button><button class="b" data-a="mute">${mute?'소리 켜기':'소리 끄기'}</button><p class="mu">이름, 방 모습, 한마디는 Firebase(구글)에 저장돼요. 광고나 추적은 없어요. 둘이 한판, 둘이 키우기와 같은 링크를 써요.</p>`)},
+  book(){const MO=C.MOM.filter(m=>!['cook','eat','castle','grill'].includes(m[0])),s=S.view,n=Object.keys(s.mo).length;sheet('book','우리 집 일지',`<p>같이 산 지 ${s.day-s.born+1}일째, 물건 ${s.it.length}개, 손님 ${s.gs}명.</p><h3>둘의 순간 ${n} / ${MO.length}</h3><p class="mu">같은 시간에 없어도 돼요. 내가 먼저 앉아 있으면 상대가 나중에 옆에 앉아도 생겨요.</p><div class="gr2">${MO.map(m=>s.mo[m[0]]?`<div class="mo"><b>${m[1]}</b>${day(s.mo[m[0]])}</div>`:`<div class="mo no"><b>아직이에요</b>${m[2]}</div>`).join('')}</div><h3>있었던 일</h3><div class="lg">${s.lg.map(l=>`<p><time>${ago(l[0]*6e4)}</time><span>${esc(un(l[1]))}: ${esc(line(l))}</span></p>`).join('')||'<p class="mu">아직 없어요.</p>'}</div>`)},
+  set(){const s=S.view;sheet('set','설정',`<label for="hm">우리 집 이름</label><input id="hm" maxlength="12" placeholder="우리 집" value="${esc(s.nm)}"><label for="my">내 이름</label><input id="my" maxlength="8" value="${esc(s.u[S.seat].n)}"><button class="b p" data-a="names">저장</button><h3>같이 꾸밀 사람 부르기</h3><p>이 링크로 우리 집에 들어와요. 둘만 아는 곳에 보내세요.</p><button class="b r" data-a="share">링크 보내기</button><p class="mu">${s.u.every(u=>u.d.length)?'둘이 다 들어와서 집이 잠겼어요. 새 기기는 둘 중 한 명이 들여보내야 들어올 수 있어요.':'상대가 들어오면 집이 잠기고, 새 기기는 허락을 받아야 들어와요.'}</p>${s.u[S.seat].d.length>1?`<button class="b" data-a="only">내 다른 기기 ${s.u[S.seat].d.length-1}대 내보내기</button>`:''}<button class="b" data-a="mute">${mute?'소리 켜기':'소리 끄기'}</button><p class="mu">이름, 방 모습, 한마디는 Firebase(구글)에 저장돼요. 광고나 추적은 없어요. 둘이 한판, 둘이 키우기와 같은 링크를 써요.</p>`)},
   photo(){const c=W.photo(1080,1350),x=c.getContext('2d'),s=S.view,k=kst();const fin=()=>{x.fillStyle='#fff';x.fillRect(0,1210,1080,140);x.strokeStyle='#fff';x.lineWidth=36;x.strokeRect(18,18,1044,1314);x.fillStyle='#24161a';x.textBaseline='middle';x.font='54px Jua,sans-serif';x.fillText(hn(),54,1276,480);x.font='34px Jua,sans-serif';x.textAlign='right';x.fillText(`${s.u[0].n||ANI[0]} ♥ ${s.u[1].n||ANI[1]}   ${k.getUTCFullYear()}.${k.getUTCMonth()+1}.${k.getUTCDate()}`,1026,1278,480);
       sheet('photo','찰칵!',`<img id="pic" alt="우리 방 사진" src="${c.toDataURL('image/jpeg',.92)}"><button class="b r" data-a="shot">보내거나 저장하기</button><p class="mu">단추가 안 되면 사진을 길게 눌러 저장하세요.</p>`);shot=c};
     beep(1400,.05,'square',.05);beep(900,.06,'square',.05,.07);fin()}
@@ -246,6 +246,7 @@ $('bd').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const 
     case'say':{const t=$('ta').value.trim();S.act('say',{x:t});close();beep(760);return}
     case'names':{const h=$('hm').value.trim(),m=$('my').value.trim();if(h!==S.view.nm)S.act('home',{x:h});if(m&&m!==S.view.u[S.seat].n)S.act('claim',{d:S.me,n:m});close();return toast('저장했어요.')}
     case'share':return share();
+    case'only':S.act('only',{d:S.me});toast('이 기기만 남겼어요.');return PG.set();
     case'mute':mute=!mute;ls.set('home:mute',mute);return PG.set();
     case'look':{if(lk!==S.view.u[S.seat].l){S.act('look',{l:lk});tune([659,880]);hearts(4)}return close()}
     case'x':return close();
@@ -255,7 +256,8 @@ const big=(h,f)=>{$('in').innerHTML=`<div>${h}</div>`;$('in').onclick=e=>{const 
 
 /* ---------- 상대의 변화 ---------- */
 let prev=null;
-S.on.change=remote=>{const s=S.view,o=prev;prev=JSON.parse(JSON.stringify(s));if(S.seat<0||!ready)return;
+let mine=false;
+S.on.change=remote=>{const s=S.view,o=prev;if(ready&&S.seat>=0){if(s.u[S.seat].d.includes(S.me))mine=true;else if(mine){ready=false;return location.reload()}}prev=JSON.parse(JSON.stringify(s));if(S.seat<0||!ready)return;
   if(o&&s.sk>o.sk)dawn();if(o&&mode==='edit'&&(o.av[S.seat].r>3)!==(s.av[S.seat].r>3)){close();setMode('live')}
   if(remote&&o&&o.av[S.seat].r!==s.av[S.seat].r&&(s.av[S.seat].r>3||o.av[S.seat].r>3))setTimeout(()=>toast(`${J(un(1-S.seat),'이','가')} 차에 태워 ${s.av[S.seat].r>3?C.PLACES[s.av[S.seat].r-4].n:'집'}${s.av[S.seat].r===5?'으':''}로 가요.`),50);
   W.sync(sel?.drag?hidden(s,C.kids(s,s.it.find(q=>q.u===sel.o.u)||sel.o)):s);draw();
@@ -270,7 +272,7 @@ S.on.change=remote=>{const s=S.view,o=prev;prev=JSON.parse(JSON.stringify(s));if
   }};
 let cut=false,ready=false;
 S.on.seen=()=>{if(S.seat<0||!S.view||!ready)return;draw();if(S.cut&&!cut)toast('인터넷 연결을 확인하고 있어요. 꾸민 것은 이어지면 저장돼요.');cut=S.cut};
-S.on.poke=d=>{if(typeof d!=='string'||+d[0]===S.seat||!ready||document.hidden)return;if(d[1]==='d'){const a=d.slice(2).split('.').map(n=>parseInt(n,36));if(a.length>3)W.signal([(a[0]-200)/10,(a[1]-200)/10,(a[2]-100)/10,(a[3]-200)/100]);return}if(d[1]==='g'){const g=d.slice(2).split('.')[0];if(gname(g))invited(g);return}if(d[1]==='z')return W.signal('z');if(d[1]==='b'){for(const f of [392,494])beep(f,.32,'square',.05);if(rd)W.wave(1-S.seat);return}
+S.on.poke=d=>{if(typeof d==='string'&&d[1]==='k'&&ready&&!document.hidden)return knocked(+d[0]?1:0,d.slice(2).split('.')[0]);if(typeof d!=='string'||+d[0]===S.seat||!ready||document.hidden)return;if(d[1]==='d'){const a=d.slice(2).split('.').map(n=>parseInt(n,36));if(a.length>3)W.signal([(a[0]-200)/10,(a[1]-200)/10,(a[2]-100)/10,(a[3]-200)/100]);return}if(d[1]==='g'){const g=d.slice(2).split('.')[0];if(gname(g))invited(g);return}if(d[1]==='z')return W.signal('z');if(d[1]==='b'){for(const f of [392,494])beep(f,.32,'square',.05);if(rd)W.wave(1-S.seat);return}
   if(d[1]==='h'&&mode==='live'){const c=+d[2]?1:0;hearts(5,c);W.wave(c);tune([660,880])}
   if(d[1]==='e'&&mode==='edit'&&!sel){const u=d.slice(2,5);W.peer(u,1-S.seat);clearTimeout(S.pt);S.pt=setTimeout(()=>!sel&&W.peer(''),9000)}};
 S.on.wake=()=>arrive();
@@ -306,8 +308,20 @@ function intro(R,seat,had){
       In(`${hero}<h1>열쇠를 받았어요</h1><p>같이 살 사람에게 링크를 보내 주세요. 누르면 바로 들어올 수 있어요.</p><button class="b r" data-k="1">링크 보내기</button><button class="b" data-n="1">먼저 짐 풀기</button>`);$('in').querySelector('[data-k]').onclick=share;$('in').querySelector('[data-n]').onclick=bring}
     catch(e){console.warn(e);g.disabled=false;toast('이사하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}};
 }
+function locked(R,s){
+  In(`${hero}<h1>잠긴 집이에요</h1><p>이 집에는 벌써 둘이 살고 있어요. 휴대폰이나 브라우저를 바꿨다면 누구인지 골라 주세요.</p>${[0,1].map(c=>`<button class="b pick" data-c="${c}"><img src="${W.face(s.u[c].l)}" alt=""><span>${esc(s.u[c].n||ANI[c])}님이에요</span></button>`).join('')}<button class="b p" data-new="1">처음 왔어요, 우리 집 새로 만들기</button>`);
+  $('in').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new){ls.set('pet:room',null);location.href=location.pathname;return}
+    const c=+b.dataset.c;$('in').onclick=null;In(`${hero}<h1>똑똑똑</h1><p>집 안에 있는 기기에 물어보고 있어요. 상대나 내 예전 기기에서 우리 집을 열고 '들여보내기'를 누르면 바로 들어가요.</p><p class="mu" style="color:inherit" id="kn" role="status">기다리는 중이에요.</p><button class="b" data-k="1">그만두기</button>`);
+    let on=true,n=0;$('in').querySelector('[data-k]').onclick=()=>{on=false;locked(R,s)};
+    (async()=>{while(on){if(n++%3===0)S.knock(R,c);await new Promise(r=>setTimeout(r,2000));if(!on)return;let d;try{d=await S.peek(R)}catch{continue}if(!on)return;
+      if(typeof d?.a==='string'&&d.a.slice(1).startsWith('n'+S.me)){on=false;locked(R,s);return toast('들여보내지 않기로 했어요.')}
+      let z;try{z=C.clean(JSON.parse(d.s.j))}catch{continue}if(z.u[c].d.includes(S.me)){on=false;S.p=[d.p?.[0]?.on||null,d.p?.[1]?.on||null];await run(R,c,d.s);tune([523,659,784]);return bring()}}})()}}
+// 새 기기가 문을 두드리면 들여보낼지 묻는다
+const noId=new Set;function knocked(c,id){if(noId.has(id)||id===S.me||S.view.u[c].d.includes(id)||$('in').innerHTML||W.busy())return;close();tune([784,659]);
+  In(`<h1>똑똑똑</h1><p>새 기기에서 ${esc(un(c))}님이라며 들어오려고 해요. ${c===S.seat?'내가 쓰는 다른 기기가 맞나요?':'상대에게 정말 맞는지 물어본 다음 눌러 주세요.'}</p><button class="b r" data-y="1">맞아요, 들여보내기</button><button class="b" data-y="0">모르는 사람이에요</button>`);
+  $('in').onclick=e=>{const b=e.target.closest('[data-y]');if(!b)return;$('in').onclick=null;$('in').innerHTML='';if(b.dataset.y==='1'){S.act('allow',{w:c,d:id});toast('문을 열어 줬어요.')}else{noId.add(id);S.poke('n'+id+'.');toast('들여보내지 않았어요.')}}}
 function who(R,o){
-  const s=C.clean(JSON.parse(o.s.j));
+  const s=C.clean(JSON.parse(o.s.j));if(s.u.every(u=>u.d.length))return locked(R,s);
   In(`${hero}<h1>누구세요?</h1><p>이 기기에서는 처음이라 한 번만 골라 주세요.</p>${[0,1].map(c=>`<button class="b pick" data-c="${c}"><img src="${W.face(s.u[c].l)}" alt=""><span>${s.u[c].n?esc(s.u[c].n)+'님이에요':'초대받고 왔어요'}</span></button>`).join('')}`);
   for(const b of $('in').querySelectorAll('.pick'))b.onclick=()=>{const c=+b.dataset.c;
     const ent=async n=>{for(const q of $('in').querySelectorAll('button'))q.disabled=true;try{await run(R,c,o.s);S.act('claim',{d:S.me,n});bring()}catch(e){console.warn(e);S.seat=-1;toast('들어가지 못했어요. 새로고침해 주세요.')}};

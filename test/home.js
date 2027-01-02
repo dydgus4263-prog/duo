@@ -67,7 +67,9 @@ const U0=`http://127.0.0.1:${process.env.PORT||8123}/`,O=process.env.OUT||'/tmp/
   await B.click('#nav [data-o=play]');await B.click('[data-gm=four]');await A.click('#in [data-j="1"]');for(const p of [A,B]){await p.waitForURL(/index\.html\?play/);await p.waitForFunction(()=>document.querySelector('#play').dataset.id==='four')}await shot(B,31);
   await A.goto(U0);await A.waitForURL(/home\.html/);await A.waitForSelector('#top:not([hidden])');await B.goto(link.replace('home.html?','index.html?'));await B.waitForURL(/home\.html\?r=/);await B.waitForSelector('#top:not([hidden])');await w(600);if(await A.locator('#in [data-j="0"]').count())await A.click('#in [data-j="0"]');await same('돌아온 집');
   // 넓은 화면
-  await B.close();  const D=await mk(1280,800,'D ');await D.goto(link);await D.click('.pick >> nth=0');await D.waitForSelector('#top:not([hidden])');await w(4200);await shot(D,13);await D.click('#rooms [data-r="0"]');await D.click('[data-m=edit]');await D.click('[data-k=style]');await w(700);await shot(D,12);
+  await B.close();  const D=await mk(1280,800,'D ');await D.goto(link);
+  // 둘이 다 들어온 집은 잠긴다: 모르는 기기는 거절당하고, 허락하면 들어온다
+  await D.click('.pick >> nth=0');await A.click('#in [data-y="0"]');await D.waitForSelector('#in [data-new]');assert.equal(await A.evaluate(()=>SYNC.view.u[0].d.length),1);await A.reload();await A.waitForSelector('#top:not([hidden])');await w(500);await D.click('.pick >> nth=0');await A.click('#in [data-y="1"]');await D.waitForSelector('#top:not([hidden])');assert.equal(await A.evaluate(()=>SYNC.view.u[0].d.length),2);await w(4200);await shot(D,13);await D.click('#rooms [data-r="0"]');await D.click('[data-m=edit]');await D.click('[data-k=style]');await w(700);await shot(D,12);
   }
   if(PART===5){
   // 겉모습 고르기가 상대에게도 보인다

@@ -68,6 +68,9 @@ window.SYNC=(()=>{
     const v=JSON.parse(JSON.stringify(S.view)),r=CORE.apply(v,{...o});if(!r.ok)return r;
     S.pend.push(o);keep();S.view=v;say('change');flush();return r;
   };
+  // 잠긴 집 문 두드리기: 안에 있는 사람이 허락하면 그 자리의 기기 목록에 내가 들어간다
+  S.knock=async(R,c)=>{const H=await base(R);await req(H+'1','/a',c+'k'+me+'.'+Date.now()%1e6).catch(()=>{})};
+  S.peek=async R=>req((await base(R))+'1');
   S.poke=k=>req(S.H+'1','/a',S.seat+k+Date.now()%1e6).catch(()=>{});
   // 둘이 키우는 친구가 있으면 마당과 방에 놀러 온다 (읽기만 한다)
   S.pet=async()=>{try{return JSON.parse((await req(S.R+'2','/s')).j)}catch{return null}};

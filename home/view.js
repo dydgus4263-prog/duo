@@ -1,9 +1,9 @@
 // 우리 집 꾸미기의 입체 화면: 카메라, 물건, 걸어 다니는 토끼와 곰, 무엇을 눌렀는지 찾기
-import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=7';
-import * as HS from './house.js?v=7';
-import * as SK from './sky.js?v=7';
-import * as TR from './trip.js?v=7';
-import * as RD from './road.js?v=7';
+import {T,item,remake,buddy,env,phase,HANG} from './models.js?v=8';
+import * as HS from './house.js?v=8';
+import * as SK from './sky.js?v=8';
+import * as TR from './trip.js?v=8';
+import * as RD from './road.js?v=8';
 const C=CORE,Q=Math.PI/2,WH=6.5,LX=36,LZ=26,ctr=HS.ctr;
 const cv=document.getElementById('cv');
 let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false})}catch{}
@@ -93,6 +93,11 @@ function pose(a,t){const P=a.g.userData,mv=a.path.length>0||a.jump||a.walk,w=Mat
   else if(a.pose==='lie'){P.root.rotation.x=-Q;P.root.position.set(0,.42,1.05);set('ll',0);set('rl',0);set('la',0,-.2);set('ra',0,.2);P.head.rotation.z=(a.pair||0)*.12}
   else if(a.dance){const d=Math.sin(t*.006+a.c*Math.PI);P.root.position.y=Math.abs(d)*.12;P.root.rotation.y=d*.5;set('la',-2.2-d*.4,-.3);set('ra',-2.2+d*.4,.3);set('ll',d*.25);set('rl',-d*.25);P.head.rotation.z=d*.15}
   else{set('ll',0);set('rl',0);if(a.wave>t){set('la',0);set('ra',-2.7,.3+Math.sin(t*.016)*.35)}else{set('la',0);set('ra',0)}}}
+// 바다: 물에 들어가면 가슴까지 잠겨 헤엄친다
+export const inSea=(x,z)=>PL===4&&!road&&z<-3.4&&!(x>7&&x<10&&z>-13.5);
+const deep=(x,z)=>inSea(x,z)?-1.05*Math.min(1,(-3.4-z)/2.2):PL===4&&x>7&&x<10&&z<-2.8?.07:0;
+const ripG=new T.TorusGeometry(1,.05,4,26),rip=A.map(()=>{const g=[0,1].map(()=>{const m=new T.Mesh(ripG,new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-Q;m.visible=false;sc.add(m);return m});return g});
+function swim(a,t){const on=a.g.visible&&(a.gy||0)<-.35&&a.pose==='stand';rip[a.c].forEach((m,i)=>{m.visible=on;if(!on)return;const k=(t*.0006+i*.5+a.c*.3)%1;m.position.set(a.x,-.2,a.z);m.scale.setScalar(.55+k*1.1);m.material.opacity=.6*(1-k)});return on}
 export const wave=c=>{A[c].wave=performance.now()+1800;redraw()};
 function step(dt,t){let live=false;
   for(const a of A){if(!a.g.visible||a.ride)continue;a.walk=false;
@@ -101,7 +106,9 @@ function step(dt,t){let live=false;
     else if(a.end){const e=a.end;if(!a.jump)a.jump={x:a.x,z:a.z,y:a.y,t:0};const j=a.jump;j.t=Math.min(1,j.t+dt/(e.u?330:160));const k=j.t;a.x=j.x+(e.x-j.x)*k;a.z=j.z+(e.z-j.z)*k;a.y=j.y+(e.y-j.y)*k+(e.u?Math.sin(k*Math.PI)*.7:0);if(e.rot!==null)a.rot=turn(a.rot,e.rot,dt*.02);live=true;if(k===1){if(e.rot!==null)a.rot=e.rot;a.pose=e.pose;a.end=a.jump=null;V.arrive?.(a.c,e.u)}}
     const o=A[1-a.c],u=S.av[a.c].u;a.pair=0;if(u&&o.g.visible&&S.av[1-a.c].u===u&&!a.path.length&&!o.path.length){const rx=(o.x-a.x)*Math.cos(a.rot)-(o.z-a.z)*Math.sin(a.rot);a.pair=rx>.2?-1:rx<-.2?1:0}
     a.dance=!u&&C.moment(S)===13&&!o.path.length;
-    pose(a,t);a.g.position.set(a.x,a.y,a.z);a.g.rotation.set(0,a.rot,0);const sw=u&&a.pose==='sit'&&!a.path.length&&map.get(u);if(sw&&sw.an){const o=sw.o,y=HANG[o.i],e=o.d*Q,gx=sw.g.position.x,gz=sw.g.position.z,z=(a.x-gx)*Math.sin(e)+(a.z-gz)*Math.cos(e),h=a.y-y,z2=h*Math.sin(sw.an)+z*Math.cos(sw.an);a.g.position.y=y+h*Math.cos(sw.an)-z*Math.sin(sw.an);a.g.position.x+=(z2-z)*Math.sin(e);a.g.position.z+=(z2-z)*Math.cos(e);a.g.rotation.x=sw.an}
+    {const g=a.pose==='stand'&&!a.jump?deep(a.x,a.z):0;a.gy=(a.gy||0)+(g-(a.gy||0))*(1-Math.exp(-dt*.012));if(Math.abs(a.gy-g)<.003)a.gy=g}
+    pose(a,t);if(swim(a,t)){live=true;const P=a.g.userData,w=t*(a.path.length||a.walk?.009:.0035),mv=a.path.length>0||a.walk;P.root.rotation.x=mv?.42:.12;P.root.position.y=Math.sin(t*.0028+a.c)*.07;P.head.rotation.x=mv?-.4:-.1;P.la.rotation.set(-1.5+Math.sin(w)*1.1,0,-.5);P.ra.rotation.set(-1.5+Math.sin(w+(mv?Math.PI:0))*1.1,0,.5);P.ll.rotation.set(Math.sin(w*1.6)*.7,0,0);P.rl.rotation.set(-Math.sin(w*1.6)*.7,0,0)}
+    a.g.position.set(a.x,a.y+(a.gy||0),a.z);a.g.rotation.set(0,a.rot,0);const sw=u&&a.pose==='sit'&&!a.path.length&&map.get(u);if(sw&&sw.an){const o=sw.o,y=HANG[o.i],e=o.d*Q,gx=sw.g.position.x,gz=sw.g.position.z,z=(a.x-gx)*Math.sin(e)+(a.z-gz)*Math.cos(e),h=a.y-y,z2=h*Math.sin(sw.an)+z*Math.cos(sw.an);a.g.position.y=y+h*Math.cos(sw.an)-z*Math.sin(sw.an);a.g.position.x+=(z2-z)*Math.sin(e);a.g.position.z+=(z2-z)*Math.cos(e);a.g.rotation.x=sw.an}
     const r=PL?3:C.roomAt(...cell(a.x,a.z));if(a.mr!==r){a.mr=r;a.g.traverse(o=>{if(o.isMesh)o.material=HS.MATS[r]})}}
   return live}
 const turn=(a,b,m)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+Math.max(-m,Math.min(m,d))};
@@ -189,10 +196,10 @@ function frame(t){
   V.hang=false;for(const m of map.values()){const i=m.o.i,mv=m.g.userData.mv;if(mv){const n=A.filter(a=>a.g.visible&&a.pose==='sit'&&!a.path.length&&!a.jump&&S.av[a.c].u===m.o.u).length,to=n?i==='sw'?.14+n*.1:.07+n*.05:0;m.am=(m.am||0)+(to-(m.am||0))*(1-Math.exp(-dt*.0016));if(m.am<.004&&!n)m.am=0;m.an=m.am*Math.sin(t*(i==='sw'?.0021:.0024));mv.rotation.x=m.an;if(m.am)V.hang=true}
     if(m.fresh){const k=Math.min(1,(t-m.t)/380);m.g.scale.setScalar(k<1?1+Math.sin(k*9)*(1-k)*.35-(1-k)**3:1);if(k===1)m.fresh=false;an=true}
     else if(i==='ca'||i==='dg')m.g.scale.y=1+Math.sin(t*.0025+m.o.x)*.035;else if(i==='fn'&&m.o.o)m.g.rotation.y=m.o.d*Q+Math.sin(t*.0009)*.6}
-  camera();petAt(t);for(const a of A){a.P=a.g.visible;if(!PL&&!a.ride&&HS.R.t>.6&&C.roomAt(...cell(a.x,a.z))!==3)a.g.visible=false;a.sh.visible=a.g.visible&&a.pose!=='lie'&&!a.ride;a.sh.position.set(a.x,.09,a.z)}if(shade||an){gl.shadowMap.needsUpdate=true;shade=false}
+  camera();petAt(t);for(const a of A){a.P=a.g.visible;if(!PL&&!a.ride&&HS.R.t>.6&&C.roomAt(...cell(a.x,a.z))!==3)a.g.visible=false;a.sh.visible=a.g.visible&&a.pose!=='lie'&&!a.ride&&!(a.gy<-.1);if(!a.g.visible||a.ride)for(const m of rip[a.c])m.visible=false;a.sh.position.set(a.x,.09,a.z)}if(shade||an){gl.shadowMap.needsUpdate=true;shade=false}
   gl.render(sc,cam);for(const a of A)a.g.visible=a.P;if(dirty&&!an)dirty--;V.onframe?.()}
 export function start(){size();new ResizeObserver(size).observe(cv.parentElement);requestAnimationFrame(frame)}
-export function head(c){const a=A[c];if(!a.g.visible||!PL&&!a.ride&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x,a.y+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z).project(cam);return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
+export function head(c){const a=A[c];if(!a.g.visible||!PL&&!a.ride&&HS.R.t>.5&&C.roomAt(...cell(a.x,a.z))!==3)return null;v3.set(a.x,a.y+(a.ride?0:a.gy||0)+(a.pose==='lie'&&!a.path.length?1.1:a.pose==='sit'&&!a.path.length?2.35:2.65),a.z).project(cam);return[(v3.x+1)/2*W,(1-v3.y)/2*HH,a.path.length>0]}
 export function orbit(dx,dy){if(V.lock)return slide(dx,dy);if(tw)tw.e=undefined;V.az-=dx*.007;V.el=Math.max(.12,Math.min(1.45,V.el+dy*.006));redraw(false)}
 export function zoom(k){tw=null;V.zt=0;V.z=cl(V.z*k,.16,1.25);redraw(false)}
 export function slide(dx,dy){tw=null;V.fol=null;const k=2*D*V.z*Math.tan(13*Math.PI/180)/HH,s=Math.sin(V.az),c=Math.cos(V.az),v=dy/Math.sin(Math.max(.35,V.el));look.x=cl(look.x+(-dx*c-v*s)*k,-19,19);look.z=cl(look.z+(dx*s-v*c)*k,-14,15);redraw(false)}
